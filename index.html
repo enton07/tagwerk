@@ -21,12 +21,12 @@
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
    Orange gehört dem Plus-Knopf, dem Jetzt und dem Überfälligen. Der Kopf wechselt die Farbe mit der Tageszeit. Alles Drückbare gibt nach und federt zurück. */
 :root{--bg:#efe4cb;--dotc:#e0d2b2;--surface:#fbf5e6;--ink:#1b2d43;--muted:#566170;--line:#dfd2b5;--on:#1b2d43;
---sun:#e9aa2b;--teal:#177a75;--teal-deep:#0f5653;--teal-ink:#fbf5e6;--sky:#8fc4dd;--olive:#93a53c;--apricot:#ef8648;--tang:#e2561f;--tang-deep:#a93d12;--alarm:#c2471a;--alarm-ink:#fbf5e6;--signal-ink:#ad3a0a;
+--sun:#e9aa2b;--teal:#177a75;--teal-deep:#0f5653;--teal-ink:#fbf5e6;--sky:#8fc4dd;--olive:#93a53c;--apricot:#ef8648;--tang:#e2561f;--tang-deep:#a93d12;--alarm:#c2471a;--alarm-ink:#fbf5e6;--signal-ink:#ad3a0a;--plum:#7d4f80;--plum-ink:#fbf5e6;--rose:#e58f86;
 --inv:#fbf5e6;--dock:#1b2d43;--dock-ink:#f6eedb;--dock-muted:#a3b3c4;
 --display:"Michroma","Eurostile","Century Gothic",sans-serif;--body:"Jost","Century Gothic","Futura",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1926;--dotc:#18293c;--surface:#172839;--ink:#f3ead6;--muted:#9babbb;--line:#2a3d52;--sun:#edb544;--teal:#2aa69d;--teal-deep:#1b7a73;--teal-ink:#0e1926;--olive:#a4b74a;--apricot:#f29258;--tang:#ef6a35;--tang-deep:#b84a1e;--alarm:#ef6a35;--alarm-ink:#0e1926;--signal-ink:#ff9466;--inv:#0e1926;--dock:#1f354b;--dock-ink:#f3ead6;--dock-muted:#93a7ba}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1926;--dotc:#18293c;--surface:#172839;--ink:#f3ead6;--muted:#9babbb;--line:#2a3d52;--sun:#edb544;--teal:#2aa69d;--teal-deep:#1b7a73;--teal-ink:#0e1926;--olive:#a4b74a;--apricot:#f29258;--tang:#ef6a35;--tang-deep:#b84a1e;--alarm:#ef6a35;--alarm-ink:#0e1926;--signal-ink:#ff9466;--inv:#0e1926;--dock:#1f354b;--dock-ink:#f3ead6;--dock-muted:#93a7ba}
-.c-sun{--c:var(--sun);--c-ink:var(--on)}.c-teal{--c:var(--teal);--c-ink:var(--teal-ink)}.c-sky{--c:var(--sky);--c-ink:var(--on)}.c-olive{--c:var(--olive);--c-ink:var(--on)}.c-apricot{--c:var(--apricot);--c-ink:var(--on)}.c-alarm{--c:var(--alarm);--c-ink:var(--alarm-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1926;--dotc:#18293c;--surface:#172839;--ink:#f3ead6;--muted:#9babbb;--line:#2a3d52;--sun:#edb544;--teal:#2aa69d;--teal-deep:#1b7a73;--teal-ink:#0e1926;--olive:#a4b74a;--apricot:#f29258;--tang:#ef6a35;--tang-deep:#b84a1e;--alarm:#ef6a35;--alarm-ink:#0e1926;--signal-ink:#ff9466;--plum:#b88abb;--plum-ink:#0e1926;--rose:#ee9c93;--inv:#0e1926;--dock:#1f354b;--dock-ink:#f3ead6;--dock-muted:#93a7ba}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1926;--dotc:#18293c;--surface:#172839;--ink:#f3ead6;--muted:#9babbb;--line:#2a3d52;--sun:#edb544;--teal:#2aa69d;--teal-deep:#1b7a73;--teal-ink:#0e1926;--olive:#a4b74a;--apricot:#f29258;--tang:#ef6a35;--tang-deep:#b84a1e;--alarm:#ef6a35;--alarm-ink:#0e1926;--signal-ink:#ff9466;--plum:#b88abb;--plum-ink:#0e1926;--rose:#ee9c93;--inv:#0e1926;--dock:#1f354b;--dock-ink:#f3ead6;--dock-muted:#93a7ba}
+.c-sun{--c:var(--sun);--c-ink:var(--on)}.c-teal{--c:var(--teal);--c-ink:var(--teal-ink)}.c-sky{--c:var(--sky);--c-ink:var(--on)}.c-olive{--c:var(--olive);--c-ink:var(--on)}.c-apricot{--c:var(--apricot);--c-ink:var(--on)}.c-alarm{--c:var(--alarm);--c-ink:var(--alarm-ink)}.c-plum{--c:var(--plum);--c-ink:var(--plum-ink)}.c-rose{--c:var(--rose);--c-ink:var(--on)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(var(--dotc) 1.4px,transparent 1.5px) 0 0/22px 22px,var(--bg);color:var(--ink);font:17px/1.4 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -57,7 +57,7 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
 .brand svg{width:18px;height:18px;fill:var(--sun)}
 .tabs{display:flex;gap:2px;padding:6px;border-radius:28px;background:var(--dock);box-shadow:0 8px 24px rgba(10,20,32,.25)}
 .tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border-radius:22px;font-size:11.5px;font-weight:500;color:var(--dock-muted);text-decoration:none}
-.tabs a[data-r="heute"]{--c:var(--sun);--c-ink:var(--on)}.tabs a[data-r="aufgaben"]{--c:var(--teal);--c-ink:var(--teal-ink)}.tabs a[data-r="kalender"]{--c:var(--sky);--c-ink:var(--on)}.tabs a[data-r="routinen"]{--c:var(--olive);--c-ink:var(--on)}.tabs a[data-r="projekte"]{--c:var(--apricot);--c-ink:var(--on)}
+.tabs a[data-r="heute"]{--c:var(--sun);--c-ink:var(--on)}.tabs a[data-r="aufgaben"]{--c:var(--teal);--c-ink:var(--teal-ink)}.tabs a[data-r="kalender"]{--c:var(--sky);--c-ink:var(--on)}.tabs a[data-r="routinen"]{--c:var(--olive);--c-ink:var(--on)}.tabs a[data-r="bereiche"]{--c:var(--apricot);--c-ink:var(--on)}
 .tabs a:hover{color:var(--dock-ink)}
 .tabs a[aria-current="page"]{background:var(--c);color:var(--c-ink);font-weight:600}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -83,7 +83,7 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
     <a href="#aufgaben" data-r="aufgaben"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg><span>Aufgaben</span><span class="dot" id="dot" title="Aufgaben sind fällig" hidden></span></a>
     <a href="#kalender" data-r="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Kalender</span></a>
     <a href="#routinen" data-r="routinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12.5-3.5L19 9M19 4.5V9h-4.5M19 13a7 7 0 0 1-12.5 3.5L5 15M5 19.5V15h4.5"/></svg><span>Routinen</span></a>
-    <a href="#projekte" data-r="projekte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.5h5.5A2.5 2.5 0 0 1 20 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/></svg><span>Projekte</span></a>
+    <a href="#bereiche" data-r="bereiche"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/></svg><span>Bereiche</span></a>
   </nav>
   <button class="install" id="install" type="button" hidden>App installieren</button>
 </aside>
@@ -150,7 +150,7 @@ main{order:1;flex:1;min-width:0;min-height:0;overflow-y:auto;padding:16px 14px 9
 .sk.hero{height:150px;border-radius:34px;background:var(--dock)}
 
 /* Tafeln: farbige Ecke mit Zähler */
-section,.week,details.panel,.empty{position:relative;margin:0 0 14px;padding:18px 20px;border-radius:28px;background:var(--surface);box-shadow:0 2px 0 var(--line)}
+section,.week,details.panel,.empty,.area-card{position:relative;margin:0 0 14px;padding:18px 20px;border-radius:28px;background:var(--surface);box-shadow:0 2px 0 var(--line)}
 .empty{color:var(--muted)}
 .pc{overflow:hidden}
 .pc::before{content:"";position:absolute;right:-30px;top:-30px;width:86px;height:86px;border-radius:50%;background:var(--c)}
@@ -186,7 +186,7 @@ section,.week,details.panel,.empty{position:relative;margin:0 0 14px;padding:18p
 .tl-row:first-child .tl-dot::before{top:10px}
 .tl-row:last-child .tl-dot::before{bottom:calc(100% - 14px)}
 .tl-dot::after{content:"";position:absolute;left:1px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--teal)}
-.tl-row.ev .tl-dot::after{background:var(--sky);border-color:var(--sky)}
+.tl-row.ev .tl-dot::after{background:var(--c,var(--sky));border-color:var(--c,var(--sky))}
 .tl-row.past .tl-dot::after{background:var(--line);border-color:var(--line)}
 .tl-row.past .row-title{color:var(--muted)}
 .tl-body{display:flex;gap:12px;align-items:flex-start;min-width:0}
@@ -233,18 +233,58 @@ section,.week,details.panel,.empty{position:relative;margin:0 0 14px;padding:18p
 .day-items{display:grid;gap:8px;min-width:0}
 .cal{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;font-size:16px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto;border-radius:6px;transform-origin:left center}
 .cal .t{display:block;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted)}
-.cal.ev{padding:7px 10px;border-left:5px solid var(--sky);border-radius:5px 12px 12px 5px;background:color-mix(in srgb,var(--sky) 26%,var(--surface))}
-.cal.task::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--teal);border-radius:50%;margin-right:7px}
+.cal.ev{padding:7px 10px;border-left:5px solid var(--c,var(--sky));border-radius:5px 12px 12px 5px;background:color-mix(in srgb,var(--c,var(--sky)) 26%,var(--surface))}
+.cal.task::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--c,var(--teal));border-radius:50%;margin-right:7px}
 .cal.task .t{display:inline;margin-right:6px}
 .cal.task.is-done{color:var(--muted);text-decoration:line-through}
-.cal.task.is-done::before{background:var(--teal)}
-@media (min-width:900px){
+.cal.task.is-done::before{background:var(--c,var(--teal))}
+@media (min-width:1100px){
   .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:22px 12px}
   .day{display:block;padding:0 10px;border-top:0;border-left:2px solid var(--line);min-height:340px}
   .day:first-child,.day:last-child{padding:0 10px}
   .day:first-child{border-left:0}
   .day-head{margin-bottom:14px}
 }
+
+/* Kalender: Umschalter und Monat */
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.cal-bar .seg{flex:none;background:var(--surface);box-shadow:0 2px 0 var(--line)}
+.cal-bar .seg button{padding:8px 20px;font-size:14.5px}
+.cal-bar .seg button[aria-pressed="true"]{background:var(--sky);color:var(--on)}
+.month{margin:0 0 14px;padding:14px 10px 10px;border-radius:28px;background:var(--surface);box-shadow:0 2px 0 var(--line)}
+.m-head,.m-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.m-head span{text-align:center;font:400 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 0 10px}
+.m-cell{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:62px;padding:5px 3px 6px;border:0;border-top:2px solid var(--line);background:none;text-align:left;cursor:pointer;--ps:.93;--bs:1.04}
+.m-cell.out .m-num{opacity:.38}
+.m-num{align-self:center;min-width:28px;padding:3px 0;border-radius:999px;text-align:center;font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.m-cell.is-today .m-num{background:var(--sun);color:var(--on);font-weight:600}
+.m-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px}
+.m-dots i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--sky))}
+.m-dots i.task{background:none;border:1.5px solid var(--c,var(--teal))}
+.m-dots b{font:500 11px/7px var(--body);color:var(--muted)}
+.m-items{display:none}
+@media (min-width:760px){
+  .month{padding:18px 14px 12px}
+  .m-cell{min-height:108px;padding:6px 5px 8px}
+  .m-num{align-self:flex-start}
+  .m-dots{display:none}
+  .m-items{display:grid;gap:3px;min-width:0}
+  .m-items span{display:block;padding:2px 6px;border-radius:3px 7px 7px 3px;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c,var(--sky)) 28%,var(--surface));border-left:3px solid var(--c,var(--sky))}
+  .m-items span.task{background:none;border-left-color:transparent;padding-left:3px}
+  .m-items span.task::before{content:"";display:inline-block;width:7px;height:7px;border:1.5px solid var(--c,var(--teal));border-radius:50%;margin-right:5px}
+  .m-items small{font-size:11.5px;color:var(--muted);padding-left:6px}
+}
+
+/* Bereiche */
+.area{display:inline-flex;align-items:center;gap:5px}
+.area::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.area-card{display:block;width:100%;border:0;text-align:left;cursor:pointer;color:inherit;--ps:.98;--bs:1.01}
+.area-card > span{display:block;padding-right:44px}
+.area-card > .meta{display:flex;margin-top:3px}
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px 2px;padding:6px 10px 6px 2px}
+.back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ev-dot{flex:none;width:12px;height:12px;margin:6px;border-radius:50%;background:var(--c)}
+.day-list .row:first-child{border-top:0}
 
 /* Projekte und Notizen */
 .bar{height:10px;border-radius:5px;background:var(--line);margin:10px 0 6px;overflow:hidden}
@@ -274,14 +314,15 @@ details > summary{cursor:pointer;color:var(--muted);font-weight:500}
 <button class="fab" id="fab" type="button" aria-label="Neu anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <style>
-dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:30px;width:min(500px,100%);max-height:92%;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:30px;width:min(500px,100%);max-height:92%;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(12,22,34,.6)}
 @keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 dialog[open]{animation:sheet .34s cubic-bezier(.2,.9,.25,1.15)}
 dialog[open]::backdrop{animation:fade .3s}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:32px 32px 0 0}}
-.form{display:grid;gap:16px;padding:0 20px 24px;--c:var(--teal);--c-ink:var(--teal-ink)}
+.form{display:grid;gap:16px;padding:0 20px 24px;min-height:0;overflow-y:auto;overscroll-behavior:contain;--c:var(--teal);--c-ink:var(--teal-ink)}
 .form[data-type="event"]{--c:var(--sky);--c-ink:var(--on)}.form[data-type="routine"]{--c:var(--olive);--c-ink:var(--on)}.form[data-type="project"]{--c:var(--apricot);--c-ink:var(--on)}.form[data-type="note"]{--c:var(--sun);--c-ink:var(--on)}
 .form::before{content:"";height:12px;margin:0 -20px 4px;background:var(--c);transition:background-color .25s}
 .sheet-head{display:flex;align-items:center;gap:10px}
@@ -309,6 +350,14 @@ dialog[open]::backdrop{animation:fade .3s}
 .days label:active span{transform:scale(.88)}
 .days input:checked + span{background:var(--c);border-color:var(--c);color:var(--c-ink)}
 .days input:focus-visible + span{outline:3px solid var(--teal);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px}
+.swatches label{position:relative;cursor:pointer}
+.swatches input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.swatches span{display:block;width:38px;height:38px;border-radius:50%;background:var(--c);box-shadow:0 3px 0 rgba(10,20,32,.22);transition:transform .12s}
+.swatches label:active span{transform:scale(.88)}
+.swatches input:checked + span{outline:3px solid var(--ink);outline-offset:3px}
+.swatches input:focus-visible + span{outline:3px solid var(--teal);outline-offset:3px}
+.form > .link{justify-self:start}
 .form-err{margin:0;color:var(--signal-ink);font-weight:500}
 .form-note{margin:0;color:var(--muted)}
 .btn.wide{margin:0;width:100%}
@@ -399,12 +448,15 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 3;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
-const COLS = ['tasks', 'events', 'routines', 'projects', 'notes'];
+const APP_VERSION = 4;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const PREF = 'tagwerk.pref.';
+function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
+function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
+const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas'];
 const KEY = 'tagwerk.v1.';
-const S = { tasks: [], events: [], routines: [], projects: [], notes: [] };
+const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [] };
 let storageOk = true, askedPersist = false;
-const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', installEvt: null, installHidden: false };
+const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: pref('calMode', 'week') === 'month' ? 'month' : 'week', month: today().slice(0, 8) + '01', area: '', installEvt: null, installHidden: false };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function merge(target, src) {
@@ -436,7 +488,48 @@ function setStatus() {
 window.addEventListener('storage', e => { if (e.key && e.key.indexOf(KEY) === 0) { load(); schedule(); } });
 
 /* ---------- Fachlogik ---------- */
-const occurs = (e, d) => e.date === d || (!!e.weekly && e.date <= d && wd(e.date) === wd(d));
+/* Terminserien. Ältere Einträge mit weekly:true gelten weiter als „jede Woche am Wochentag des Datums“. */
+const REPEATS = [['none', 'Nie'], ['daily', 'Jeden Tag'], ['weekly', 'Jede Woche'], ['biweekly', 'Alle 2 Wochen'], ['monthly', 'Jeden Monat']];
+const repOf = e => REPEATS.some(r => r[0] === e.repeat) ? e.repeat : (e.weekly ? 'weekly' : 'none');
+const repDays = e => (Array.isArray(e.days) && e.days.length ? e.days : (e.date ? [wd(e.date)] : []));
+const isWeekly = x => x === 'weekly' || x === 'biweekly';
+function occurs(e, d) {
+  const rep = repOf(e);
+  if (rep === 'none') return e.date === d;
+  if (!e.date || d < e.date || (e.until && d > e.until) || (e.skip || []).includes(d)) return false;
+  if (rep === 'daily') return true;
+  if (rep === 'monthly') return parse(d).getDate() === parse(e.date).getDate();
+  if (!repDays(e).includes(wd(d))) return false;
+  return rep === 'weekly' || Math.round((parse(weekStart(d)) - parse(weekStart(e.date))) / 6048e5) % 2 === 0;
+}
+function repLabel(e) {
+  const rep = repOf(e);
+  if (rep === 'none') return '';
+  if (rep === 'daily') return 'jeden Tag';
+  if (rep === 'monthly') return 'monatlich am ' + parse(e.date).getDate() + '.';
+  return (rep === 'weekly' ? 'jede Woche ' : 'alle 2 Wochen ') + repDays(e).slice().sort().map(i => WD[i]).join(' ');
+}
+const addMonths = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
+const evTime = e => e.start ? e.start + (e.end ? '–' + e.end : '') : 'ganztägig';
+function dayItems(d) {
+  return { evs: S.events.filter(e => occurs(e, d)).sort((a, b) => (a.start || '').localeCompare(b.start || '')),
+    ts: S.tasks.filter(t => t.due === d).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || taskSort(a, b)) };
+}
+function upcoming(match, days, max, once) {
+  const out = [], seen = new Set(), t = today(), now = nowHM();
+  for (let i = 0; i < days && out.length < max; i++) {
+    const d = addDays(t, i);
+    S.events.filter(e => match(e) && !(once && seen.has(e.id)) && occurs(e, d) && !(i === 0 && (e.end || e.start || '99') < now))
+      .sort((a, b) => (a.start || '').localeCompare(b.start || '')).forEach(e => { seen.add(e.id); out.push({ e, d }); });
+  }
+  return out.slice(0, max);
+}
+
+/* Bereiche: eigene Lebensbereiche mit Farbe, denen sich alles zuordnen lässt */
+const AREA_COLORS = [['teal', 'Petrol'], ['sky', 'Himmelblau'], ['olive', 'Oliv'], ['apricot', 'Apricot'], ['sun', 'Senf'], ['plum', 'Pflaume'], ['rose', 'Rosé']];
+const areaOf = x => (x && x.areaId && S.areas.find(a => a.id === x.areaId)) || null;
+const areaColor = (x, fallback) => { const a = areaOf(x); return a && AREA_COLORS.some(c => c[0] === a.color) ? a.color : fallback; };
+const areaTag = x => { const a = areaOf(x); return a ? h('span', { class: 'area c-' + areaColor(x, 'sky'), text: a.title }) : null; };
 const sched = (r, d) => (r.days || []).includes(wd(d));
 const marks = (r, d) => (r.log && r.log[d]) || [];
 function rDone(r, d) {
@@ -476,7 +569,8 @@ function taskRow(t, opts) {
     t.due && !o.hideDue ? h('span', { class: late ? 'sig' : '', text: (late ? 'überfällig seit ' : '') + dueLabel(t.due) }) : null,
     t.time && !o.hideDue ? h('span', { class: 't', text: t.time }) : null,
     t.prio ? h('span', { class: 'sig', text: 'wichtig' }) : null,
-    t.projectId && !o.hideProj && projName(t.projectId) ? h('span', { text: projName(t.projectId) }) : null);
+    t.projectId && !o.hideProj && projName(t.projectId) ? h('span', { text: projName(t.projectId) }) : null,
+    o.hideArea ? null : areaTag(t));
   return h('div', { class: 'row' + (t.done ? ' is-done' : '') },
     h('input', { type: 'checkbox', class: 'check', id: (o.pre || '') + 't-' + t.id, checked: !!t.done, 'aria-label': 'Erledigt: ' + t.title, onchange: toggleTask(t) }),
     h('button', { type: 'button', class: 'row-main', id: (o.pre || '') + 'tb-' + t.id, onclick: () => openForm('task', t) },
@@ -513,17 +607,24 @@ function dial(done, total) {
     s, h('span', { text: total ? done + '/' + total : '–' }), h('i', { class: 'sat', style: 'transform:rotate(' + ang.toFixed(1) + 'deg) translateY(-53px)' }));
 }
 const skeleton = () => [h('div', { class: 'sk hero' }), h('div', { class: 'sk' }), h('div', { class: 'sk' })];
+const startRow = (title, sub, fn, id, color) => h('button', { type: 'button', class: 'start-row', id, onclick: fn },
+  h('span', { class: 'plus c-' + color }, svg('M12 5v14M5 12h14')), h('span', null, h('b', { text: title }), h('small', { text: sub })));
+function eventRow(e, d, pre, showDate) {
+  return h('div', { class: 'row' }, h('span', { class: 'ev-dot c-' + areaColor(e, 'sky') }),
+    h('button', { type: 'button', class: 'row-main', id: pre + 'e-' + d + '-' + e.id, onclick: () => openForm('event', e, null, d) },
+      h('span', { class: 'row-title', text: e.title }),
+      h('span', { class: 'meta' }, showDate ? h('span', { text: dueLabel(d) }) : null, h('span', { class: 't', text: evTime(e) }),
+        repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e))));
+}
 function startPanel() {
-  const d = today();
-  const row = (title, sub, fn, id, color) => h('button', { type: 'button', class: 'start-row', id, onclick: fn },
-    h('span', { class: 'plus c-' + color }, svg('M12 5v14M5 12h14')), h('span', null, h('b', { text: title }), h('small', { text: sub })));
+  const d = today(), row = startRow;
   return h('section', { class: 'start pc c-sun' },
     h('h2', { text: 'Dein Tagwerk ist startklar.' }),
     h('p', { text: 'Noch ist alles leer. Fang mit einem dieser drei Dinge an, den Rest legst du später über das Plus an.' }),
     row('Erste Aufgabe notieren', 'Was heute erledigt werden soll', () => openForm('task', null, { due: d }), 'start-task', 'teal'),
     row('Morgenroutine einrichten', 'Ein Vorschlag mit drei Schritten, den du anpassen kannst', () => openForm('routine', null,
       { title: 'Morgenroutine', time: '07:00', days: [0, 1, 2, 3, 4], steps: [{ text: 'Glas Wasser trinken' }, { text: '10 Minuten bewegen' }, { text: 'Tag durchgehen' }] }), 'start-routine', 'olive'),
-    row('Termin eintragen', 'Mit Uhrzeit, auf Wunsch jede Woche', () => openForm('event', null, { date: d }), 'start-event', 'sky'));
+    row('Termin eintragen', 'Mit Uhrzeit, auf Wunsch als Serie', () => openForm('event', null, { date: d }), 'start-event', 'sky'));
 }
 const panel = (color, title, count, ...kids) => h('section', { class: 'pc c-' + color },
   count != null && count !== '' ? h('span', { class: 'count', text: count }) : null, title ? h('h2', { class: 'label', text: title }) : null, kids);
@@ -553,10 +654,10 @@ function viewHeute() {
     if (!placed && it.time && it.time > now) { rows.push(nowRow()); placed = true; }
     if (it.e) {
       const e = it.e, past = (e.end || e.start || '99') < now;
-      const meta = h('span', { class: 'meta' }, e.end ? h('span', { class: 't', text: 'bis ' + e.end }) : null, e.weekly ? h('span', { text: 'jede Woche' }) : null);
-      rows.push(h('div', { class: 'tl-row ev' + (past ? ' past' : '') },
+      const meta = h('span', { class: 'meta' }, e.end ? h('span', { class: 't', text: 'bis ' + e.end }) : null, repLabel(e) ? h('span', { text: repLabel(e) }) : null, areaTag(e));
+      rows.push(h('div', { class: 'tl-row ev c-' + areaColor(e, 'sky') + (past ? ' past' : '') },
         h('span', { class: 'tl-time', text: e.start || 'Tag' }), h('span', { class: 'tl-dot' }),
-        h('div', { class: 'tl-body' }, h('button', { type: 'button', class: 'row-main', id: 'h-eb-' + e.id, onclick: () => openForm('event', e) },
+        h('div', { class: 'tl-body' }, h('button', { type: 'button', class: 'row-main', id: 'h-eb-' + e.id, onclick: () => openForm('event', e, null, d) },
           h('span', { class: 'row-title', text: e.title }), meta.childNodes.length ? meta : null))));
     } else {
       const t = it.t;
@@ -566,7 +667,7 @@ function viewHeute() {
           h('input', { type: 'checkbox', class: 'check', id: 'h-tt-' + t.id, checked: !!t.done, 'aria-label': 'Erledigt: ' + t.title, onchange: toggleTask(t) }),
           h('button', { type: 'button', class: 'row-main', id: 'h-ttb-' + t.id, onclick: () => openForm('task', t) },
             h('span', { class: 'row-title', text: t.title }),
-            t.prio ? h('span', { class: 'meta' }, h('span', { class: 'sig', text: 'wichtig' })) : null))));
+            t.prio || areaOf(t) ? h('span', { class: 'meta' }, t.prio ? h('span', { class: 'sig', text: 'wichtig' }) : null, areaTag(t)) : null))));
     }
   }
   if (items.length && !placed) rows.push(nowRow());
@@ -617,27 +718,69 @@ function viewAufgaben() {
   ];
 }
 
+function setCalMode(m) {
+  const t = today();
+  if (m === 'month') ui.month = (t >= ui.week && t <= addDays(ui.week, 6) ? t : ui.week).slice(0, 8) + '01';
+  else ui.week = weekStart(t.slice(0, 7) === ui.month.slice(0, 7) ? t : ui.month);
+  ui.calMode = m; setPref('calMode', m); schedule();
+}
 function viewKalender() {
-  const ws = ui.week, d0 = today(), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
-  const range = fmt(days[0], { day: 'numeric', month: 'short' }) + ' – ' + fmt(days[6], { day: 'numeric', month: 'short', year: 'numeric' });
+  const d0 = today(), month = ui.calMode === 'month';
+  const away = month ? d0.slice(0, 7) !== ui.month.slice(0, 7) : ui.week !== weekStart(d0);
+  const step = n => () => { if (month) ui.month = addMonths(ui.month, n); else ui.week = addDays(ui.week, 7 * n); schedule(); };
   const nav = h('div', { class: 'nav' },
-    ws !== weekStart(d0) ? h('button', { type: 'button', class: 'link', id: 'k-today', text: 'Heute', onclick: () => { ui.week = weekStart(today()); schedule(); } }) : null,
-    h('button', { type: 'button', class: 'icon-btn', id: 'k-prev', 'aria-label': 'Vorherige Woche', onclick: () => { ui.week = addDays(ws, -7); schedule(); } }, svg('M14.5 6 8.5 12l6 6')),
-    h('button', { type: 'button', class: 'icon-btn', id: 'k-next', 'aria-label': 'Nächste Woche', onclick: () => { ui.week = addDays(ws, 7); schedule(); } }, svg('m9.5 6 6 6-6 6')));
+    h('button', { type: 'button', class: 'icon-btn', id: 'k-prev', 'aria-label': month ? 'Vorheriger Monat' : 'Vorherige Woche', onclick: step(-1) }, svg('M14.5 6 8.5 12l6 6')),
+    h('button', { type: 'button', class: 'icon-btn', id: 'k-next', 'aria-label': month ? 'Nächster Monat' : 'Nächste Woche', onclick: step(1) }, svg('m9.5 6 6 6-6 6')));
+  const bar = h('div', { class: 'cal-bar' },
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [['week', 'Woche'], ['month', 'Monat']].map(m =>
+      h('button', { type: 'button', id: 'k-mode-' + m[0], 'aria-pressed': String(ui.calMode === m[0]), text: m[1], onclick: () => { if (ui.calMode !== m[0]) setCalMode(m[0]); } }))),
+    away ? h('button', { type: 'button', class: 'link', id: 'k-today', text: 'Heute', onclick: () => { ui.week = weekStart(today()); ui.month = today().slice(0, 8) + '01'; schedule(); } }) : null);
+
+  if (month) {
+    const m0 = ui.month, first = weekStart(m0), count = Math.ceil((wd(m0) + new Date(parse(m0).getFullYear(), parse(m0).getMonth() + 1, 0).getDate()) / 7) * 7;
+    const cells = Array.from({ length: count }, (_, i) => addDays(first, i));
+    return [
+      banner('sky', fmt(m0, { month: 'long' }), String(parse(m0).getFullYear()), nav), bar,
+      h('div', { class: 'month' }, h('div', { class: 'm-head' }, WD.map(w => h('span', { text: w }))),
+        h('div', { class: 'm-grid' }, cells.map(d => {
+          const it = dayItems(d), all = it.evs.map(e => ({ e })).concat(it.ts.map(t => ({ t })));
+          return h('button', { type: 'button', id: 'm-' + d, class: 'm-cell' + (d.slice(0, 7) !== m0.slice(0, 7) ? ' out' : '') + (d === d0 ? ' is-today' : ''),
+            'aria-label': fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + pl(it.evs.length, 'Termin', 'Termine') + ', ' + pl(it.ts.length, 'Aufgabe', 'Aufgaben'), onclick: () => openDay(d) },
+            h('span', { class: 'm-num', text: String(parse(d).getDate()) }),
+            h('span', { class: 'm-dots' }, all.slice(0, 4).map(x => x.e ? h('i', { class: 'c-' + areaColor(x.e, 'sky') }) : h('i', { class: 'task c-' + areaColor(x.t, 'teal') })), all.length > 4 ? h('b', { text: '+' }) : null),
+            h('span', { class: 'm-items' }, all.slice(0, 3).map(x => x.e ? h('span', { class: 'c-' + areaColor(x.e, 'sky'), text: (x.e.start ? x.e.start + ' ' : '') + x.e.title })
+              : h('span', { class: 'task c-' + areaColor(x.t, 'teal'), text: x.t.title })), all.length > 3 ? h('small', { text: '+' + (all.length - 3) + ' weitere' }) : null));
+        })))
+    ];
+  }
+  const ws = ui.week, days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  const range = fmt(days[0], { day: 'numeric', month: 'short' }) + ' – ' + fmt(days[6], { day: 'numeric', month: 'short', year: 'numeric' });
   return [
-    banner('sky', 'Woche ' + isoWeek(ws), range, nav),
+    banner('sky', 'Woche ' + isoWeek(ws), range, nav), bar,
     h('div', { class: 'week' }, days.map((d, i) => {
-      const evs = S.events.filter(e => occurs(e, d)).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-      const ts = S.tasks.filter(t => t.due === d).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || taskSort(a, b));
+      const it = dayItems(d);
       return h('div', { class: 'day' + (d === d0 ? ' is-today' : '') },
         h('div', { class: 'day-head' }, h('b', { text: WD[i] }), fmt(d, { day: 'numeric', month: 'numeric' })),
         h('div', { class: 'day-items' },
-          evs.map(e => h('button', { type: 'button', class: 'cal ev', id: 'k-e-' + d + '-' + e.id, onclick: () => openForm('event', e) },
-            h('span', { class: 't', text: e.start ? e.start + (e.end ? '–' + e.end : '') : 'ganztägig' }), e.title)),
-          ts.map(t => h('button', { type: 'button', class: 'cal task' + (t.done ? ' is-done' : ''), id: 'k-t-' + t.id, onclick: () => openForm('task', t) },
+          it.evs.map(e => h('button', { type: 'button', class: 'cal ev c-' + areaColor(e, 'sky'), id: 'k-e-' + d + '-' + e.id, onclick: () => openForm('event', e, null, d) },
+            h('span', { class: 't', text: evTime(e) }), e.title)),
+          it.ts.map(t => h('button', { type: 'button', class: 'cal task' + (t.done ? ' is-done' : '') + (areaOf(t) ? ' c-' + areaColor(t, 'teal') : ''), id: 'k-t-' + t.id, onclick: () => openForm('task', t) },
             t.time ? h('span', { class: 't', text: t.time }) : null, t.title))));
     }))
   ];
+}
+function openDay(d) {
+  current = null;
+  const form = $('#sheet-form'), it = dayItems(d); form.dataset.type = 'event';
+  form.replaceChildren(
+    h('div', { class: 'sheet-head' }, h('h2', { text: fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) }),
+      h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
+    it.evs.length || it.ts.length ? h('div', { class: 'day-list' }, it.evs.map(e => eventRow(e, d, 'd-')), it.ts.map(t => taskRow(t, { pre: 'd-', hideDue: true })))
+      : h('p', { class: 'form-note', text: 'An diesem Tag ist noch nichts geplant.' }),
+    h('div', { class: 'form-foot' },
+      h('button', { type: 'button', class: 'link', id: 'day-week', text: 'Woche ansehen', onclick: () => { ui.week = weekStart(d); ui.calMode = 'week'; setPref('calMode', 'week'); closeForm(); schedule(); } }),
+      h('button', { type: 'button', class: 'btn', id: 'day-add', text: 'Termin eintragen', onclick: () => openForm('event', null, Object.assign(startDefaults('event'), { date: d })) })));
+  const dlg = $('#sheet'); if (!dlg.open) dlg.showModal();
 }
 
 function viewRoutinen() {
@@ -661,58 +804,107 @@ function viewRoutinen() {
   ];
 }
 
-function viewProjekte() {
-  const act = S.projects.filter(p => !p.closed).sort((a, b) => (a.created || 0) - (b.created || 0));
-  const closed = S.projects.filter(p => p.closed);
-  const notes = S.notes.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  const card = (p, i) => {
-    const ts = S.tasks.filter(t => t.projectId === p.id), dn = ts.filter(t => t.done).length, open = ts.filter(t => !t.done).sort(taskSort);
-    return h('div', { class: 'project' + (i ? '' : ' first') },
-      h('button', { type: 'button', class: 'row-main', id: 'p-' + p.id, onclick: () => openForm('project', p) }, h('span', { class: 'row-title strong', text: p.title })),
-      p.note ? h('p', { class: 'text', text: p.note }) : null,
-      ts.length ? [h('div', { class: 'bar', role: 'img', 'aria-label': dn + ' von ' + ts.length + ' Aufgaben erledigt' }, h('i', { style: 'width:' + Math.round(dn / ts.length * 100) + '%' })),
-        h('div', { class: 'meta' }, h('span', { text: dn + ' von ' + ts.length + ' erledigt' }))] : null,
-      open.slice(0, 6).map(t => taskRow(t, { pre: 'p-', hideProj: true })),
-      open.length > 6 ? h('p', { class: 'meta', text: 'und ' + (open.length - 6) + ' weitere unter Aufgaben' }) : null,
-      p.closed ? null : h('button', { type: 'button', class: 'link', id: 'p-task-' + p.id, text: '+ Aufgabe', onclick: () => openForm('task', null, { projectId: p.id }) }));
+function projectCard(p, i) {
+  const ts = S.tasks.filter(t => t.projectId === p.id), dn = ts.filter(t => t.done).length, open = ts.filter(t => !t.done).sort(taskSort);
+  return h('div', { class: 'project' + (i ? '' : ' first') },
+    h('button', { type: 'button', class: 'row-main', id: 'p-' + p.id, onclick: () => openForm('project', p) }, h('span', { class: 'row-title strong', text: p.title })),
+    p.note ? h('p', { class: 'text', text: p.note }) : null,
+    ts.length ? [h('div', { class: 'bar', role: 'img', 'aria-label': dn + ' von ' + ts.length + ' Aufgaben erledigt' }, h('i', { style: 'width:' + Math.round(dn / ts.length * 100) + '%' })),
+      h('div', { class: 'meta' }, h('span', { text: dn + ' von ' + ts.length + ' erledigt' }))] : null,
+    open.slice(0, 6).map(t => taskRow(t, { pre: 'p-', hideProj: true, hideArea: true })),
+    open.length > 6 ? h('p', { class: 'meta', text: 'und ' + (open.length - 6) + ' weitere unter Aufgaben' }) : null,
+    p.closed ? null : h('button', { type: 'button', class: 'link', id: 'p-task-' + p.id, text: '+ Aufgabe', onclick: () => openForm('task', null, { projectId: p.id, areaId: p.areaId || '' }) }));
+}
+const noteRow = n => h('div', { class: 'row' },
+  h('button', { type: 'button', class: 'row-main', id: 'n-' + n.id, onclick: () => openForm('note', n) },
+    h('span', { class: 'row-title', text: n.title }),
+    n.body && n.body !== n.title ? h('span', { class: 'meta one-line', style: 'display:block', text: n.body.replace(/\s+/g, ' ').slice(0, 160) }) : null,
+    n.projectId && projName(n.projectId) ? h('span', { class: 'meta', text: projName(n.projectId) }) : null));
+const inArea = id => x => id === 'none' ? !areaOf(x) : x.areaId === id;
+
+function viewBereiche() {
+  if (ui.area && (ui.area === 'none' || S.areas.some(a => a.id === ui.area))) return areaDetail(ui.area);
+  ui.area = '';
+  const areas = S.areas.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
+  const card = (id, title, color) => {
+    const f = inArea(id), open = S.tasks.filter(t => !t.done && f(t)).length, proj = S.projects.filter(p => !p.closed && f(p)).length, notes = S.notes.filter(f).length, next = upcoming(f, 30, 1)[0];
+    const parts = [open ? pl(open, 'Aufgabe offen', 'Aufgaben offen') : '', proj ? pl(proj, 'Projekt', 'Projekte') : '', notes ? pl(notes, 'Notiz', 'Notizen') : ''].filter(Boolean);
+    return h('button', { type: 'button', class: 'area-card pc c-' + color, id: 'area-' + id, onclick: () => { ui.area = id; $('#main').scrollTop = 0; schedule(); } },
+      h('span', { class: 'row-title strong', text: title }), h('span', { class: 'meta', text: parts.join(' · ') || 'Noch leer' }),
+      next ? h('span', { class: 'meta', text: 'Als Nächstes: ' + dueLabel(next.d) + (next.e.start ? ' ' + next.e.start : '') + ' · ' + next.e.title }) : null);
   };
-  const sub = [act.length ? pl(act.length, 'Projekt', 'Projekte') : '', notes.length ? pl(notes.length, 'Notiz', 'Notizen') : ''].filter(Boolean).join(' · ');
+  const loose = ['tasks', 'events', 'routines', 'projects', 'notes'].some(c => S[c].some(x => !areaOf(x)));
   return [
-    banner('apricot', 'Projekte', sub || 'Größere Vorhaben und Notizen'),
-    act.length ? panel('apricot', '', act.length, act.map(card)) : null,
-    closed.length ? h('details', { class: 'panel', open: ui.closedOpen, ontoggle: e => { ui.closedOpen = e.target.open; } },
-      h('summary', { text: 'Abgeschlossen (' + closed.length + ')' }), closed.map(card)) : null,
-    notes.length ? panel('sun', 'Notizen', notes.length, notes.map(n => h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'row-main', id: 'n-' + n.id, onclick: () => openForm('note', n) },
-        h('span', { class: 'row-title', text: n.title }),
-        n.body && n.body !== n.title ? h('span', { class: 'meta one-line', style: 'display:block', text: n.body.replace(/\s+/g, ' ').slice(0, 160) }) : null,
-        n.projectId && projName(n.projectId) ? h('span', { class: 'meta', text: projName(n.projectId) }) : null)))) : null,
-    !act.length && !closed.length && !notes.length ? empty('Ein Projekt bündelt Aufgaben zu einem größeren Vorhaben, eine Notiz hält Gedanken fest. Mit dem Plus legst du beides an.') : null
+    banner('apricot', 'Bereiche', areas.length ? pl(areas.length, 'Bereich', 'Bereiche') : 'Uni, Sport, Arbeit: alles getrennt'),
+    areas.length ? areas.map(a => card(a.id, a.title, areaColor({ areaId: a.id }, 'teal'))) : h('section', { class: 'start pc c-apricot' },
+      h('h2', { text: 'Trenne, was getrennt gehört.' }),
+      h('p', { text: 'Ein Bereich bündelt Termine, Aufgaben, Projekte und Notizen zu einem Teil deines Lebens. Beim Anlegen wählst du dann einfach den Bereich aus.' }),
+      startRow('Uni, Fußball und Arbeit anlegen', 'Drei Bereiche mit eigenen Farben, Namen jederzeit änderbar', () => { [['Uni', 'sky'], ['Fußball', 'olive'], ['Arbeit', 'plum']].forEach(x => add('areas', { title: x[0], color: x[1] })); }, 'area-preset', 'apricot'),
+      startRow('Eigenen Bereich anlegen', 'Name und Farbe frei wählen', () => openForm('area'), 'area-custom', 'teal')),
+    loose ? card('none', 'Allgemein', 'sun') : null,
+    areas.length ? h('p', { class: 'foot' }, h('button', { type: 'button', class: 'link', id: 'area-new', text: '+ Bereich anlegen', onclick: () => openForm('area') })) : null
   ];
+}
+function areaDetail(id) {
+  const a = id === 'none' ? null : S.areas.find(x => x.id === id), color = a ? areaColor({ areaId: id }, 'teal') : 'sun', f = inArea(id), d = today();
+  const next = upcoming(f, 60, 6, true), tasks = S.tasks.filter(t => !t.done && f(t)).sort(taskSort), rs = S.routines.filter(f);
+  const projs = S.projects.filter(p => !p.closed && f(p)), closed = S.projects.filter(p => p.closed && f(p)), notes = S.notes.filter(f).sort((x, y) => (y.updated || 0) - (x.updated || 0));
+  const parts = [next.length ? 'Als Nächstes: ' + dueLabel(next[0].d) + (next[0].e.start ? ' ' + next[0].e.start : '') : '', tasks.length ? pl(tasks.length, 'Aufgabe offen', 'Aufgaben offen') : ''].filter(Boolean);
+  const out = [
+    h('button', { type: 'button', class: 'link back', id: 'area-back', onclick: () => { ui.area = ''; $('#main').scrollTop = 0; schedule(); } }, svg('M14.5 6 8.5 12l6 6'), 'Alle Bereiche'),
+    banner(color, a ? a.title : 'Allgemein', parts.join(' · ') || (a ? 'Noch leer' : 'Alles ohne Bereich'),
+      a ? h('div', { class: 'nav' }, h('button', { type: 'button', class: 'icon-btn', id: 'area-edit', 'aria-label': 'Bereich bearbeiten', onclick: () => openForm('area', a) }, svg('M5 19h3.5L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5'))) : null),
+    next.length ? panel(color, 'Nächste Termine', next.length, next.map(x => eventRow(x.e, x.d, 'b-', true))) : null,
+    tasks.length ? panel(color, 'Aufgaben', tasks.length, tasks.map(t => taskRow(t, { pre: 'b-', hideArea: true }))) : null,
+    rs.length ? panel(color, 'Routinen', '', rs.map(r => routineBlock(r, d, 'b-'))) : null,
+    projs.length ? panel(color, 'Projekte', projs.length, projs.map(projectCard)) : null,
+    notes.length ? panel(color, 'Notizen', notes.length, notes.map(noteRow)) : null,
+    closed.length ? h('details', { class: 'panel', open: ui.closedOpen, ontoggle: e => { ui.closedOpen = e.target.open; } },
+      h('summary', { text: 'Abgeschlossene Projekte (' + closed.length + ')' }), closed.map(projectCard)) : null
+  ];
+  if (out.filter(Boolean).length === 2) out.push(empty('In diesem Bereich ist noch nichts. Mit dem Plus legst du Termine, Aufgaben, Projekte und Notizen direkt hier an.'));
+  return out;
 }
 
 /* ---------- Formulare ---------- */
 const projOpts = () => [['', 'Kein Projekt']].concat(S.projects.filter(p => !p.closed).map(p => [p.id, p.title]));
 const projField = () => S.projects.some(p => !p.closed) ? [{ k: 'projectId', label: 'Projekt', type: 'select', opts: projOpts() }] : [];
+const areaField = () => S.areas.length ? [{ k: 'areaId', label: 'Bereich', type: 'select', opts: [['', 'Kein Bereich']].concat(S.areas.map(a => [a.id, a.title])) }] : [];
+const projArea = id => { const p = S.projects.find(x => x.id === id); return (p && p.areaId) || ''; };
+const nextColor = () => (AREA_COLORS.find(c => !S.areas.some(a => a.color === c[0])) || AREA_COLORS[0])[0];
 const TYPES = [['task', 'Aufgabe'], ['event', 'Termin'], ['routine', 'Routine'], ['project', 'Projekt'], ['note', 'Notiz']];
 const FORMS = {
-  task: { col: 'tasks', name: 'Aufgabe', blank: () => ({ title: '', due: '', time: '', prio: 0, projectId: '', note: '' }),
+  task: { col: 'tasks', name: 'Aufgabe', blank: () => ({ title: '', due: '', time: '', prio: 0, projectId: '', areaId: '', note: '' }),
     fields: v => [{ k: 'title', label: 'Was ist zu tun?', type: 'text' },
       { row: [{ k: 'due', label: 'Fällig am', type: 'date' }, { k: 'time', label: 'Uhrzeit', type: 'time' }] },
-      { chips: 'due', opts: [['Heute', () => today()], ['Morgen', () => addDays(today(), 1)], ['Nächste Woche', () => addDays(weekStart(today()), 7)]] },
-      { more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }],
-    out: v => ({ title: v.title, due: v.due, time: v.time, prio: v.important ? 1 : 0, projectId: v.projectId || '', note: v.note }),
+      { chips: 'due', opts: [['Heute', () => today()], ['Morgen', () => addDays(today(), 1)], ['Nächste Woche', () => addDays(weekStart(today()), 7)]] }]
+      .concat(areaField(), [{ more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }]),
+    out: v => ({ title: v.title, due: v.due, time: v.time, prio: v.important ? 1 : 0, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), note: v.note }),
     fresh: { done: false, doneAt: 0 } },
-  event: { col: 'events', name: 'Termin', blank: () => ({ title: '', date: today(), start: '', end: '', weekly: false, note: '' }),
-    fields: v => [{ k: 'title', label: 'Titel', type: 'text' }, { k: 'date', label: 'Datum', type: 'date' },
+  event: { col: 'events', name: 'Termin', blank: () => ({ title: '', date: today(), start: '', end: '', repeat: 'none', days: [], until: '', areaId: '', note: '' }),
+    fields: v => { const rep = repOf(v); return [{ k: 'title', label: 'Titel', type: 'text' }, { k: 'date', label: 'Datum (bei Serien: Beginn)', type: 'date' },
       { row: [{ k: 'start', label: 'Von', type: 'time' }, { k: 'end', label: 'Bis', type: 'time' }] },
-      { more: [{ k: 'weekly', label: 'Jede Woche am selben Wochentag', type: 'check' }, { k: 'note', label: 'Notiz', type: 'textarea' }], open: !!(v.weekly || v.note) }],
-    out: v => !v.date ? 'Wähle ein Datum für den Termin.' : (v.start && v.end && v.end < v.start) ? 'Das Ende liegt vor dem Beginn. Passe die Uhrzeiten an.'
-      : ({ title: v.title, date: v.date, start: v.start, end: v.end, weekly: !!v.weekly, note: v.note }) },
-  routine: { col: 'routines', name: 'Routine', blank: () => ({ title: '', time: '', days: [0, 1, 2, 3, 4, 5, 6], steps: [] }),
+      { k: 'repeat', label: 'Wiederholen', type: 'select', opts: REPEATS, value: rep, toggles: { 'wrap-days': isWeekly, 'wrap-until': x => x !== 'none' },
+        onpick: x => {                                    // beim Umschalten auf „Woche“ den Wochentag des Datums vorschlagen
+          if (!isWeekly(x)) return;
+          const boxes = WD.map((_, i) => document.getElementById('f-days-' + i)), dv = document.getElementById('f-date').value;
+          if (dv && !boxes.some(b => b.checked)) boxes[wd(dv)].checked = true;
+        } },
+      { k: 'days', label: 'An diesen Wochentagen', type: 'days', value: isWeekly(rep) ? repDays(v) : [], wrap: 'wrap-days', hidden: !isWeekly(rep) },
+      { k: 'until', label: 'Endet am (optional)', type: 'date', wrap: 'wrap-until', hidden: rep === 'none' }]
+      .concat(areaField(), [{ more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }]); },
+    out: v => {
+      if (!v.date) return 'Wähle ein Datum für den Termin.';
+      if (v.start && v.end && v.end < v.start) return 'Das Ende liegt vor dem Beginn. Passe die Uhrzeiten an.';
+      if (isWeekly(v.repeat) && !v.days.length) return 'Wähle mindestens einen Wochentag für die Serie.';
+      if (v.repeat !== 'none' && v.until && v.until < v.date) return 'Das Enddatum liegt vor dem Beginn der Serie.';
+      return { title: v.title, date: v.date, start: v.start, end: v.end, repeat: v.repeat, days: isWeekly(v.repeat) ? v.days : [], until: v.repeat === 'none' ? '' : v.until,
+        weekly: false, areaId: v.areaId || '', note: v.note };
+    } },
+  routine: { col: 'routines', name: 'Routine', blank: () => ({ title: '', time: '', days: [0, 1, 2, 3, 4, 5, 6], steps: [], areaId: '' }),
     fields: v => [{ k: 'title', label: 'Name des Ablaufs', type: 'text' }, { k: 'days', label: 'An diesen Tagen', type: 'days' },
-      { k: 'time', label: 'Uhrzeit (optional)', type: 'time' },
-      { k: 'stepsText', label: 'Schritte, einer pro Zeile (optional)', type: 'textarea', value: (v.steps || []).map(s => s.text).join('\n') }],
+      { k: 'time', label: 'Uhrzeit (optional)', type: 'time' }].concat(areaField(),
+      [{ k: 'stepsText', label: 'Schritte, einer pro Zeile (optional)', type: 'textarea', value: (v.steps || []).map(s => s.text).join('\n') }]),
     out: (v, item) => {
       if (!v.days.length) return 'Wähle mindestens einen Wochentag.';
       const old = (item && item.steps) || [], used = new Set();
@@ -721,18 +913,21 @@ const FORMS = {
         if (o) { used.add(o.id); return { id: o.id, text }; }
         return { id: uid(), text };
       });
-      return { title: v.title, time: v.time, days: v.days, steps };
+      return { title: v.title, time: v.time, days: v.days, steps, areaId: v.areaId || '' };
     }, fresh: { log: {} } },
-  project: { col: 'projects', name: 'Projekt', blank: () => ({ title: '', note: '', closed: false }),
+  project: { col: 'projects', name: 'Projekt', blank: () => ({ title: '', note: '', closed: false, areaId: '' }),
     fields: (v, item) => [{ k: 'title', label: 'Name des Projekts', type: 'text' }, { k: 'note', label: 'Ziel (optional)', type: 'textarea' }]
-      .concat(item ? [{ k: 'closed', label: 'Abgeschlossen', type: 'check' }] : []),
-    out: v => ({ title: v.title, note: v.note, closed: !!v.closed }) },
-  note: { col: 'notes', name: 'Notiz', blank: () => ({ title: '', body: '', projectId: '' }),
-    fields: () => [{ k: 'title', label: 'Titel (optional)', type: 'text', optional: true }, { k: 'body', label: 'Text', type: 'textarea', rows: 8 }].concat(projField()),
+      .concat(areaField(), item ? [{ k: 'closed', label: 'Abgeschlossen', type: 'check' }] : []),
+    out: v => ({ title: v.title, note: v.note, closed: !!v.closed, areaId: v.areaId || '' }) },
+  note: { col: 'notes', name: 'Notiz', blank: () => ({ title: '', body: '', projectId: '', areaId: '' }),
+    fields: () => [{ k: 'title', label: 'Titel (optional)', type: 'text', optional: true }, { k: 'body', label: 'Text', type: 'textarea', rows: 8 }].concat(areaField(), projField()),
     out: v => {
       const title = v.title || v.body.split('\n')[0].slice(0, 60).trim();
-      return title ? { title, body: v.body, projectId: v.projectId || '', updated: Date.now() } : 'Schreib einen Titel oder etwas Text.';
-    } }
+      return title ? { title, body: v.body, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), updated: Date.now() } : 'Schreib einen Titel oder etwas Text.';
+    } },
+  area: { col: 'areas', name: 'Bereich', blank: () => ({ title: '', color: nextColor() }),
+    fields: () => [{ k: 'title', label: 'Name des Bereichs', type: 'text' }, { k: 'color', label: 'Farbe', type: 'color' }],
+    out: v => ({ title: v.title, color: v.color }) }
 };
 function buildField(f, v) {
   if (f.row) return h('div', { class: 'two' }, f.row.map(x => buildField(x, v)));
@@ -741,15 +936,22 @@ function buildField(f, v) {
   if (f.more) return h('details', { class: 'more', open: f.open }, h('summary', { text: 'Mehr' }), h('div', { class: 'body' }, f.more.map(x => buildField(x, v))));
   const id = 'f-' + f.k, val = f.value != null ? f.value : v[f.k];
   if (f.type === 'check') return h('label', { class: 'inline' }, h('input', { type: 'checkbox', class: 'check sq', id, checked: !!val }), h('span', { text: f.label }));
-  if (f.type === 'days') return h('div', { class: 'field', role: 'group', 'aria-label': f.label }, h('span', { text: f.label }),
+  if (f.type === 'days') return h('div', { class: 'field', role: 'group', 'aria-label': f.label, id: f.wrap, hidden: f.hidden }, h('span', { text: f.label }),
     h('div', { class: 'days' }, WD.map((n, i) => h('label', null, h('input', { type: 'checkbox', id: id + '-' + i, checked: (val || []).includes(i) }), h('span', { text: n })))));
+  if (f.type === 'color') return h('div', { class: 'field', role: 'radiogroup', 'aria-label': f.label }, h('span', { text: f.label }),
+    h('div', { class: 'swatches' }, AREA_COLORS.map(c => h('label', { class: 'c-' + c[0], title: c[1] },
+      h('input', { type: 'radio', name: id, id: id + '-' + c[0], value: c[0], checked: val === c[0], 'aria-label': c[1] }), h('span')))));
   let input;
   if (f.type === 'select') {
     input = h('select', { id }, f.opts.map(o => h('option', { value: o[0], text: o[1] })));
     input.value = String(val == null ? '' : val); if (input.selectedIndex < 0) input.selectedIndex = 0;
+    if (f.toggles || f.onpick) input.addEventListener('change', () => {
+      for (const key in (f.toggles || {})) { const el = document.getElementById(key); if (el) el.hidden = !f.toggles[key](input.value); }
+      if (f.onpick) f.onpick(input.value);
+    });
   } else if (f.type === 'textarea') input = h('textarea', { id, rows: f.rows || 3, maxlength: 20000, value: val || '' });
   else input = h('input', { id, type: f.type, value: val || '', maxlength: f.type === 'text' ? 200 : null });
-  return h('div', { class: 'field' }, h('label', { for: id, text: f.label }), input);
+  return h('div', { class: 'field', id: f.wrap, hidden: f.hidden }, h('label', { for: id, text: f.label }), input);
 }
 function readField(f, out) {
   if (f.row) return f.row.forEach(x => readField(x, out));
@@ -758,31 +960,44 @@ function readField(f, out) {
   const id = 'f-' + f.k;
   if (f.type === 'check') out[f.k] = document.getElementById(id).checked;
   else if (f.type === 'days') out[f.k] = WD.map((_, i) => i).filter(i => document.getElementById(id + '-' + i).checked);
+  else if (f.type === 'color') { const on = document.querySelector('input[name="' + id + '"]:checked'); out[f.k] = on ? on.value : AREA_COLORS[0][0]; }
   else { const raw = document.getElementById(id).value; out[f.k] = f.type === 'textarea' ? raw.replace(/\s+$/, '') : raw.trim(); }
 }
 function startDefaults(type) {
-  const t = today();
-  if (type === 'task') return route() === 'heute' ? { due: t } : {};
-  if (type === 'event') return route() === 'kalender' && !(t >= ui.week && t <= addDays(ui.week, 6)) ? { date: ui.week } : { date: t };
-  return {};
+  const t = today(), base = route() === 'bereiche' && ui.area && ui.area !== 'none' ? { areaId: ui.area } : {};
+  if (type === 'task') return Object.assign(base, route() === 'heute' ? { due: t } : {});
+  if (type === 'event') {
+    let date = t;
+    if (route() === 'kalender') {
+      if (ui.calMode === 'month') { if (t.slice(0, 7) !== ui.month.slice(0, 7)) date = ui.month; }
+      else if (!(t >= ui.week && t <= addDays(ui.week, 6))) date = ui.week;
+    }
+    return Object.assign(base, { date });
+  }
+  return base;
 }
 let current = null;
-function openForm(type, item, defaults) {
+function openForm(type, item, defaults, occ) {
   const def = FORMS[type], v = Object.assign(def.blank(), defaults || {}, item || {});
   const fields = def.fields(v, item), form = $('#sheet-form'), err = h('p', { class: 'form-err', id: 'form-err', role: 'alert', hidden: true });
+  const series = type === 'event' && !!item && repOf(item) !== 'none';
   current = { type, item, fields, err, v };
   form.dataset.type = type;
   const switchTo = t => { const el = document.getElementById('f-title'); openForm(t, null, Object.assign(startDefaults(t), { title: el ? el.value : '' })); };
-  form.replaceChildren(
+  form.replaceChildren(...[
     h('div', { class: 'sheet-head' },
-      item ? h('h2', { text: def.name })
+      item || type === 'area' ? h('h2', { text: item ? def.name : 'Neuer Bereich' })
            : h('div', { class: 'seg', role: 'group', 'aria-label': 'Was möchtest du anlegen?' }, TYPES.map(t =>
                h('button', { type: 'button', id: 'type-' + t[0], 'aria-pressed': String(t[0] === type), text: t[1], onclick: () => { if (t[0] !== type) switchTo(t[0]); } }))),
       h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
-    ...fields.map(f => buildField(f, v)), err,
+    series ? h('p', { class: 'form-note', id: 'form-series', text: 'Dieser Termin wiederholt sich. Änderungen gelten für die ganze Serie.' }) : null,
+    fields.map(f => buildField(f, v)), err,
+    series && occ ? h('button', { type: 'button', class: 'link', id: 'form-skip', text: 'Nur am ' + fmt(occ, { day: 'numeric', month: 'numeric' }) + ' ausfallen lassen', onclick: () => {
+      patch('events', item.id, { skip: (item.skip || []).concat(occ) }); closeForm(); toast('Der Termin am ' + fmt(occ, { day: 'numeric', month: 'long' }) + ' fällt aus. Die Serie bleibt bestehen.'); } }) : null,
     h('div', { class: 'form-foot' },
-      item ? twoStep('Löschen', 'Wirklich löschen?', 'link sig', () => { remove(def.col, item.id); closeForm(); }) : null,
-      h('button', { type: 'submit', class: 'btn', id: 'form-save', text: 'Speichern' })));
+      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { remove(def.col, item.id); if (type === 'area') ui.area = ''; closeForm(); }) : null,
+      h('button', { type: 'submit', class: 'btn', id: 'form-save', text: 'Speichern' }))
+  ].flat(Infinity).filter(Boolean));
   const dlg = $('#sheet');
   if (!dlg.open) dlg.showModal();
   if (!item) { const first = form.querySelector('input[type="text"],textarea'); if (first) first.focus(); }
@@ -801,7 +1016,7 @@ $('#sheet-form').addEventListener('submit', e => {
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
 $('#sheet').addEventListener('close', () => { current = null; });
 $('#fab').addEventListener('click', () => {
-  const type = { kalender: 'event', routinen: 'routine', projekte: 'project' }[route()] || 'task';
+  const type = { kalender: 'event', routinen: 'routine' }[route()] || 'task';
   openForm(type, null, startDefaults(type));
 });
 
@@ -809,8 +1024,8 @@ $('#fab').addEventListener('click', () => {
 let toastTimer = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
 
-const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, projekte: viewProjekte };
-const route = () => { const r = location.hash.slice(1); return VIEWS[r] ? r : 'heute'; };
+const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, bereiche: viewBereiche };
+const route = () => { const r = location.hash.slice(1); return r === 'projekte' ? 'bereiche' : VIEWS[r] ? r : 'heute'; };   // „projekte“ hieß der Bereich früher
 let queued = false;
 function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
 let enterTimer = 0;
@@ -883,7 +1098,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.ins
 window.addEventListener('appinstalled', () => { ui.installEvt = null; syncInstall(); schedule(); toast('Tagwerk ist installiert.'); });
 
 /* ---------- Sicherung als Datei ---------- */
-const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'] };
+const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'] };
 const summary = data => COLS.map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ');
 function exportBackup() {
   const blob = new Blob([JSON.stringify({ app: 'tagwerk', version: 1, exported: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
@@ -927,7 +1142,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; render(); });
+window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; ui.area = ''; render(); });
+document.querySelector('.tabs a[data-r="bereiche"]').addEventListener('click', () => { if (route() === 'bereiche' && ui.area) { ui.area = ''; $('#main').scrollTop = 0; schedule(); } });
 setInterval(() => { if (route() === 'heute' || route() === 'kalender') schedule(); }, 60000);
 load();
 setStatus();
