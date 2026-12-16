@@ -16,6 +16,52 @@
 @font-face{font-family:"Jost";font-weight:400;font-display:swap;src:url(fonts/jost-400.woff2) format("woff2")}
 @font-face{font-family:"Jost";font-weight:500;font-display:swap;src:url(fonts/jost-500.woff2) format("woff2")}
 @font-face{font-family:"Jost";font-weight:600;font-display:swap;src:url(fonts/jost-600.woff2) format("woff2")}
+/* Fußball: Training und Aufstellung */
+.form[data-type="sport"]{--c:var(--olive);--c-ink:var(--on)}
+.seg.page{flex:none;margin:0 0 14px;background:var(--surface);box-shadow:0 2px 0 var(--line)}
+.seg.page button{padding:10px 6px;font-size:15px}
+.count-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count-row > span{font-size:14.5px;font-weight:500;color:var(--muted)}
+.count-row .stepper b{min-width:30px;align-self:center;text-align:center;font:600 19px/1 var(--body);font-variant-numeric:tabular-nums}
+.lib-filter{margin:2px 0 12px}
+.lib-count{margin:0 0 6px}
+.dots{flex:none;align-self:center;display:flex;gap:3px;padding-left:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--c)}
+.row.off .row-title,.drill.off > summary .row-title{color:var(--muted)}
+.row > .chip.plan{flex:none;align-self:center;padding:4px 12px;font-size:13.5px}
+.phase-box{display:grid;min-width:0}
+.phase{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px;font:400 10px/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.phase small{font:500 13.5px/1 var(--body);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.drill{border-top:2px solid var(--line);padding-top:10px;min-width:0}
+.drill > summary{position:relative;display:grid;gap:1px;padding:0 28px 10px 0;list-style:none;color:var(--ink);font-weight:400;cursor:pointer}
+.drill > summary::-webkit-details-marker{display:none}
+.drill > summary::after{content:"";position:absolute;right:7px;top:7px;width:8px;height:8px;border:solid var(--muted);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .2s}
+.drill[open] > summary::after{top:12px;transform:rotate(225deg)}
+.drill[open] > summary .row-title{font-weight:600}
+.drill-body{display:grid;gap:8px;padding:2px 0 12px;font-size:15.5px;min-width:0}
+.drill-body p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.drill-body ul{display:grid;gap:2px;margin:0;padding-left:20px}
+.drill-body .org{list-style:none;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 24%,var(--surface));font-weight:500}
+.drill-body .rule{padding:10px 14px;border-radius:14px;border:2px dashed var(--c)}
+.drill-body .mat{font-size:14.5px;color:var(--muted)}
+.drill .actions{margin:0 0 14px}
+.phase-box > .link.add{justify-self:start;padding-left:0;border-top:2px solid var(--line);border-radius:0;width:100%;text-align:left;padding-top:10px}
+.pitch{position:relative;aspect-ratio:68/96;max-width:420px;margin:8px auto 16px;border-radius:22px;overflow:hidden;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--olive) 86%,#fff) 0 12.5%,var(--olive) 12.5% 25%);box-shadow:inset 0 0 0 3px rgba(251,245,230,.8),0 3px 0 var(--line)}
+.pitch i{position:absolute;border:2.5px solid rgba(251,245,230,.8);pointer-events:none}
+.pitch .mid{left:0;right:0;top:50%;border-width:2.5px 0 0}
+.pitch .circle{left:37%;top:50%;width:26%;aspect-ratio:1;margin-top:-13%;border-radius:50%}
+.pitch .box{left:22%;right:22%;height:14%}
+.pitch .box.top{top:-3px}
+.pitch .box.bot{bottom:-3px}
+.slot{position:absolute;width:20%;margin:-27px 0 0 -10%;padding:0;border:0;background:none;display:grid;justify-items:center;gap:3px;cursor:pointer;--ps:.9;--bs:1.06}
+.slot b{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;border:2px dashed #566170;background:rgba(251,245,230,.92);color:#566170;font:600 14.5px/1 var(--body);font-variant-numeric:tabular-nums}
+.slot.on b{border:0;background:#1b2d43;color:#fbf5e6;box-shadow:0 3px 0 rgba(10,20,32,.3)}
+.slot span{max-width:100%;padding:1px 6px;border-radius:8px;background:rgba(251,245,230,.92);color:#1b2d43;font-size:11.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lu-which{margin:2px 0 12px}
+.lu-form{margin:0 0 4px}
+.lib-filter{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.lib-filter select{font-size:15.5px;padding-left:12px;padding-right:6px}
 </style>
 <style>
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
@@ -517,13 +563,13 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 6;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 7;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
-const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas', 'goals', 'shifts', 'grades', 'matches'];
+const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas', 'goals', 'shifts', 'grades', 'matches', 'drills', 'sessions'];
 const KEY = 'tagwerk.v1.';
-const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [], goals: [], shifts: [], grades: [], matches: [] };
+const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [], goals: [], shifts: [], grades: [], matches: [], drills: [], sessions: [] };
 let storageOk = true, askedPersist = false;
 const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: pref('calMode', 'week') === 'month' ? 'month' : 'week', month: today().slice(0, 8) + '01', area: '', rev: weekStart(today()), hMonth: today().slice(0, 8) + '01', installEvt: null, installHidden: false };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -637,7 +683,7 @@ function repLabel(e) {
   return (rep === 'weekly' ? 'jede Woche ' : 'alle 2 Wochen ') + repDays(e).slice().sort().map(i => WD[i]).join(' ');
 }
 const addMonths = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
-const evTime = e => e.start ? e.start + (e.end ? '–' + e.end : '') : 'ganztägig';
+const evTime = e => e._time || (e.start ? e.start + (e.end ? '–' + e.end : '') : 'ganztägig');
 function dayItems(d) {
   return { evs: S.events.filter(e => occurs(e, d)).concat(extraEvents(d)).sort((a, b) => (a.start || '').localeCompare(b.start || '')),
     ts: S.tasks.filter(t => t.due === d).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || taskSort(a, b)) };
@@ -749,6 +795,9 @@ function extraEvents(d) {
   S.shifts.forEach(x => { if (x.date === d) { const a = areaOf(x), work = shiftKind(x) === 'work';
     out.push({ id: 's-' + x.id, title: work ? (a ? a.title : 'Arbeit') : kindName(x), start: work ? x.start : '', end: work ? x.end : '', areaId: x.areaId, _open: () => openForm('shift', x) }); } });
   S.matches.forEach(m => { if (m.date === d) out.push({ id: 'm-' + m.id, title: matchTitle(m) + (played(m) ? ' ' + m.gf + ':' + m.ga : ''), start: m.time || '', end: '', areaId: m.areaId, _open: () => openForm('match', m) }); });
+  // Trainingseinheiten stehen nur dann als eigener Eintrag im Kalender, wenn an dem Tag kein Trainingstermin des Bereichs liegt
+  S.sessions.forEach(x => { if (x.date === d && !trainEvent(x.areaId, d)) out.push({ id: 'tr-' + x.id, title: 'Training: ' + sessFocus(x), start: '', end: '', _time: sessMin(x) + ' min', areaId: x.areaId,
+    _open: () => { const a = areaOf(x); if (a) openSession(a, x); } }); });
   return out;
 }
 const openEvent = (e, d) => e._open ? e._open() : openForm('event', e, null, d);
@@ -865,11 +914,13 @@ const skeleton = () => [h('div', { class: 'sk hero' }), h('div', { class: 'sk' }
 const startRow = (title, sub, fn, id, color) => h('button', { type: 'button', class: 'start-row', id, onclick: fn },
   h('span', { class: 'plus c-' + color }, svg('M12 5v14M5 12h14')), h('span', null, h('b', { text: title }), h('small', { text: sub })));
 function eventRow(e, d, pre, showDate) {
+  const plan = !e._open && e.areaId && /train/i.test(e.title || '') ? S.sessions.find(x => x.areaId === e.areaId && x.date === d) : null;
   return h('div', { class: 'row' }, h('span', { class: 'ev-dot c-' + areaColor(e, 'sky') }),
     h('button', { type: 'button', class: 'row-main', id: pre + 'e-' + d + '-' + e.id, onclick: () => openEvent(e, d) },
       h('span', { class: 'row-title', text: e.title }),
       h('span', { class: 'meta' }, showDate ? h('span', { text: dueLabel(d) }) : null, h('span', { class: 't', text: evTime(e) }),
-        repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e), clipTag(e))));
+        repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e), clipTag(e))),
+    plan ? h('button', { type: 'button', class: 'chip plan', id: pre + 'plan-' + d + '-' + e.id, text: 'Plan', 'aria-label': 'Trainingsplan öffnen: ' + sessFocus(plan), onclick: () => { const a = areaOf(plan); if (a) openSession(a, plan); } }) : null);
 }
 function startPanel() {
   const d = today(), row = startRow;
@@ -902,7 +953,17 @@ function pinned() {
 }
 const inDays = d => { const n = Math.round((parse(d) - parse(today())) / 864e5); return n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen'; };
 let pendingArea = '';
-function goArea(id) { if (route() === 'bereiche') { ui.area = id; $('#main').scrollTop = 0; schedule(); } else { pendingArea = id; location.hash = '#bereiche'; } }
+function syncArea() {
+  const p = location.hash.slice(1).split('/'), on = p[0] === 'bereiche' || p[0] === 'projekte';
+  let id = ''; try { id = decodeURIComponent(p[1] || ''); } catch (e) { id = ''; }
+  ui.area = on ? id : ''; ui.atab = on && (p[2] === 'training' || p[2] === 'lineup') ? p[2] : '';
+}
+function goArea(id, tab, quiet) {
+  const hash = '#bereiche' + (id ? '/' + encodeURIComponent(id) + (tab ? '/' + tab : '') : '');
+  if (quiet) { try { history.replaceState(null, '', hash); syncArea(); schedule(); return; } catch (e) { /* dann als gewöhnlicher Seitenwechsel */ } }
+  if (location.hash === hash) { syncArea(); $('#main').scrollTop = 0; schedule(); } else location.hash = hash;
+}
+syncArea();
 function pinCard(p) {
   const x = p.x, d = today(), kind = KIND[p.type];
   let color = p.type === 'area' ? areaColor({ areaId: x.id }, 'teal') : areaColor(x, kind[1]), info = '', check = null, done = false, open = () => openForm(p.type, x);
@@ -1135,13 +1196,12 @@ const inArea = id => x => id === 'none' ? !areaOf(x) : x.areaId === id;
 
 function viewBereiche() {
   if (ui.area && (ui.area === 'none' || S.areas.some(a => a.id === ui.area))) return areaDetail(ui.area);
-  ui.area = '';
   const areas = S.areas.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
   const card = (id, title, color) => {
     const f = inArea(id), open = S.tasks.filter(t => !t.done && f(t)).length, proj = S.projects.filter(p => !p.closed && f(p)).length, notes = S.notes.filter(f).length, next = upcoming(f, 30, 1)[0];
     const extra = id === 'none' ? '' : modSummary(S.areas.find(x => x.id === id));
     const parts = [extra, open ? pl(open, 'Aufgabe offen', 'Aufgaben offen') : '', proj ? pl(proj, 'Projekt', 'Projekte') : '', notes ? pl(notes, 'Notiz', 'Notizen') : ''].filter(Boolean);
-    return h('button', { type: 'button', class: 'area-card pc c-' + color, id: 'area-' + id, onclick: () => { ui.area = id; $('#main').scrollTop = 0; schedule(); } },
+    return h('button', { type: 'button', class: 'area-card pc c-' + color, id: 'area-' + id, onclick: () => goArea(id) },
       h('span', { class: 'row-title strong', text: title }), h('span', { class: 'meta', text: parts.join(' · ') || 'Noch leer' }),
       next ? h('span', { class: 'meta', text: 'Als Nächstes: ' + dueLabel(next.d) + (next.e.start ? ' ' + next.e.start : '') + ' · ' + next.e.title }) : null);
   };
@@ -1162,10 +1222,15 @@ function areaDetail(id) {
   const next = upcoming(f, 60, 6, true), tasks = S.tasks.filter(t => !t.done && f(t)).sort(taskSort), rs = S.routines.filter(f);
   const projs = S.projects.filter(p => !p.closed && f(p)), closed = S.projects.filter(p => p.closed && f(p)), notes = S.notes.filter(f).sort((x, y) => (y.updated || 0) - (x.updated || 0));
   const parts = [a ? modSummary(a) : '', next.length ? 'Als Nächstes: ' + dueLabel(next[0].d) + (next[0].e.start ? ' ' + next[0].e.start : '') : '', tasks.length ? pl(tasks.length, 'Aufgabe offen', 'Aufgaben offen') : ''].filter(Boolean);
+  const sport = !!a && modOf(a) === 'matches';
+  const tab = sport ? ui.atab || '' : '';
+  const seg = sport ? h('div', { class: 'seg page c-' + color, role: 'group', 'aria-label': 'Ansicht des Bereichs' }, [['', 'Überblick'], ['training', 'Training'], ['lineup', 'Aufstellung']].map(t =>
+    h('button', { type: 'button', id: 'atab-' + (t[0] || 'main'), 'aria-pressed': String(tab === t[0]), text: t[1], onclick: () => goArea(id, t[0], true) }))) : null;
   const out = [
-    h('button', { type: 'button', class: 'link back', id: 'area-back', onclick: () => { ui.area = ''; $('#main').scrollTop = 0; schedule(); } }, svg('M14.5 6 8.5 12l6 6'), 'Alle Bereiche'),
+    h('button', { type: 'button', class: 'link back', id: 'area-back', onclick: () => goArea('') }, svg('M14.5 6 8.5 12l6 6'), 'Alle Bereiche'),
     banner(color, a ? a.title : 'Allgemein', parts.join(' · ') || (a ? 'Noch leer' : 'Alles ohne Bereich'),
       a ? h('div', { class: 'nav' }, h('button', { type: 'button', class: 'icon-btn', id: 'area-edit', 'aria-label': 'Bereich bearbeiten', onclick: () => openForm('area', a) }, svg('M5 19h3.5L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5'))) : null),
+    seg,
     a ? modulePanel(a, color) : null,
     next.length ? panel(color, 'Nächste Termine', next.length, next.map(x => eventRow(x.e, x.d, 'b-', true))) : null,
     tasks.length ? panel(color, 'Aufgaben', tasks.length, tasks.map(t => taskRow(t, { pre: 'b-', hideArea: true }))) : null,
@@ -1176,6 +1241,7 @@ function areaDetail(id) {
     closed.length ? h('details', { class: 'panel', open: ui.closedOpen, ontoggle: e => { ui.closedOpen = e.target.open; } },
       h('summary', { text: 'Abgeschlossene Projekte (' + closed.length + ')' }), closed.map(projectCard)) : null
   ];
+  if (tab) return out.slice(0, 3).concat(tab === 'training' ? trainingView(a, color) : lineupView(a, color));
   if (out.filter(Boolean).length === 2) out.push(empty('In diesem Bereich ist noch nichts. Mit dem Plus legst du Termine, Aufgaben, Projekte und Notizen direkt hier an.'));
   return out;
 }
@@ -1321,6 +1387,9 @@ function searchResults(q) {
   S.grades.forEach(g => { if (hit(g.title, g.semester)) push('Note', g.title, g.semester || '', areaColor(g, 'sky'), 'gr-' + g.id, () => openForm('grade', g)); });
   S.matches.forEach(m => { if (hit(m.title, m.note)) push('Spiel', matchTitle(m), fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (played(m) ? ' · ' + m.gf + ':' + m.ga : ''), areaColor(m, 'olive'), 'm-' + m.id, () => openForm('match', m)); });
   S.shifts.forEach(x => { if (hit(x.note)) push('Arbeitszeit', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }), x.note, areaColor(x, 'plum'), 's-' + x.id, () => openForm('shift', x)); });
+  allDrills().forEach(x => { if (hit(x.n, x.f.map(fName).join(' '))) push('Übung', x.n, phaseName(x.p) + ' · ' + x.t + ' min', 'olive', 'd-' + x.id, () => openDrill(x, null)); });
+  S.sessions.forEach(x => { if (hit(sessFocus(x), x.note)) push('Training', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + sessFocus(x), sessMin(x) + ' min', areaColor(x, 'olive'), 'se-' + x.id, () => { const a = areaOf(x); if (a) openSession(a, x); }); });
+  S.areas.forEach(a => squadOf(a).forEach(p => { if (hit(p.title)) push('Spieler', p.title, a.title, areaColor({ areaId: a.id }, 'olive'), 'pl-' + p.id, () => openForm('player', Object.assign({ areaId: a.id }, p))); }));
   return out;
 }
 function openSearch() {
@@ -1453,6 +1522,1008 @@ const FORMS = {
       return !v.date ? 'Wähle ein Datum für das Spiel.' : (v.gf === '') !== (v.ga === '') ? 'Trag beide Torzahlen ein oder lass beide leer.'
         : { areaId: v.areaId || '', title: v.title, date: v.date, time: v.time, home: v.home, gf: n(v.gf), ga: n(v.ga), myGoals: n(v.myGoals), myAssists: n(v.myAssists), note: v.note }; } }
 };
+/* ---------- Fußball: Übungen, Trainingsplanung, Aufstellung ---------- */
+const FOCI = [['aus', 'Ausdauer', 'k'], ['schn', 'Schnelligkeit', 'k'], ['kraft', 'Kraft und Stabilität', 'k'], ['koor', 'Koordination', 'k'], ['reg', 'Regeneration', 'k'],
+  ['pass', 'Passspiel', 't'], ['ball', 'Ballkontrolle', 't'], ['dri', 'Dribbling und 1 gegen 1', 't'], ['tor', 'Torschuss', 't'], ['kopf', 'Flanken und Kopfball', 't'],
+  ['def', 'Zweikampf und Verteidigen', 'x'], ['press', 'Pressing und Umschalten', 'x'], ['auf', 'Spielaufbau und Ballbesitz', 'x'], ['std', 'Standards', 'x']];
+const FGROUPS = [['k', 'Kondition'], ['t', 'Technik'], ['x', 'Taktik']];
+const PHASES = [['w', 'Aufwärmen'], ['m', 'Hauptteil'], ['e', 'Abschluss']];
+const LOADS = [['easy', 'Locker'], ['mid', 'Mittel'], ['hard', 'Hart']];
+const ROTATION = ['aus', 'pass', 'schn', 'tor', 'def', 'dri', 'auf', 'kraft', 'press', 'ball', 'kopf', 'koor'];
+const BUDGET = { 60: [15, 33, 12], 75: [15, 45, 15], 90: [20, 50, 20], 120: [25, 70, 25] };   // Minuten für Aufwärmen, Hauptteil, Abschluss
+const DAY_RULES = {
+  '': 'Tore nach einer Direktabnahme zählen doppelt.',
+  aus: 'Ein Tor zählt nur, wenn alle Feldspieler des Teams die Mittellinie überquert haben.',
+  schn: 'Ein Tor innerhalb von acht Sekunden nach Ballgewinn zählt doppelt.',
+  kraft: 'Nach jedem Gegentor macht das Team fünf Liegestütze, bevor es wieder anstößt.',
+  koor: 'Tore mit dem schwachen Fuß zählen doppelt.',
+  reg: 'Gehfußball: Laufen ist verboten. Wer rennt, gibt den Ball ab.',
+  pass: 'Höchstens zwei Kontakte. Tore nach direktem Abschluss zählen doppelt.',
+  ball: 'Jeder Ball wird angenommen: Zwei Kontakte sind Pflicht, Direktspiel gibt Freistoß.',
+  dri: 'Ein Tor nach einem gewonnenen 1 gegen 1 zählt doppelt.',
+  tor: 'Tore von außerhalb des Strafraums zählen doppelt.',
+  kopf: 'Tore nach einer Flanke zählen doppelt, Kopfballtore dreifach.',
+  def: 'Bleibt ein Team drei Minuten ohne Gegentor, bekommt es einen Punkt.',
+  press: 'Ein Tor nach Ballgewinn in der gegnerischen Hälfte zählt doppelt.',
+  auf: 'Jeder Angriff beginnt flach beim eigenen Torwart. Hohe Bälle über die Mittellinie sind verboten.',
+  std: 'Jeder Ball im Seitenaus gibt einen Eckball. Tore nach Standards zählen doppelt.'
+};
+const DRILLS = [
+  /* ----- Aufwärmen ----- */
+  { id: 'w01', n: 'Lauf-ABC in Bahnen', p: 'w', f: ['koor', 'schn'], t: 10, i: 1, k: 'lauf', g: 1, min: 2, org: ['groups', 4, 2, 6], gl: ['Reihe', 'Reihen'], mat: '8 Hütchen',
+    s: 'Zwei Hütchenlinien im Abstand von 20 Metern. Die Spieler stellen sich in Reihen an der ersten Linie auf.',
+    a: 'Jede Bahn hat eine Aufgabe: lockerer Trab, Anfersen, Kniehebelauf, Hopserlauf, Seitgalopp, Überkreuzlauf, Rückwärtslauf. Zurück wird locker getrabt. Zum Schluss zwei Steigerungsläufe.',
+    c: ['Aufrechter Oberkörper, die Arme arbeiten mit', 'Sauber vor schnell', 'Das Tempo erst gegen Ende anziehen'],
+    v: 'Mit Ball am Fuß: jede Bahn mit einer anderen Art der Ballführung (Innenseite, Außenseite, Sohle).' },
+  { id: 'w02', n: 'Dynamisches Dehnen in Bahnen', p: 'w', f: ['kraft', 'reg'], t: 8, i: 1, k: 'lauf', g: 1, min: 2, org: ['groups', 4, 2, 6], gl: ['Reihe', 'Reihen'], mat: '8 Hütchen',
+    s: 'Zwei Linien im Abstand von 15 Metern, die Spieler in Reihen.',
+    a: 'Hin eine Bewegungsaufgabe, zurück locker traben: Ausfallschritt mit Oberkörperdrehung, Beinpendel nach vorn, Hüfte öffnen und schließen, tiefer Seitschritt, Fersengang und Zehengang, Raupengang.',
+    c: ['Jede Bewegung bis ans Ende führen, nicht wippen', 'Rumpf fest, kein Hohlkreuz', 'Ruhig atmen'],
+    v: 'Zu zweit nebeneinander und nach jeder Bahn die Aufgabe selbst ansagen lassen.' },
+  { id: 'w03', n: 'Passen in der Gasse', p: 'w', f: ['pass', 'ball'], t: 8, i: 1, k: 'ueb', min: 2, org: ['pairs'], mat: '1 Ball pro Paar, Hütchen',
+    s: 'Die Paare stehen sich im Abstand von 8 bis 10 Metern gegenüber.',
+    a: 'Flachpässe erst mit zwei Kontakten, dann direkt. Jede Minute eine neue Aufgabe: nur links, Annahme mit dem einen und Pass mit dem anderen Fuß, nach dem Pass zwei Schritte zurück und dem Ball wieder entgegenkommen.',
+    c: ['Standbein neben den Ball, Fußgelenk fest', 'Dem Ball entgegengehen statt warten', 'Scharf und flach spielen'],
+    v: 'Abstand auf 20 Meter vergrößern und halbhoch zuspielen, Annahme mit Brust oder Oberschenkel.' },
+  { id: 'w04', n: 'Passdreieck mit Nachlaufen', p: 'w', f: ['pass'], t: 10, i: 1, k: 'ueb', min: 4, org: ['groups', 5, 4, 6], fld: [12, 12], mat: '3 Hütchen und 1 Ball pro Gruppe',
+    s: 'Drei Hütchen im Dreieck, Seitenlänge etwa 12 Meter. Am Starthütchen stehen zwei Spieler, an den anderen je einer.',
+    a: 'Pass zum nächsten Hütchen und dem Ball hinterherlaufen. Der Empfänger nimmt offen an und spielt mit dem zweiten Kontakt weiter. Nach zwei Minuten die Richtung wechseln.',
+    c: ['Vor der Annahme kurz vom Hütchen lösen', 'Erster Kontakt in die neue Passrichtung', 'Nach dem Pass Tempo aufnehmen'],
+    v: 'Direkt spielen oder vor jedem Pass einen Doppelpass mit dem Zuspieler einbauen.' },
+  { id: 'w05', n: 'Passquadrat mit Klatschen', p: 'w', f: ['pass', 'ball'], t: 10, i: 2, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [15, 15], mat: '4 Hütchen und 1 Ball pro Gruppe',
+    s: 'Vier Hütchen im Quadrat mit 15 Metern Seitenlänge. Jedes Hütchen ist besetzt, am Start doppelt.',
+    a: 'A spielt zu B, B lässt auf den nachrückenden A klatschen, A spielt tief zu C. Danach geht es von C aus genauso weiter. Jeder rückt eine Position auf.',
+    c: ['Klatschen lassen mit einem Kontakt und offen zum Feld', 'Tiefer Pass mit Druck', 'Timing: erst lösen, wenn der Passgeber aufschaut'],
+    v: 'Zweiten Ball von der gegenüberliegenden Ecke dazunehmen.' },
+  { id: 'w06', n: 'Eckchen 4 gegen 2', p: 'w', f: ['pass', 'auf', 'reg'], t: 10, i: 2, k: 'spiel', min: 5, org: ['groups', 6, 5, 8], fld: [8, 8], mat: '4 Hütchen und 1 Ball pro Gruppe, 2 Leibchen',
+    s: 'Quadrat von etwa 8 mal 8 Metern. Zwei Spieler jagen in der Mitte, die anderen stehen außen. Bei nur fünf Spielern jagt einer.',
+    a: 'Die Außenspieler halten den Ball mit höchstens zwei Kontakten. Wer den Ball verliert oder ins Aus spielt, tauscht mit dem Jäger, der am längsten in der Mitte ist.',
+    c: ['Außen ständig anbieten, nicht stehen', 'Mit dem ersten Kontakt vom Gegner weg', 'Jäger arbeiten zu zweit: einer läuft an, einer sichert'],
+    v: 'Nur ein Kontakt. Oder: Ein Pass zwischen beiden Jägern hindurch gibt ihnen eine Strafrunde.' },
+  { id: 'w07', n: 'Dribbeln auf Kommando', p: 'w', f: ['dri', 'ball', 'koor'], t: 8, i: 1, k: 'ueb', g: 1, min: 2, org: ['all'], fld: [25, 25], mat: '1 Ball pro Spieler, 4 Hütchen',
+    s: 'Ein Feld, in dem sich alle frei bewegen können. Jeder hat einen Ball.',
+    a: 'Alle dribbeln durcheinander. Auf Zuruf: Ball mit der Sohle stoppen, Richtungswechsel, Finte, Ball mit einem Mitspieler tauschen, mit Tempo aus dem Feld dribbeln und zurück.',
+    c: ['Kopf hoch, freie Räume suchen', 'Viele kurze Kontakte, beide Füße', 'Nach jeder Finte zwei schnelle Schritte'],
+    v: 'Die Kommandos per Handzeichen statt per Zuruf geben, damit alle hochschauen müssen.' },
+  { id: 'w08', n: 'Zahlenpassen', p: 'w', f: ['pass', 'koor'], t: 8, i: 1, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [20, 20], mat: '1 bis 2 Bälle pro Gruppe, 4 Hütchen',
+    s: 'Die Spieler einer Gruppe sind durchnummeriert und bewegen sich frei im Feld.',
+    a: 'Der Ball läuft in der Reihenfolge der Nummern, die letzte spielt wieder zur Eins. Nach jedem Pass sprintet der Passgeber um ein Hütchen am Feldrand.',
+    c: ['Den Namen des Empfängers rufen', 'Vor der Annahme schauen, wo der Nächste ist', 'In Bewegung bleiben'],
+    v: 'Mit zwei Bällen gleichzeitig. Oder die Reihenfolge rückwärts spielen.' },
+  { id: 'w09', n: 'Fangen mit Ball', p: 'w', f: ['schn', 'dri'], t: 6, i: 2, k: 'wett', min: 6, org: ['all'], fld: [25, 25], mat: '1 Ball pro Spieler, Leibchen für die Fänger',
+    s: 'Alle dribbeln im Feld. Zwei bis drei Fänger mit Leibchen in der Hand haben keinen Ball.',
+    a: 'Die Fänger versuchen, einen Dribbler abzuschlagen. Wer gefangen wird, übernimmt das Leibchen und gibt seinen Ball ab. Vier Durchgänge von 60 Sekunden.',
+    c: ['Ball eng am Fuß, Körper zwischen Fänger und Ball', 'Tempowechsel nutzen', 'Kopf hoch'],
+    v: 'Die Fänger dribbeln ebenfalls. Oder Kettenfangen: Gefangene fassen sich an und fangen gemeinsam.' },
+  { id: 'w10', n: 'Schattendribbling', p: 'w', f: ['dri', 'koor'], t: 6, i: 1, k: 'ueb', min: 2, org: ['pairs'], mat: '1 Ball pro Spieler',
+    s: 'Paare hintereinander, jeder mit Ball, verteilt auf einer Platzhälfte.',
+    a: 'Der Vordere dribbelt mit Richtungs- und Tempowechseln, der Hintere macht alles nach und bleibt zwei Meter dahinter. Auf Pfiff wechseln die Rollen.',
+    c: ['Der Schatten schaut auf den Vordermann, nicht auf den Ball', 'Finten deutlich ausführen', 'Beide Füße benutzen'],
+    v: 'Der Schatten hat keinen Ball und versucht, den Vorderen leicht am Rücken zu berühren.' },
+  { id: 'w11', n: 'Handball mit Kopfballtor', p: 'w', f: ['kopf', 'auf'], t: 10, i: 2, k: 'spiel', min: 6, org: ['teams', 5, 3, 7], fld: [35, 25], mat: '2 Tore oder Stangentore, Leibchen, 1 Ball',
+    s: 'Zwei Teams auf zwei Tore. Der Ball wird geworfen und gefangen.',
+    a: 'Mit dem Ball in der Hand sind höchstens drei Schritte erlaubt. Tore zählen nur per Kopf nach einem Zuwurf. Fällt der Ball auf den Boden, bekommt ihn das andere Team.',
+    c: ['Freilaufen in die Tiefe und in die Breite', 'Beim Kopfball Augen offen, Stirn zum Ball', 'Zuwurf weich und von unten'],
+    v: 'Werfen, köpfen, fangen: Jeder zweite Kontakt muss ein Kopfball sein.' },
+  { id: 'w12', n: 'Koordinationsleiter mit Pass', p: 'w', f: ['koor', 'pass'], t: 8, i: 1, k: 'ueb', min: 3, org: ['groups', 4, 3, 6], gl: ['Reihe', 'Reihen'], mat: 'Leiter oder 8 flache Hütchen pro Reihe, 1 Ball',
+    s: 'Vor jeder Reihe liegt eine Koordinationsleiter, fünf Meter dahinter steht ein Zuspieler mit Ball.',
+    a: 'Durch die Leiter mit wechselnden Schrittfolgen: ein Kontakt pro Feld, zwei Kontakte, seitlich, rein-rein-raus-raus. Danach den Pass des Zuspielers direkt zurückspielen und dessen Platz übernehmen.',
+    c: ['Auf den Fußballen arbeiten', 'Blick nach vorn, nicht auf die Füße', 'Arme mitnehmen'],
+    v: 'Ohne Leiter: Hütchenreihe mit einem halben Meter Abstand.' },
+  { id: 'w13', n: 'Tore-Dribbling', p: 'w', f: ['dri', 'aus'], t: 8, i: 2, k: 'wett', min: 4, org: ['all'], fld: [30, 30], mat: '1 Ball pro Spieler, viele Hütchen',
+    s: 'Im Feld sind kleine Hütchentore verteilt, etwa eines mehr als die halbe Spielerzahl. Jeder hat einen Ball.',
+    a: 'In 45 Sekunden durch möglichst viele Tore dribbeln, nie zweimal hintereinander durch dasselbe. 45 Sekunden Pause mit lockerem Jonglieren. Vier Durchgänge.',
+    c: ['Kopf hoch und das nächste freie Tor suchen', 'Mit Tempo aus dem Tor heraus', 'Beidfüßig'],
+    v: 'Zwei Jäger ohne Ball blockieren Tore, indem sie sich hineinstellen.' },
+  { id: 'w14', n: 'Pass durch Hütchentore', p: 'w', f: ['pass', 'aus'], t: 8, i: 2, k: 'wett', min: 4, org: ['pairs'], fld: [30, 30], fx: 1, mat: '1 Ball pro Paar, viele Hütchen',
+    s: 'Kleine Hütchentore im Feld verteilt, etwa so viele wie Paare plus zwei.',
+    a: 'Die Paare spielen sich den Ball durch die Tore zu. Jeder Pass durch ein Tor zählt einen Punkt, danach muss ein anderes Tor angelaufen werden. 60 Sekunden, dreimal.',
+    c: ['Der Partner läuft hinter das nächste Tor, bevor der Pass kommt', 'Erster Kontakt in Richtung des nächsten Tores', 'Miteinander sprechen'],
+    v: 'Nur direkte Pässe zählen. Oder ein Jägerpaar stört.' },
+  { id: 'w15', n: 'Rumpf-Aktivierung im Kreis', p: 'w', f: ['kraft'], t: 8, i: 2, k: 'lauf', g: 1, min: 2, org: ['all'],
+    s: 'Alle stehen im Kreis mit zwei Armlängen Abstand.',
+    a: 'Zwei Runden: Unterarmstütz 30 Sekunden, Seitstütz 20 Sekunden je Seite, Brücke mit gestrecktem Bein 10-mal je Seite, Standwaage 5-mal je Bein, 10 Kniebeugen, 10 Ausfallschritte.',
+    c: ['Körper bildet eine Linie, kein Durchhängen', 'Knie bleibt über dem Fuß', 'Lieber kürzer und sauber'],
+    v: 'Im Unterarmstütz einen Ball unter den Füßen oder abwechselnd einen Arm vom Boden lösen.' },
+  { id: 'w16', n: 'Reaktionsstarts', p: 'w', f: ['schn'], t: 6, i: 2, k: 'lauf', min: 2, org: ['groups', 4, 2, 6], gl: ['Reihe', 'Reihen'], mat: '8 Hütchen',
+    s: 'Startlinie und Ziellinie im Abstand von 10 Metern. Erst am Ende des Aufwärmens einsetzen.',
+    a: 'Start aus wechselnden Positionen: Bauchlage, Rücken zur Laufrichtung, Sitz, Liegestütz. Auf Signal 10 Meter voll sprinten, locker zurückgehen. Sechs Starts pro Spieler.',
+    c: ['Erste Schritte kurz und kräftig', 'Oberkörper bleibt vorn', 'Volle Pause zwischen den Starts'],
+    v: 'Signal über einen fallenden Ball: Start, sobald er den Boden berührt.' },
+  { id: 'w17', n: 'Annahme und Drehung im Dreierblock', p: 'w', f: ['ball', 'pass'], t: 8, i: 1, k: 'ueb', min: 3, org: ['groups', 3, 3, 4], mat: '1 Ball pro Gruppe, 3 Hütchen',
+    s: 'Drei Spieler in einer Linie, jeweils 10 Meter Abstand. Der Mittlere steht seitlich.',
+    a: 'Der Äußere spielt in die Mitte. Der Mittlere schaut vorher über die Schulter, nimmt offen an, dreht auf und spielt zum anderen Äußeren. Nach einer Minute wechselt die Mitte.',
+    c: ['Schulterblick vor dem Zuspiel', 'Annahme mit dem ballfernen Fuß', 'Dem Ball zwei Schritte entgegenkommen'],
+    v: 'Der Äußere ruft „Dreh“ oder „Klatsch“: Bei „Klatsch“ direkt zurückspielen.' },
+  { id: 'w18', n: 'Linienfußball 3 gegen 3', p: 'w', f: ['dri', 'def'], t: 10, i: 2, k: 'spiel', min: 4, org: ['teams', 3, 2, 4], fld: [20, 15], mat: '4 Hütchen pro Feld, Leibchen, 1 Ball',
+    s: 'Kleines Feld ohne Tore. Die Grundlinien sind die Ziele.',
+    a: 'Freies Spiel. Ein Punkt zählt, wenn ein Spieler den Ball über die gegnerische Grundlinie dribbelt. Danach bleibt das Team in Ballbesitz und greift in die andere Richtung an.',
+    c: ['Mut zum Dribbling, wenn Platz ist', 'Breit stehen, damit Lücken entstehen', 'Nach Ballverlust sofort den Ballführenden stellen'],
+    v: 'Feld breiter machen oder den Punkt nur nach einer Finte zählen.' },
+  { id: 'w19', n: 'Einschießen mit Torwart', p: 'w', f: ['tor'], t: 10, i: 1, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 6, 3, 9], mat: 'Bälle, 2 Hütchen, 1 Tor',
+    s: 'Die Schützen stehen 25 Meter vor dem Tor, ein Zuspieler an der Strafraumgrenze.',
+    a: 'Pass zum Zuspieler, der legt quer ab, Abschluss aus 16 Metern. Erst kontrolliert auf den Torwart, dann in die Ecken. Der Schütze wird Zuspieler.',
+    c: ['Genauigkeit vor Härte', 'Standbein neben den Ball, Oberkörper darüber', 'Nach dem Schuss nachsetzen'],
+    v: 'Ablage von der Seite oder halbhoch, Abschluss abwechselnd mit beiden Füßen.' },
+  { id: 'w20', n: 'Pendelpassen', p: 'w', f: ['pass', 'aus'], t: 8, i: 2, k: 'ueb', min: 3, org: ['groups', 4, 3, 6], mat: '1 Ball pro Gruppe, 2 Hütchen',
+    s: 'Zwei Hütchen im Abstand von 12 Metern. Die Gruppe verteilt sich auf beide Seiten.',
+    a: 'Pass zur anderen Seite und mit Tempo hinterher ans Ende der gegenüberliegenden Reihe. Erst zwei Kontakte, dann direkt.',
+    c: ['Nach dem Pass sofort starten', 'Flach und in den Fuß', 'Dem Ball entgegenkommen'],
+    v: 'Nach dem Pass erst rückwärts um das eigene Hütchen, dann hinterher. Oder mit Doppelpass.' },
+  { id: 'w21', n: 'Ballgewöhnung am Platz', p: 'w', f: ['koor', 'ball'], t: 6, i: 1, k: 'ueb', g: 1, min: 1, org: ['all'], mat: '1 Ball pro Spieler',
+    s: 'Jeder hat einen Ball und zwei Meter Platz um sich.',
+    a: 'Je 30 Sekunden: Sohlentippen, Ball zwischen den Innenseiten pendeln, mit der Sohle seitlich rollen, Ball um den Körper führen, Acht durch die Beine, jonglieren.',
+    c: ['Locker in den Knien', 'Blick immer wieder vom Ball lösen', 'Beide Füße gleich oft'],
+    v: 'Alles in langsamer Vorwärtsbewegung über die Platzbreite.' },
+  { id: 'w22', n: 'Steigerungsläufe', p: 'w', f: ['schn', 'aus'], t: 5, i: 2, k: 'lauf', min: 1, org: ['groups', 5, 1, 8], gl: ['Welle', 'Wellen'], mat: '4 Hütchen',
+    s: 'Strecke von 40 Metern, zum Beispiel von der Grundlinie bis kurz vor die Mittellinie.',
+    a: 'Fünf Läufe: locker beginnen und gleichmäßig bis auf etwa 90 Prozent steigern, dann austrudeln. Zurück gehen.',
+    c: ['Locker bleiben, lange Schritte', 'Nicht abrupt abbremsen', 'Jeder Lauf etwas schneller als der davor'],
+    v: 'Letzter Lauf mit Ball am Fuß.' },
+  { id: 'w23', n: 'Präventions-Runde', p: 'w', f: ['kraft', 'koor'], t: 15, i: 2, k: 'lauf', g: 1, min: 2, org: ['pairs'], mat: '12 Hütchen',
+    s: 'Zwei Hütchenreihen mit je sechs Hütchen im Abstand von fünf Metern. Der Aufbau folgt dem Muster bekannter Programme zur Verletzungsvorbeugung wie FIFA 11+.',
+    a: 'Teil 1 Laufen: geradeaus, Hüfte nach außen und nach innen drehen, um den Partner kreisen, Schultersprung. Teil 2 Kraft und Balance: Unterarmstütz, Seitstütz, Oberschenkelrückseite im Kniestand mit Partner, Einbeinstand mit Ball, Kniebeugen, Sprünge. Teil 3 schnell laufen: über das Feld, Sprunglauf, Abstoppen und Richtungswechsel.',
+    c: ['Knie zeigt bei jeder Landung über den Fuß', 'Hüfte bleibt gerade, Rumpf fest', 'Qualität vor Wiederholungen'],
+    v: 'Bei wenig Zeit nur Teil 1 und 3 und je zwei Kraftübungen.' },
+  { id: 'w24', n: 'Kopfball-Pendel zu zweit', p: 'w', f: ['kopf'], t: 6, i: 1, k: 'ueb', min: 2, org: ['pairs'], mat: '1 Ball pro Paar',
+    s: 'Paare stehen sich im Abstand von fünf Metern gegenüber.',
+    a: 'Der Partner wirft von unten zu, der andere köpft zurück in die Hände. Erst aus dem Stand, dann aus dem Sprung, dann nach zwei Schritten Anlauf. Nach zehn Kopfbällen wechseln.',
+    c: ['Augen offen, Mund zu', 'Mit der Stirn treffen', 'Der Schwung kommt aus dem Oberkörper'],
+    v: 'Zur Seite köpfen: Ein dritter Spieler steht im rechten Winkel und fängt.' },
+  { id: 'w25', n: 'Parteiball mit Joker', p: 'w', f: ['auf', 'pass', 'press'], t: 10, i: 2, k: 'spiel', min: 5, org: ['teams', 4, 2, 6], fld: [25, 20], mat: '4 Hütchen, Leibchen, 1 Ball',
+    s: 'Zwei Teams in einem Feld ohne Tore.',
+    a: 'Das Team in Ballbesitz hält den Ball in den eigenen Reihen. Sechs Pässe in Folge geben einen Punkt. Bei Ballgewinn wird sofort weitergespielt.',
+    c: ['Feld groß machen in Ballbesitz', 'Nach dem Pass neu anbieten', 'Nach Ballverlust sofort nachsetzen'],
+    v: 'Höchstens zwei Kontakte. Oder der Punkt zählt erst, wenn jeder im Team den Ball hatte.' },
+  /* ----- Hauptteil: Ausdauer ----- */
+  { id: 'm01', n: 'Intervallspiel 4 gegen 4', p: 'm', f: ['aus', 'press'], t: 20, i: 3, k: 'spiel', min: 6, org: ['teams', 4, 3, 5], fld: [40, 30], mat: '4 Minitore oder Stangentore, Leibchen, viele Bälle am Rand',
+    s: 'Großes Feld mit zwei Minitoren je Grundlinie. Ersatzbälle liegen rund um das Feld, damit es keine Unterbrechung gibt.',
+    a: 'Viermal 4 Minuten Spiel mit voller Intensität, dazwischen 3 Minuten aktive Pause mit lockerem Passen. Geht der Ball ins Aus, kommt sofort ein neuer vom Rand.',
+    c: ['Kein Stehen: nach jedem Pass neu anbieten', 'Die Pause wirklich locker halten', 'Tore zählen laut mit, das hält das Tempo hoch'],
+    v: 'Feld größer machen, wenn es zu leicht wird. Für mehr Druck Manndeckung vorgeben.' },
+  { id: 'm02', n: 'Dribbel-Rundkurs', p: 'm', f: ['aus', 'dri'], t: 15, i: 2, k: 'ueb', min: 2, org: ['all'], mat: '1 Ball pro Spieler, 12 Hütchen, 6 Stangen',
+    s: 'Rundkurs um eine Platzhälfte: Slalom durch Stangen, 30 Meter Tempodribbling, Finte vor einem Hütchen, enge Wendeschleife, lockeres Dribbling zurück zum Start.',
+    a: 'Alle starten im Abstand von fünf Sekunden. Dreimal 4 Minuten, dazwischen 2 Minuten jonglieren oder gehen.',
+    c: ['Im Tempoteil den Ball weit vorlegen', 'Im Slalom kurze Kontakte', 'Gleichmäßig durchlaufen, nicht überholen und dann stehen'],
+    v: 'Zweite Runde nur mit dem schwachen Fuß. Oder eine Station mit Pass gegen eine Bank einbauen.' },
+  { id: 'm03', n: 'Intervallläufe 15 zu 15', p: 'm', f: ['aus'], t: 15, i: 3, k: 'lauf', min: 1, org: ['all'], mat: '6 Hütchen, Uhr oder Pfeife',
+    s: 'Zwei Linien im Abstand von 65 bis 75 Metern, je nach Leistungsstand. Wer schneller ist, bekommt die längere Strecke.',
+    a: '15 Sekunden zügig von Linie zu Linie laufen, 15 Sekunden gehen oder traben, dann zurück. Zwei Serien von 6 Minuten mit 3 Minuten Pause.',
+    c: ['Das Tempo so wählen, dass die letzte Wiederholung noch klappt', 'Ruhig weiteratmen in der Pause', 'Zwei Leistungsgruppen bilden'],
+    v: 'Mit Ball am Fuß und kürzerer Strecke. Oder 30 zu 30 Sekunden bei geringerem Tempo.' },
+  { id: 'm04', n: 'Fahrtspiel um den Platz', p: 'm', f: ['aus'], t: 15, i: 2, k: 'lauf', min: 1, org: ['all'], mat: '4 Hütchen',
+    s: 'Die Platzrunde ist die Strecke, die Ecken sind die Wechselpunkte.',
+    a: '12 bis 15 Minuten ohne Stopp: lange Seite zügig, kurze Seite locker traben, zweite lange Seite mittleres Tempo, in jeder dritten Runde eine Diagonale als Sprint.',
+    c: ['In Zweier- oder Dreiergruppen mit ähnlichem Tempo laufen', 'Der Trab bleibt Laufen, nicht Gehen', 'Gleichmäßig atmen'],
+    v: 'Mit Ball am Fuß. Oder die Gruppe bestimmt reihum, wer das nächste Tempo ansagt.' },
+  { id: 'm05', n: 'Pass-Viereck mit langen Wegen', p: 'm', f: ['aus', 'pass'], t: 15, i: 2, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [25, 25], mat: '4 Hütchen und 2 Bälle pro Gruppe',
+    s: 'Quadrat mit 25 Metern Seitenlänge, jedes Hütchen besetzt, Start doppelt.',
+    a: 'Pass zum nächsten Hütchen und mit hohem Tempo hinterher. Dreimal 4 Minuten, dazwischen 90 Sekunden Pause. Im zweiten Durchgang mit zwei Bällen gleichzeitig.',
+    c: ['Der Lauf ist der Trainingsreiz: voll durchziehen', 'Trotz Müdigkeit sauber passen', 'Annahme in Laufrichtung'],
+    v: 'Vor dem Weiterspielen einen Doppelpass mit dem Vordermann einbauen.' },
+  { id: 'm06', n: 'Ballhalten über drei Zonen', p: 'm', f: ['aus', 'auf', 'press'], t: 18, i: 3, k: 'spiel', min: 9, org: ['three', 4], fld: [45, 20], mat: '8 Hütchen, Leibchen in 3 Farben, Bälle am Rand',
+    s: 'Das Feld ist in drei Zonen geteilt. Team A und Team C stehen in den Außenzonen, Team B in der Mitte.',
+    a: 'A hält den Ball, zwei Spieler von B laufen an. Nach fünf Pässen darf A flach oder hoch zu C verlagern, dann laufen zwei andere von B dort an. Erobert B den Ball, tauscht es mit dem Team, das ihn verloren hat. Viermal 3 Minuten.',
+    c: ['Schnell verlagern, bevor der Druck da ist', 'Die Jäger sprinten gemeinsam durch', 'In der Zielzone schon vor dem Pass anbieten'],
+    v: 'Drei Jäger statt zwei oder nur zwei Kontakte.' },
+  { id: 'm07', n: 'Pendelstaffel mit Ball', p: 'm', f: ['aus', 'schn'], t: 12, i: 3, k: 'wett', min: 4, org: ['groups', 4, 3, 5], gl: ['Staffel', 'Staffeln'], mat: '1 Ball und 4 Hütchen pro Staffel',
+    s: 'Vor jeder Staffel stehen Hütchen in 10, 20 und 30 Metern Entfernung.',
+    a: 'Der Erste dribbelt zum ersten Hütchen und zurück, zum zweiten und zurück, zum dritten und zurück, dann Übergabe. Welche Staffel ist zuerst durch? Drei Rennen.',
+    c: ['An der Wende tief gehen und mit der Sohle drehen', 'Saubere Übergabe im Lauf', 'Zwischen den Rennen zwei Minuten Pause'],
+    v: 'Ohne Ball als reiner Lauf. Oder der Rückweg ist ein Pass auf den Nächsten.' },
+  /* ----- Hauptteil: Schnelligkeit ----- */
+  { id: 'm08', n: 'Sprintduell zum Ball', p: 'm', f: ['schn', 'dri', 'tor'], t: 15, i: 3, k: 'wett', min: 4, gk: 1, goal: 1, org: ['groups', 8, 4, 12], mat: 'Bälle, 4 Hütchen, 1 Tor',
+    s: 'Zwei Reihen stehen 30 Meter vor dem Tor links und rechts neben dem Trainer.',
+    a: 'Der Trainer spielt einen Ball in den Raum vor dem Tor. Aus jeder Reihe startet einer. Wer zuerst am Ball ist, schließt ab, der andere verteidigt. Danach hinten anstellen.',
+    c: ['Auf das Signal reagieren, nicht raten', 'Körper zwischen Gegner und Ball bringen', 'Schnell abschließen'],
+    v: 'Start aus dem Sitz oder mit dem Rücken zum Tor. Hohe oder aufspringende Bälle zuspielen.' },
+  { id: 'm09', n: 'Reaktionssprints auf Farben', p: 'm', f: ['schn', 'koor'], t: 10, i: 2, k: 'ueb', min: 2, org: ['pairs'], mat: '2 Hütchen in verschiedenen Farben pro Paar',
+    s: 'Die Paare stehen sich an einer Linie gegenüber. Fünf Meter links und rechts steht je ein farbiges Hütchen.',
+    a: 'Beide tippeln auf der Stelle. Der Trainer ruft eine Farbe, beide sprinten zu diesem Hütchen. Wer zuerst da ist, bekommt den Punkt. Acht Starts, dazwischen 40 Sekunden Pause.',
+    c: ['Tief stehen, Gewicht auf den Fußballen', 'Erster Schritt mit dem Außenbein', 'Volle Erholung vor dem nächsten Start'],
+    v: 'Spiegelsprint: Einer täuscht und startet, der andere reagiert.' },
+  { id: 'm10', n: 'Slalom-Sprintstaffel', p: 'm', f: ['schn', 'dri'], t: 12, i: 3, k: 'wett', min: 4, org: ['groups', 4, 3, 5], gl: ['Staffel', 'Staffeln'], mat: '1 Ball und 6 Hütchen pro Staffel',
+    s: 'Vor jeder Staffel ein Slalom aus fünf Hütchen über 15 Meter, dahinter ein Wendehütchen.',
+    a: 'Mit Ball durch den Slalom, um das Wendehütchen und im geraden Tempodribbling zurück. Übergabe an den Nächsten. Vier Rennen mit vollen Pausen.',
+    c: ['Im Slalom eng, auf dem Rückweg weit vorlegen', 'Wende mit der Außenseite', 'Pausen einhalten, sonst wird es Ausdauer'],
+    v: 'Hinweg ohne Ball durch den Slalom, Ball am Wendehütchen aufnehmen.' },
+  { id: 'm11', n: 'Antritte mit Richtungswechsel', p: 'm', f: ['schn', 'koor'], t: 12, i: 3, k: 'lauf', min: 2, org: ['groups', 4, 2, 5], gl: ['Reihe', 'Reihen'], mat: '6 Hütchen pro Reihe',
+    s: 'Zickzack aus sechs Hütchen, jeweils fünf Meter auseinander und drei Meter seitlich versetzt.',
+    a: 'Maximaler Antritt von Hütchen zu Hütchen, an jedem Hütchen abstoppen und die Richtung wechseln. Sechs Läufe, zurück gehen und 45 Sekunden warten.',
+    c: ['Vor dem Hütchen kleine Schritte', 'Mit dem Außenbein abdrücken', 'Schwerpunkt tief halten'],
+    v: 'T-Lauf: 10 Meter vor, 5 Meter seitlich nach links, 10 Meter nach rechts, zurück zur Mitte und rückwärts zum Start.' },
+  { id: 'm12', n: 'Fliegende Sprints', p: 'm', f: ['schn'], t: 10, i: 3, k: 'lauf', min: 1, org: ['groups', 4, 1, 6], gl: ['Reihe', 'Reihen'], mat: '6 Hütchen',
+    s: '10 Meter Anlauf, dann 20 Meter Messstrecke, dahinter 15 Meter Auslauf. Nur gut aufgewärmt durchführen.',
+    a: 'Im Anlauf steigern, die 20 Meter mit vollem Tempo, danach austrudeln. Fünf bis sechs Läufe mit 90 Sekunden Pause.',
+    c: ['Locker bleiben bei vollem Tempo', 'Lieber einen Lauf weniger als einen müden', 'Bei Ziehen im Oberschenkel sofort aufhören'],
+    v: 'Zu zweit nebeneinander als Duell.' },
+  /* ----- Hauptteil: Kraft und Stabilität ----- */
+  { id: 'm13', n: 'Athletikzirkel', p: 'm', f: ['kraft', 'aus'], t: 18, i: 3, k: 'lauf', min: 2, org: ['stations', 8], mat: '8 Hütchen als Stationsmarken, 2 Bälle, Uhr',
+    s: 'Acht Stationen im Kreis: Kniebeuge, Liegestütz, Ausfallschritt im Wechselsprung, Unterarmstütz, Seitsprünge von Bein zu Bein, Brücke mit gestrecktem Bein, Seitstütz, Rumpfdrehen mit Ball im Sitz.',
+    a: '40 Sekunden arbeiten, 20 Sekunden wechseln. Zwei bis drei Runden, dazwischen 2 Minuten Pause.',
+    c: ['Jede Wiederholung sauber, auch wenn es weniger werden', 'Knie stabil über dem Fuß', 'Beim Stütz den Bauch anspannen'],
+    v: 'Leichter: 30 Sekunden Arbeit, 30 Sekunden Pause. Schwerer: einbeinige Varianten.' },
+  { id: 'm14', n: 'Sprungreihe mit Antritt', p: 'm', f: ['kraft', 'schn'], t: 12, i: 3, k: 'lauf', min: 2, org: ['groups', 4, 2, 5], gl: ['Reihe', 'Reihen'], mat: '5 niedrige Hürden oder Hütchen pro Reihe',
+    s: 'Fünf niedrige Hindernisse im Abstand von einem Meter, dahinter 10 Meter Sprintstrecke.',
+    a: 'Drei Serien mit je vier Durchgängen: beidbeinige Sprünge, einbeinig links, einbeinig rechts, seitliche Sprünge. Nach der letzten Landung sofort 10 Meter antreten.',
+    c: ['Kurzer Bodenkontakt, leise landen', 'Knie nicht nach innen kippen lassen', 'Zwischen den Serien 2 Minuten Pause'],
+    v: 'Ohne Hindernisse über Linien springen. Für Fortgeschrittene höhere Hürden.' },
+  { id: 'm15', n: 'Rumpf zu zweit', p: 'm', f: ['kraft'], t: 10, i: 2, k: 'lauf', min: 2, org: ['pairs'], mat: '1 Ball pro Paar',
+    s: 'Die Paare verteilen sich, jedes hat einen Ball.',
+    a: 'Je 40 Sekunden: Unterarmstütz Kopf an Kopf mit Abklatschen, Seitstütz mit Ballübergabe, Rücken an Rücken sitzen und den Ball über die Seite reichen, Wandsitz Rücken an Rücken, Liegestütz mit einer Hand auf dem Ball. Zwei Runden.',
+    c: ['Hüfte bleibt ruhig beim Abklatschen', 'Übergabe mit Drehung aus dem Rumpf', 'Spannung halten bis zum Schluss'],
+    v: 'Als Wettkampf: Welches Paar schafft die meisten Übergaben?' },
+  { id: 'm16', n: 'Ball abschirmen im Quadrat', p: 'm', f: ['kraft', 'def', 'dri'], t: 10, i: 3, k: 'wett', min: 2, org: ['pairs'], fld: [5, 5], mat: '4 Hütchen und 1 Ball pro Paar',
+    s: 'Jedes Paar hat ein kleines Quadrat von fünf Metern.',
+    a: 'Einer hält den Ball 25 Sekunden lang gegen den Gegner, der fair um den Ball kämpft. Danach 40 Sekunden Pause und Rollenwechsel. Sechs Runden, Partner nach jeder zweiten wechseln.',
+    c: ['Seitlich zum Gegner, Arm als Fühler', 'Ball am gegnerfernen Fuß', 'Tiefer Schwerpunkt'],
+    v: 'Drei Spieler im Quadrat, jeder mit Ball: Wer spitzelt die Bälle der anderen hinaus?' },
+  /* ----- Hauptteil: Koordination ----- */
+  { id: 'm17', n: 'Koordinationsparcours mit Abschluss', p: 'm', f: ['koor', 'tor'], t: 15, i: 2, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 7, 3, 10], mat: 'Leiter, 4 Hürden, 5 Stangen, Bälle, 1 Tor',
+    s: 'Vor dem Tor: Koordinationsleiter, vier niedrige Hürden, Stangenslalom. Am Ende steht ein Zuspieler mit Bällen.',
+    a: 'Leiter mit schnellen Schritten, über die Hürden springen, durch die Stangen laufen, Pass vom Zuspieler annehmen und abschließen. Der Schütze wird Zuspieler.',
+    c: ['Rhythmus halten, nicht stolpern lassen', 'Nach dem Slalom den Kopf heben', 'Der Abschluss ist platziert, nicht gewaltig'],
+    v: 'Aufgaben in der Leiter wechseln. Oder zwei Parcours nebeneinander als Duell.' },
+  { id: 'm18', n: 'Beidfüßig im Viereck', p: 'm', f: ['koor', 'ball', 'reg'], t: 12, i: 1, k: 'ueb', min: 3, org: ['groups', 4, 3, 5], fld: [10, 10], mat: '4 Hütchen und 1 Ball pro Gruppe',
+    s: 'Quadrat mit 10 Metern Seitenlänge, an jedem Hütchen ein Spieler.',
+    a: 'Im Uhrzeigersinn: Annahme mit rechts, Pass mit links. Gegen den Uhrzeigersinn umgekehrt. Danach Annahme mit der Außenseite, Pass mit der Innenseite desselben Fußes. Alle zwei Minuten eine neue Aufgabe.',
+    c: ['Der schwache Fuß bekommt doppelt so viele Bälle', 'Annahme vom Hütchen weg', 'Tempo erst steigern, wenn es sauber läuft'],
+    v: 'Halbhoch zuwerfen und mit dem schwachen Fuß zurückspielen.' },
+  { id: 'm19', n: 'Jonglier-Stufen', p: 'm', f: ['koor', 'ball', 'reg'], t: 10, i: 1, k: 'wett', min: 2, org: ['pairs'], mat: '1 Ball pro Spieler',
+    s: 'Jeder hat einen Ball, die Paare zählen füreinander.',
+    a: 'Stufe 1: zehnmal mit dem starken Fuß. Stufe 2: zehnmal im Wechsel. Stufe 3: Fuß, Oberschenkel, Kopf. Stufe 4: zu zweit mit je zwei Kontakten. Wer eine Stufe schafft, geht zur nächsten.',
+    c: ['Fußspitze leicht anziehen', 'Ball unter Hüfthöhe halten', 'Locker stehen, kleine Schritte'],
+    v: 'Zum Schluss ein Wettkampf: Welches Paar hält den Ball am längsten in der Luft?' },
+  /* ----- Hauptteil: Passspiel ----- */
+  { id: 'm20', n: 'Passfolge im Ypsilon', p: 'm', f: ['pass', 'auf'], t: 15, i: 2, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [30, 20], mat: '4 Hütchen und 2 Bälle pro Gruppe',
+    s: 'Vier Hütchen in Form eines Y: Start, 15 Meter davor die Mitte, von dort je ein Hütchen schräg links und rechts in 12 Metern Abstand.',
+    a: 'A spielt zur Mitte auf B. B lässt klatschen, A spielt tief auf den Außenspieler C. C dribbelt mit Tempo zurück zum Start. Die nächste Aktion geht über die andere Seite. Jeder rückt eine Position weiter.',
+    c: ['B löst sich kurz, bevor der Ball kommt', 'Der tiefe Pass kommt in den Lauf', 'Tempo im Pass, Ruhe in der Annahme'],
+    v: 'C spielt statt des Dribblings einen Doppelpass mit B.' },
+  { id: 'm21', n: 'Raute mit Doppelpass', p: 'm', f: ['pass'], t: 12, i: 2, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [25, 15], mat: '4 Hütchen und 1 Ball pro Gruppe',
+    s: 'Vier Hütchen als Raute: 25 Meter lang, 15 Meter breit. Start doppelt besetzt.',
+    a: 'A spielt zum Seitenspieler B und startet durch. B spielt den Doppelpass in den Lauf, A spielt zur Spitze C. C nimmt mit und beginnt die Folge über die andere Seite zurück.',
+    c: ['Nach dem Pass sofort Tempo aufnehmen', 'Doppelpass mit einem Kontakt', 'Blickkontakt vor jedem Zuspiel'],
+    v: 'B entscheidet: Doppelpass oder aufdrehen und selbst zur Spitze spielen.' },
+  { id: 'm22', n: 'Flugbälle zu zweit', p: 'm', f: ['pass', 'ball', 'reg'], t: 10, i: 1, k: 'ueb', min: 2, org: ['pairs'], mat: '1 Ball pro Paar, 8 Hütchen',
+    s: 'Die Paare stehen sich im Abstand von 25 bis 35 Metern gegenüber, jeder in einem kleinen Hütchenquadrat.',
+    a: 'Flugball zum Partner, der nimmt mit dem ersten Kontakt an, legt sich den Ball zurecht und spielt zurück. Abwechselnd mit rechts und links.',
+    c: ['Schräg anlaufen, Standbein neben den Ball', 'Unter den Ball treffen und durchschwingen', 'Annahme in die Bewegung, nicht tot stoppen'],
+    v: 'Wettkampf: Ein Punkt, wenn der Ball im Quadrat des Partners landet.' },
+  { id: 'm23', n: 'Rondo 5 gegen 2 mit Durchspielen', p: 'm', f: ['pass', 'auf', 'press'], t: 12, i: 2, k: 'spiel', min: 6, org: ['groups', 7, 6, 9], fld: [10, 10], mat: '4 Hütchen und 1 Ball pro Gruppe, 2 Leibchen',
+    s: 'Quadrat von 10 mal 10 Metern. Fünf oder mehr Spieler außen, zwei jagen in der Mitte.',
+    a: 'Höchstens zwei Kontakte. Ein Pass zwischen beiden Jägern hindurch gibt einen Punkt. Wer den Ball verliert, geht in die Mitte. Schaffen die Äußeren 20 Pässe, bleiben die Jäger eine Runde länger.',
+    c: ['Den Pass durch die Mitte vorbereiten: Jäger erst auseinanderziehen', 'Jäger: einer presst, einer schließt die Mitte', 'Körperstellung offen zum Feld'],
+    v: 'Ein Kontakt. Oder ein dritter Jäger bei großen Gruppen.' },
+  { id: 'm24', n: '3 gegen 1 auf Zeit', p: 'm', f: ['pass', 'ball'], t: 10, i: 2, k: 'wett', min: 4, org: ['groups', 4, 4, 5], fld: [8, 8], mat: '4 Hütchen und 1 Ball pro Gruppe',
+    s: 'Quadrat von 8 mal 8 Metern. Drei Spieler außen, einer in der Mitte.',
+    a: 'Die drei halten den Ball 45 Sekunden lang und zählen ihre Pässe. Nach jedem Durchgang geht ein anderer in die Mitte. Welche Gruppe schafft die meisten Pässe?',
+    c: ['Immer zwei Anspielstationen schaffen: links und rechts vom Ball', 'Der freie Mann rückt in die Lücke', 'Mit dem ersten Kontakt vorbereiten'],
+    v: 'Pflicht: zwei Kontakte. Oder Feld auf 6 Meter verkleinern.' },
+  { id: 'm25', n: 'Spiel über den Dritten', p: 'm', f: ['pass', 'auf'], t: 15, i: 2, k: 'ueb', min: 5, org: ['groups', 6, 5, 8], fld: [30, 20], mat: '5 Hütchen und 2 Bälle pro Gruppe',
+    s: 'Start, 15 Meter davor ein Wandspieler mit dem Rücken zum Ziel, seitlich versetzt ein dritter Spieler. Am Ende ein Hütchentor.',
+    a: 'A spielt den Wandspieler B an und läuft außen vorbei. B legt auf den dritten Spieler C ab. C spielt direkt in den Lauf von A, der durch das Hütchentor dribbelt. Positionen rotieren.',
+    c: ['Ablage in den richtigen Fuß des Dritten', 'A startet erst, wenn B den Ball hat', 'Direktes Spiel verlangt gutes Timing, nicht Hektik'],
+    v: 'Ein Verteidiger hinter B, der erst halb, dann voll stört.' },
+  /* ----- Hauptteil: Ballkontrolle ----- */
+  { id: 'm26', n: 'Annahme hoher Bälle', p: 'm', f: ['ball'], t: 10, i: 1, k: 'ueb', min: 2, org: ['pairs'], mat: '1 Ball pro Paar, 2 Hütchen',
+    s: 'Paare im Abstand von acht Metern. Neben dem Annehmenden steht ein kleines Hütchentor.',
+    a: 'Der Partner wirft zu: auf die Brust, auf den Oberschenkel, auf den Spann. Annahme in Richtung Hütchentor, durchdribbeln und zurückpassen. Nach acht Bällen wechseln.',
+    c: ['Dem Ball entgegengehen und im Moment des Kontakts nachgeben', 'Erster Kontakt schon in die neue Richtung', 'Arme zur Balance'],
+    v: 'Zuspiel als Flugball aus 20 Metern statt als Wurf.' },
+  { id: 'm27', n: 'Aufdrehen im Zentrum', p: 'm', f: ['ball', 'auf'], t: 12, i: 2, k: 'ueb', min: 3, org: ['groups', 4, 3, 5], mat: '1 bis 2 Bälle pro Gruppe, 3 Hütchen',
+    s: 'Zwei Zuspieler im Abstand von 20 Metern, ein Spieler dazwischen. Bei vier oder fünf Spielern steht ein passiver Gegner im Rücken.',
+    a: 'Zuspiel in die Mitte. Der Mittlere schaut über die Schulter, nimmt mit dem ballfernen Fuß an, dreht auf und spielt zur anderen Seite. 60 Sekunden, dann Wechsel.',
+    c: ['Vor dem Zuspiel schauen, nicht danach', 'Seitlich stehen, nicht mit dem Rücken zum Ziel', 'Ruft der Zuspieler „Mann“, wird geklatscht statt gedreht'],
+    v: 'Der Gegner im Rücken darf aktiv stören.' },
+  { id: 'm28', n: 'Mitnahme gegen Druck', p: 'm', f: ['ball', 'dri', 'def'], t: 12, i: 2, k: 'ueb', min: 3, org: ['groups', 3, 3, 4], fld: [15, 10], mat: '4 Hütchen und 1 Ball pro Gruppe',
+    s: 'Feld von 15 mal 10 Metern. Ein Zuspieler an der Grundlinie, der Empfänger in der Mitte, ein Verteidiger drei Meter hinter ihm.',
+    a: 'Mit dem Pass startet der Verteidiger. Der Empfänger nimmt den Ball vom Gegner weg mit und dribbelt über eine der beiden Seitenlinien. Nach jeder Aktion rotieren.',
+    c: ['Vor der Annahme eine Körpertäuschung', 'Der Ball geht mit dem ersten Kontakt aus der Reichweite des Gegners', 'Körper zwischen Gegner und Ball'],
+    v: 'Der Verteidiger startet näher. Oder der Empfänger muss über die Linie hinter dem Verteidiger.' },
+  /* ----- Hauptteil: Dribbling und 1 gegen 1 ----- */
+  { id: 'm29', n: '1 gegen 1 auf Minitore', p: 'm', f: ['dri', 'def'], t: 12, i: 3, k: 'wett', min: 4, org: ['groups', 4, 4, 6], fld: [18, 12], mat: '2 Minitore oder Hütchentore pro Feld, Bälle',
+    s: 'Kleines Feld mit einem Minitor an jeder Grundlinie. Hinter jedem Tor wartet die Hälfte der Gruppe.',
+    a: 'Der Verteidiger passt zum Angreifer gegenüber und läuft an. 1 gegen 1 bis zum Tor oder Aus, höchstens 15 Sekunden. Erobert der Verteidiger den Ball, darf er selbst abschließen.',
+    c: ['Mit Tempo auf den Gegner zu', 'Finte zwei Meter vor dem Gegner, dann explosiv vorbei', 'Nach dem Vorbeigehen den Laufweg des Gegners kreuzen'],
+    v: 'Angreifer bekommt den Ball von der Seite, der Verteidiger kommt aus dem Rücken.' },
+  { id: 'm30', n: '1 gegen 1 mit Gegner im Rücken', p: 'm', f: ['dri', 'kraft', 'tor'], t: 12, i: 3, k: 'wett', min: 4, gk: 1, goal: 1, org: ['groups', 7, 4, 10], mat: 'Bälle, 4 Hütchen, 1 Tor',
+    s: 'Der Angreifer steht 20 Meter vor dem Tor mit dem Rücken dazu, der Verteidiger direkt hinter ihm. Ein Zuspieler steht 10 Meter davor.',
+    a: 'Zuspiel auf den Angreifer. Er löst sich, dreht auf oder legt sich den Ball am Gegner vorbei und schließt innerhalb von acht Sekunden ab. Danach rotieren: Zuspieler, Angreifer, Verteidiger.',
+    c: ['Vor dem Zuspiel eine Gegenbewegung', 'Den Gegner mit dem Körper spüren', 'Schnell entscheiden: drehen oder klatschen'],
+    v: 'Der Zuspieler rückt nach und kann für einen Doppelpass angespielt werden.' },
+  { id: 'm31', n: 'Finten-Straße', p: 'm', f: ['dri', 'koor'], t: 12, i: 1, k: 'ueb', min: 2, org: ['groups', 4, 2, 5], gl: ['Reihe', 'Reihen'], mat: '1 Ball pro Spieler, 4 Hütchen pro Reihe',
+    s: 'Vor jeder Reihe stehen vier Hütchen im Abstand von sechs Metern als gedachte Gegner.',
+    a: 'Auf jedes Hütchen zudribbeln und zwei Meter davor die Finte: erst Ausfallschritt, dann Übersteiger, Schere, Schusstäuschung. Nach jeder Finte zwei schnelle Schritte. Pro Finte drei Durchgänge.',
+    c: ['Die Täuschung groß und deutlich', 'Nach der Finte beschleunigen', 'Zu beiden Seiten üben'],
+    v: 'Die letzten beiden Hütchen durch Mitspieler ersetzen, die halb aktiv stören.' },
+  { id: 'm32', n: '1 gegen 1 auf zwei Dribbeltore', p: 'm', f: ['dri', 'def', 'schn'], t: 12, i: 3, k: 'wett', min: 4, org: ['groups', 4, 4, 6], fld: [15, 15], mat: '8 Hütchen und Bälle pro Feld',
+    s: 'Quadrat von 15 Metern. Auf der Grundlinie des Verteidigers stehen links und rechts zwei Hütchentore.',
+    a: 'Der Verteidiger spielt den Angreifer an. Der Angreifer versucht, durch eines der beiden Tore zu dribbeln. Der Verteidiger kann nur eines zustellen. Danach Rollenwechsel.',
+    c: ['Eine Seite antäuschen, zur anderen gehen', 'Tempowechsel entscheidet', 'Verteidiger: seitlich stellen und auf eine Seite lenken'],
+    v: 'Nach Ballgewinn kontert der Verteidiger über die Linie des Angreifers.' },
+  { id: 'm33', n: '2 gegen 1 ausspielen', p: 'm', f: ['dri', 'pass', 'tor'], t: 15, i: 2, k: 'spiel', min: 4, gk: 1, goal: 1, org: ['groups', 7, 4, 10], fld: [25, 20], mat: 'Bälle, 4 Hütchen, Leibchen, 1 Tor',
+    s: 'Feld von 25 mal 20 Metern vor dem Tor. Zwei Angreifer starten an der Mittellinie des Feldes, ein Verteidiger an der Strafraumgrenze.',
+    a: 'Die Angreifer spielen das 2 gegen 1 aus und schließen innerhalb von acht Sekunden ab. Der Ballführende geht auf den Verteidiger zu und bindet ihn, bevor er abspielt.',
+    c: ['Erst den Verteidiger binden, dann passen', 'Der Mitspieler bleibt auf Ballhöhe, nicht im Abseits', 'Zielstrebig zum Tor'],
+    v: 'Ein zweiter Verteidiger startet mit zwei Sekunden Verzögerung von hinten.' },
+  /* ----- Hauptteil: Torschuss ----- */
+  { id: 'm34', n: 'Abschluss nach Doppelpass', p: 'm', f: ['tor', 'pass'], t: 15, i: 2, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 7, 3, 10], mat: 'Bälle, 3 Hütchen, 1 Tor',
+    s: 'Die Schützen stehen 30 Meter vor dem Tor. Ein Wandspieler steht am Strafraumeck.',
+    a: 'Andribbeln, Doppelpass mit dem Wandspieler, Abschluss mit dem ersten oder zweiten Kontakt. Der Schütze wird Wandspieler. Nach fünf Minuten kommt der Wandspieler von der anderen Seite.',
+    c: ['Der Doppelpass kommt in den Lauf', 'Vor dem Schuss den Torwart anschauen', 'Flach in die Ecke schlägt hoch in die Mitte'],
+    v: 'Der Wandspieler wird nach der Ablage zum Verteidiger.' },
+  { id: 'm35', n: 'Abschluss nach Finte', p: 'm', f: ['tor', 'dri'], t: 12, i: 2, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 7, 3, 10], mat: 'Bälle, 2 Stangen oder Hütchen, 1 Tor',
+    s: 'Start 30 Meter vor dem Tor. An der Strafraumgrenze steht eine Stange als Gegner.',
+    a: 'Mit Tempo auf die Stange zu, Finte, zur Seite vorbeilegen und sofort abschließen. Abwechselnd nach links und nach rechts.',
+    c: ['Den Ball nicht zu weit vorlegen', 'Der Abschluss kommt aus dem Lauf', 'Auch mit dem schwachen Fuß schießen'],
+    v: 'Statt der Stange ein Verteidiger, der nur seitlich mitläuft.' },
+  { id: 'm36', n: 'Flanke und Abschluss', p: 'm', f: ['tor', 'kopf'], t: 15, i: 2, k: 'ueb', min: 5, gk: 1, goal: 1, org: ['groups', 8, 5, 12], mat: 'Bälle, 6 Hütchen, 1 Tor',
+    s: 'Flankengeber an der Seitenlinie auf Höhe des Strafraums, zwei Stürmer starten zentral 25 Meter vor dem Tor.',
+    a: 'Der Flankengeber dribbelt zur Grundlinie und flankt. Die Stürmer kreuzen: einer zum ersten, einer zum zweiten Pfosten. Abschluss direkt. Nach fünf Flanken die Seite wechseln.',
+    c: ['Die Stürmer starten erst, wenn der Flankengeber den Kopf hebt', 'Kreuzen mit Tempo', 'Flanke weg vom Torwart'],
+    v: 'Flache Hereingabe in den Rückraum auf einen dritten Angreifer.' },
+  { id: 'm37', n: 'Allein auf den Torwart', p: 'm', f: ['tor', 'schn'], t: 12, i: 2, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 7, 3, 10], mat: 'Bälle, 3 Hütchen, 1 Tor',
+    s: 'Drei Starthütchen 30 Meter vor dem Tor: zentral, halblinks, halbrechts.',
+    a: 'Mit Tempo auf das Tor dribbeln und innerhalb von fünf Sekunden abschließen. Reihum von allen drei Positionen. Lösungen: flach am Torwart vorbei, umspielen, lupfen.',
+    c: ['Früh entscheiden und dabei bleiben', 'Den Torwart anschauen: Wo steht er?', 'Tempo erst kurz vor dem Schuss herausnehmen'],
+    v: 'Ein Verfolger startet zwei Meter dahinter.' },
+  { id: 'm38', n: 'Tor gegen Tor', p: 'm', f: ['tor'], t: 12, i: 2, k: 'wett', min: 4, org: ['teams', 4, 2, 6], fld: [25, 20], fx: 1, odd: 'w', mat: '2 Tore, viele Bälle, Hütchen für die Mittellinie',
+    s: 'Zwei Tore stehen sich im Abstand von 25 Metern gegenüber, dazwischen eine Mittellinie. Jedes Team bleibt in seiner Hälfte.',
+    a: 'Geschossen wird nur aus der eigenen Hälfte. Alle Spieler des anderen Teams dürfen auf der Linie abwehren, aber nur einer mit den Händen. Nach jedem Schuss ist das andere Team dran.',
+    c: ['Schnell abschließen, bevor sich die Abwehr sortiert hat', 'Abpraller sofort verwerten', 'Flach und platziert'],
+    v: 'Vor dem Schuss ist ein Querpass Pflicht. Oder nur Direktabnahmen zählen.' },
+  { id: 'm39', n: 'Volley und Dropkick', p: 'm', f: ['tor', 'ball'], t: 12, i: 2, k: 'ueb', min: 3, gk: 1, goal: 1, org: ['groups', 7, 3, 10], mat: 'Bälle, 2 Hütchen, 1 Tor',
+    s: 'Die Schützen stehen an der Strafraumgrenze, ein Zuwerfer seitlich am Fünfmeterraum.',
+    a: 'Der Zuwerfer wirft im Bogen zu. Abschluss als Volley aus der Luft, im zweiten Durchgang als Dropkick nach dem Aufspringen. Der Schütze holt den Ball und wird Zuwerfer.',
+    c: ['Oberkörper über den Ball, sonst geht er drüber', 'Den Ball lange anschauen', 'Fußgelenk fest, kurzer Schwung'],
+    v: 'Seitfallzieher auf weichem Boden. Oder Zuwurf von hinten über die Schulter.' },
+  { id: 'm40', n: 'Abschluss mit Verfolger', p: 'm', f: ['tor', 'schn', 'dri'], t: 12, i: 3, k: 'wett', min: 4, gk: 1, goal: 1, org: ['groups', 8, 4, 12], mat: 'Bälle, 4 Hütchen, 1 Tor',
+    s: 'Der Angreifer startet mit Ball 30 Meter vor dem Tor, der Verfolger zwei Meter schräg dahinter.',
+    a: 'Mit der ersten Ballberührung des Angreifers startet auch der Verfolger. Der Angreifer muss abschließen, bevor er eingeholt wird. Danach Rollenwechsel.',
+    c: ['Ball weit genug vorlegen', 'Den Laufweg des Verfolgers kreuzen', 'Nicht zu spät schießen'],
+    v: 'Der Verfolger startet auf gleicher Höhe.' },
+  /* ----- Hauptteil: Flanken und Kopfball ----- */
+  { id: 'm41', n: 'Flanken-Karussell', p: 'm', f: ['kopf', 'tor', 'pass'], t: 15, i: 2, k: 'ueb', min: 6, gk: 1, goal: 1, org: ['groups', 9, 6, 14], mat: 'Bälle, 8 Hütchen, 1 Tor',
+    s: 'Auf beiden Flügeln steht ein Flankengeber, zentral 30 Meter vor dem Tor drei Angreifer.',
+    a: 'Ein Angreifer spielt nach außen und alle drei starten: kurzer Pfosten, langer Pfosten, Rückraum. Der Flügelspieler nimmt mit und flankt. Die nächste Aktion kommt über die andere Seite.',
+    c: ['Laufwege klar verteilen und einhalten', 'Flanke früh schlagen, bevor die Abwehr steht', 'Im Strafraum gegen die Laufrichtung des Torwarts köpfen'],
+    v: 'Zwei Verteidiger kommen dazu.' },
+  { id: 'm42', n: 'Kopfballspiel auf zwei Tore', p: 'm', f: ['kopf'], t: 12, i: 2, k: 'spiel', min: 4, org: ['teams', 3, 2, 4], fld: [15, 10], mat: '2 Minitore oder Stangentore pro Feld, 1 Ball, Leibchen',
+    s: 'Kleines Feld mit zwei breiten Toren. Gespielt wird mit der Hand und mit dem Kopf.',
+    a: 'Reihenfolge werfen, köpfen, fangen: Ein geworfener Ball muss geköpft werden, ein geköpfter gefangen. Tore zählen nur per Kopf. Mit dem Ball in der Hand nicht laufen.',
+    c: ['Dem Ball entgegengehen und aktiv köpfen', 'Kopfball als Pass: gezielt zum Mitspieler', 'Vor dem Tor nach unten köpfen'],
+    v: 'Flugkopfbälle zählen doppelt.' },
+  /* ----- Hauptteil: Zweikampf und Verteidigen ----- */
+  { id: 'm43', n: 'Stellen und Lenken im 1 gegen 1', p: 'm', f: ['def', 'dri'], t: 12, i: 2, k: 'ueb', min: 4, org: ['groups', 4, 4, 6], fld: [20, 10], mat: '6 Hütchen und Bälle pro Feld',
+    s: 'Schmales Feld von 20 mal 10 Metern. Angreifer und Verteidiger starten an gegenüberliegenden Grundlinien.',
+    a: 'Der Verteidiger spielt den Angreifer an und läuft schnell an, bremst rechtzeitig ab und stellt sich seitlich. Ziel des Angreifers ist die Grundlinie. Gewinnt der Verteidiger den Ball, dribbelt er selbst über die andere Linie.',
+    c: ['Schnell hin, zwei Meter vorher abbremsen', 'Seitlich stehen und nach außen lenken', 'Nicht stechen, sondern auf den Fehler warten'],
+    v: 'Der Angreifer bekommt eine Außenlinie als verbotene Zone: Der Verteidiger lernt, dorthin zu lenken.' },
+  { id: 'm44', n: '2 gegen 2 auf zwei Tore', p: 'm', f: ['def', 'dri', 'press'], t: 15, i: 3, k: 'spiel', min: 6, org: ['groups', 8, 6, 10], fld: [25, 20], mat: '2 Minitore pro Feld, Bälle, Leibchen',
+    s: 'Feld von 25 mal 20 Metern mit zwei Minitoren. Pro Feld spielen zwei Paare, die anderen warten hinter den Toren.',
+    a: 'Spielzeit 90 Sekunden oder bis zum Tor, dann kommen die nächsten Paare. Die Verteidiger arbeiten zusammen: Einer greift an, der andere sichert schräg dahinter.',
+    c: ['Laut absprechen: „Ich“ und „Sicher“', 'Der Sichernde steht so, dass er Pass und Durchbruch abfangen kann', 'Bei Querpass wechseln die Rollen'],
+    v: 'Das Paar, das ein Tor schießt, bleibt und bekommt sofort neue Gegner.' },
+  { id: 'm45', n: 'Viererkette verschieben', p: 'm', f: ['def', 'auf'], t: 15, i: 1, k: 'ueb', min: 7, org: ['all'], fld: [50, 30], fx: 1, mat: '8 Hütchen, 1 Ball, Leibchen',
+    s: 'Vier Verteidiger bilden auf Strafraumhöhe eine Kette über die Platzbreite. Die übrigen Spieler stehen als Angreifer in einer Linie 20 Meter davor.',
+    a: 'Die Angreifer lassen den Ball von Seite zu Seite laufen. Die Kette verschiebt zum Ball: Der ballnahe Verteidiger rückt heraus, die anderen sichern schräg ab. Nach zwei Minuten wechseln die Kettenspieler. Zum Schluss dürfen die Angreifer durchbrechen.',
+    c: ['Abstände von acht bis zehn Metern halten', 'Gemeinsam schieben, während der Ball unterwegs ist', 'Der Ballferne rückt ein'],
+    v: 'Mit zwei Sechsern davor. Oder die Angreifer dürfen hinter die Kette spielen.' },
+  { id: 'm46', n: '1-gegen-1-Liga', p: 'm', f: ['def', 'dri', 'kraft'], t: 15, i: 3, k: 'wett', min: 4, org: ['pairs'], fld: [12, 8], mat: '4 Hütchen und 1 Ball pro Paar',
+    s: 'Mehrere kleine Felder nebeneinander, von der ersten bis zur letzten Liga. Jede Grundlinie ist eine Dribbellinie.',
+    a: 'Duelle über 60 Sekunden: Wer öfter über die Linie des Gegners dribbelt, gewinnt und steigt ein Feld auf, der Verlierer steigt ab. Dazwischen 60 Sekunden Pause. Sechs Runden.',
+    c: ['Jeden Zweikampf zu Ende spielen', 'Nach Ballgewinn sofort umschalten', 'Fair bleiben, auch wenn es eng wird'],
+    v: 'Mit Minitoren statt Linien.' },
+  /* ----- Hauptteil: Pressing und Umschalten ----- */
+  { id: 'm47', n: '3 gegen 3 mit Kontertoren', p: 'm', f: ['press', 'def', 'schn'], t: 15, i: 3, k: 'spiel', min: 6, org: ['teams', 3, 3, 4], fld: [30, 20], mat: '4 Minitore, Leibchen, Bälle am Rand',
+    s: 'Feld von 30 mal 20 Metern mit zwei Minitoren je Grundlinie.',
+    a: 'Freies Spiel. Ein Tor innerhalb von sechs Sekunden nach Ballgewinn zählt doppelt. Spielzeit dreimal 4 Minuten mit 2 Minuten Pause.',
+    c: ['Nach Ballgewinn der erste Blick nach vorn', 'Alle schalten mit um, nicht nur der Balleroberer', 'Nach Ballverlust sofort Druck auf den Ball'],
+    v: 'Nach Ballverlust muss ein Spieler erst seine eigene Grundlinie berühren.' },
+  { id: 'm48', n: 'Gegenpressing-Spiel', p: 'm', f: ['press', 'auf', 'pass'], t: 15, i: 3, k: 'spiel', min: 6, org: ['teams', 4, 3, 6], fld: [25, 20], mat: '4 Hütchen, Leibchen, Bälle am Rand',
+    s: 'Zwei Teams in einem engen Feld ohne Tore.',
+    a: 'Acht Pässe in Folge geben einen Punkt. Verliert ein Team den Ball und holt ihn innerhalb von fünf Sekunden zurück, gibt das ebenfalls einen Punkt. Viermal 3 Minuten.',
+    c: ['Der Nächste am Ball geht sofort drauf', 'Die anderen schließen die kurzen Passwege', 'Laut zählen: fünf, vier, drei'],
+    v: 'Feld verkleinern oder nur zwei Kontakte.' },
+  { id: 'm49', n: 'Konter 3 gegen 2 mit Rückkonter', p: 'm', f: ['press', 'schn', 'tor'], t: 15, i: 3, k: 'spiel', min: 8, gk: 2, org: ['all'], fld: [40, 30], fx: 1, mat: '2 Tore, Bälle an beiden Toren, Leibchen',
+    s: 'Feld von 40 mal 30 Metern mit zwei Toren. Hinter beiden Toren warten Spieler, im Feld stehen zwei Verteidiger.',
+    a: 'Drei Angreifer kontern gegen zwei Verteidiger und müssen in zehn Sekunden abschließen. Danach starten drei neue von der Gegenseite, und die zwei Angreifer, die zuletzt am Ball waren, verteidigen.',
+    c: ['Mit Tempo durch die Mitte, die Außen bleiben breit', 'Abschluss nach höchstens vier Pässen', 'Sofort umschalten von Angriff auf Abwehr'],
+    v: '4 gegen 3 für mehr Raum oder 2 gegen 1 bei wenigen Spielern.' },
+  { id: 'm50', n: 'Aufbau gegen Pressing', p: 'm', f: ['press', 'def', 'auf'], t: 18, i: 3, k: 'spiel', min: 8, gk: 1, org: ['teams', 6, 4, 8], fld: [50, 45], fx: 1, mat: '1 Tor, 2 Minitore an der Mittellinie, Leibchen, Bälle',
+    s: 'Eine Platzhälfte. Team A baut vom Torwart aus auf und greift zwei Minitore an der Mittellinie an. Team B presst und greift das große Tor an.',
+    a: 'Jeder Angriff beginnt beim Torwart. Team B wartet auf einen Auslöser: schlechter erster Kontakt, Rückpass, Pass auf den Außenverteidiger. Dann laufen alle gemeinsam an. Nach Ballgewinn Abschluss in acht Sekunden. Nach fünf Minuten Aufgabenwechsel.',
+    c: ['Gemeinsam starten oder gar nicht', 'Im Bogen anlaufen und eine Seite zustellen', 'Die hinteren Spieler rücken nach'],
+    v: 'Den Auslöser vorgeben, zum Beispiel nur beim Pass nach außen.' },
+  /* ----- Hauptteil: Spielaufbau und Ballbesitz ----- */
+  { id: 'm51', n: 'Positionsspiel mit drei Neutralen', p: 'm', f: ['auf', 'pass', 'press'], t: 15, i: 2, k: 'spiel', min: 7, org: ['teams', 4, 2, 5, 3], fld: [30, 20], mat: '4 Hütchen, Leibchen in 3 Farben, Bälle am Rand',
+    s: 'Feld von 30 mal 20 Metern. Zwei Teams und drei Neutrale: je einer an den kurzen Seiten, einer im Zentrum.',
+    a: 'Das Team in Ballbesitz spielt mit den Neutralen. Ein Punkt, wenn der Ball von einem äußeren Neutralen über das Zentrum zum anderen läuft. Bei Ballgewinn wechselt der Ballbesitz sofort.',
+    c: ['Breite und Tiefe besetzen', 'Den zentralen Neutralen suchen, um das Spiel zu drehen', 'Offene Körperstellung'],
+    v: 'Zwei Kontakte für alle, ein Kontakt für die Neutralen.' },
+  { id: 'm52', n: 'Aufbau aus der Kette', p: 'm', f: ['auf', 'pass'], t: 18, i: 2, k: 'spiel', min: 7, gk: 1, org: ['ratio', 3, 2], fld: [50, 45], fx: 1, mat: '1 Tor, 6 Hütchen für drei Zieltore, Leibchen, Bälle',
+    s: 'Eine Platzhälfte. Das größere Team baut mit dem Torwart auf, an der Mittellinie stehen drei Hütchentore: links, Mitte, rechts.',
+    a: 'Der Angriff beginnt beim Torwart. Ziel ist es, durch eines der drei Tore zu dribbeln oder zu passen. Das kleinere Team läuft an und darf nach Ballgewinn auf das große Tor abschließen.',
+    c: ['Innenverteidiger breit, Außenverteidiger hoch', 'Den Torwart als freien Mann nutzen', 'Den Gegner auf eine Seite locken, dann verlagern'],
+    v: 'Ein Anläufer mehr. Oder der Abstoß muss flach gespielt werden.' },
+  { id: 'm53', n: 'Durch die Zonen', p: 'm', f: ['auf', 'pass'], t: 18, i: 2, k: 'spiel', min: 8, gk: 2, org: ['teams', 5, 4, 8], fld: [50, 35], mat: '2 Tore, 8 Hütchen für die Zonen, Leibchen',
+    s: 'Spielfeld mit zwei Toren, in drei gleich große Zonen geteilt.',
+    a: 'Freies Spiel. Ein Tor zählt nur, wenn der Ball vorher in jeder Zone mindestens einmal flach gespielt wurde und alle Feldspieler über die Mittellinie aufgerückt sind.',
+    c: ['Geduld im Aufbau: lieber noch einmal hinten herum', 'Zwischen den Linien anbieten', 'Gemeinsam nachrücken'],
+    v: 'In der mittleren Zone nur zwei Kontakte.' },
+  { id: 'm54', n: 'Ballhalten mit drei Teams', p: 'm', f: ['auf', 'press', 'pass'], t: 15, i: 2, k: 'spiel', min: 6, org: ['three', 3], fld: [25, 25], mat: '4 Hütchen, Leibchen in 3 Farben, Bälle am Rand',
+    s: 'Drei Teams in einem Feld. Zwei Teams spielen zusammen gegen das dritte.',
+    a: 'Die beiden Teams in Ballbesitz halten den Ball. Das Team, dessen Spieler den Ball verliert, wird sofort zum jagenden Team. Zehn Pässe geben den beiden ballbesitzenden Teams einen Punkt.',
+    c: ['Schnell erkennen, wer jetzt Mitspieler ist', 'Das Feld groß machen', 'Die Jäger arbeiten als Block'],
+    v: 'Höchstens zwei Kontakte. Oder die Jäger bekommen einen Punkt für jeden Ballgewinn.' },
+  { id: 'm55', n: 'Spielverlagerung auf vier Tore', p: 'm', f: ['auf', 'pass', 'def'], t: 15, i: 2, k: 'spiel', min: 6, org: ['teams', 5, 3, 7], fld: [35, 45], mat: '4 Minitore, Leibchen, Bälle',
+    s: 'Ein Feld, das breiter ist als lang. Jedes Team verteidigt zwei Minitore in den Ecken seiner Grundlinie.',
+    a: 'Freies Spiel auf die beiden gegnerischen Tore. Ist eine Seite zugestellt, wird über einen zentralen Spieler auf die andere Seite verlagert.',
+    c: ['Den Gegner auf eine Seite ziehen und schnell wechseln', 'Ballferne Seite immer besetzt halten', 'Verteidiger: verschieben und die Mitte schließen'],
+    v: 'Ein Tor nach einer Verlagerung zählt doppelt.' },
+  /* ----- Hauptteil: Standards ----- */
+  { id: 'm56', n: 'Eckbälle offensiv und defensiv', p: 'm', f: ['std', 'kopf'], t: 15, i: 1, k: 'ueb', min: 7, gk: 1, org: ['ratio', 1, 1], mat: 'Bälle, 1 Tor, Leibchen',
+    s: 'Ein Team greift an, eines verteidigt. Die Laufwege werden vorher festgelegt: kurzer Pfosten, langer Pfosten, Elfmeterpunkt, Rückraum, Absicherung.',
+    a: 'Fünf Ecken von rechts, fünf von links, dann tauschen die Teams. Die Verteidiger legen fest, wer den Raum und wer einen Gegner übernimmt. Jeder klärende Ball wird bis zur Mittellinie ausgespielt.',
+    c: ['Ein Handzeichen für die Variante', 'Erst täuschen, dann in den Raum starten', 'Verteidiger: Ball und Gegner im Blick'],
+    v: 'Kurz ausgeführte Ecke mit Flanke aus dem Halbfeld.' },
+  { id: 'm57', n: 'Freistöße', p: 'm', f: ['std', 'tor', 'reg'], t: 12, i: 1, k: 'ueb', min: 2, gk: 1, goal: 1, org: ['groups', 6, 2, 10], mat: 'Bälle, 1 Tor, Stangen oder Dummys als Mauer',
+    s: 'Freistoßpunkte in 18 bis 22 Metern Entfernung: zentral, halblinks, halbrechts. Eine Mauer aus Stangen oder Dummys.',
+    a: 'Jeder schießt drei direkte Freistöße pro Position. Danach indirekte Varianten: Ablage quer für den zweiten Schützen oder Lupfer hinter die Mauer.',
+    c: ['Fester Anlauf, immer gleich', 'Über die Mauer und wieder herunter: Ball unterhalb der Mitte treffen', 'Der Torwart stellt die Mauer'],
+    v: 'Freistoß von der Seite als Flanke mit drei Abnehmern.' },
+  { id: 'm58', n: 'Einwürfe unter Druck', p: 'm', f: ['std'], t: 10, i: 1, k: 'ueb', min: 4, org: ['groups', 5, 4, 6], mat: '1 Ball pro Gruppe, 4 Hütchen',
+    s: 'An der Seitenlinie: ein Einwerfer, zwei Mitspieler im Feld, ein oder zwei Gegenspieler.',
+    a: 'Die Mitspieler lösen sich mit einer Gegenbewegung. Drei Lösungen üben: kurz in den Fuß und Ablage zurück zum Werfer, die Linie entlang in den Lauf, weit in den Rücken der Abwehr. Nach fünf Einwürfen rotieren.',
+    c: ['Erst weg vom Ball, dann hin', 'Der Werfer rückt sofort nach und ist wieder anspielbar', 'Schnell ausführen, bevor der Gegner steht'],
+    v: 'Nach dem Einwurf wird bis zum Hütchentor ausgespielt.' },
+  /* ----- Hauptteil: Spielformen ----- */
+  { id: 'm59', n: 'Turnier 4 gegen 4 auf vier Minitore', p: 'm', f: ['auf', 'dri', 'press', 'aus'], t: 18, i: 3, k: 'spiel', min: 6, org: ['teams', 4, 3, 5], fld: [35, 25], mat: '4 Minitore pro Feld, Leibchen, Bälle am Rand',
+    s: 'Feld von 35 mal 25 Metern mit zwei Minitoren je Grundlinie.',
+    a: 'Spiele über 4 Minuten ohne Torwart, dazwischen 2 Minuten Pause. Jedes Team greift zwei Tore an und verteidigt zwei. Bei mehreren Feldern wechseln die Gegner.',
+    c: ['Die freie Seite erkennen und nutzen', 'Raute bilden: Breite, Tiefe, Absicherung', 'Nach Ballverlust sofort umschalten'],
+    v: 'Tore zählen nur nach einem Dribbling oder nur direkt.' },
+  { id: 'm60', n: 'Überzahl auf ein Tor', p: 'm', f: ['tor', 'auf', 'def'], t: 18, i: 2, k: 'spiel', min: 6, gk: 1, org: ['ratio', 3, 2], fld: [50, 45], fx: 1, mat: '1 Tor, 2 Minitore, Leibchen, Bälle',
+    s: 'Eine Platzhälfte mit einem Tor. An der Mittellinie stehen zwei Minitore für die Verteidiger.',
+    a: 'Das größere Team greift das Tor an und hat 30 Sekunden pro Angriff. Die Verteidiger kontern nach Ballgewinn auf die Minitore. Nach acht Angriffen neue Teams.',
+    c: ['Geduldig die Lücke suchen, dann mit Tempo hinein', 'Flügel besetzen und hinterlaufen', 'Nach Ballverlust sofort nachsetzen'],
+    v: 'Die Angreifer haben nur zwei Kontakte.' },
+  /* ----- Abschluss: Spiele und Wettkämpfe ----- */
+  { id: 'e01', n: 'Freies Abschlussspiel', p: 'e', f: ['auf', 'tor'], t: 15, i: 2, k: 'spiel', min: 6, gk: 2, org: ['teams', 7, 3, 11], fld: [60, 45], odd: 'w', mat: '2 Tore, Leibchen',
+    s: 'Zwei Teams auf zwei Tore, die Feldgröße passt zur Spielerzahl.',
+    a: 'Freies Spiel ohne Unterbrechung durch den Trainer. Einwurf wird eingedribbelt oder eingespielt, damit es schnell weitergeht.',
+    c: ['Laufen lassen: Jetzt wird gespielt, nicht korrigiert', 'Das Gelernte aus dem Hauptteil ausprobieren', 'Fair bleiben, auch wenn es um nichts geht'],
+    v: 'Das Verliererteam räumt das Material auf.' },
+  { id: 'e02', n: 'Abschlussspiel mit Tagesregel', p: 'e', f: [], t: 15, i: 2, k: 'spiel', rule: 1, min: 6, gk: 2, org: ['teams', 7, 3, 11], fld: [60, 45], odd: 'w', mat: '2 Tore, Leibchen',
+    s: 'Zwei Teams auf zwei Tore. Eine Zusatzregel holt den Schwerpunkt des Tages ins Spiel.',
+    a: 'Gespielt wird frei, dazu gilt die Tagesregel. Die letzten drei Minuten ohne Regel spielen.',
+    c: ['Die Regel vor dem Anpfiff einmal klar ansagen', 'Punkte laut mitzählen', 'Nicht unterbrechen'],
+    v: 'Zwei Halbzeiten: eine mit Regel, eine frei.' },
+  { id: 'e03', n: 'Champions-League-Turnier', p: 'e', f: ['dri', 'press', 'aus'], t: 15, i: 3, k: 'wett', min: 8, org: ['teams', 3, 2, 4], fld: [25, 18], mat: '4 Minitore oder Hütchentore pro Feld, Leibchen, Bälle',
+    s: 'Mehrere kleine Felder nebeneinander. Das erste Feld ist die Champions League, das letzte die Kreisliga.',
+    a: 'Spiele über 3 Minuten. Der Sieger steigt ein Feld auf, der Verlierer steigt ab, bei Gleichstand entscheidet das letzte Tor. Wer steht am Ende ganz oben?',
+    c: ['Kurze Wechsel, sofort weiter', 'Jedes Tor zählt: bis zum Pfiff spielen', 'Bei nur einem Feld: Sieger bleibt'],
+    v: 'Alle zwei Runden die Teams neu mischen.' },
+  { id: 'e04', n: 'Lattenschießen', p: 'e', f: ['tor', 'pass'], t: 8, i: 1, k: 'wett', min: 2, goal: 1, org: ['groups', 7, 2, 12], mat: '1 Tor, 1 Ball pro Spieler',
+    s: 'Alle stehen mit Ball an der Strafraumgrenze.',
+    a: 'Reihum ein Schuss: Wer die Latte trifft, bekommt drei Punkte, ein Pfostentreffer gibt einen Punkt. Drei Runden. Der Sieger bestimmt, wer die Tore trägt.',
+    c: ['Mit Gefühl statt Kraft', 'Leicht unter den Ball', 'Jeder holt seinen Ball selbst'],
+    v: 'Von der Mittellinie: Der Ball muss ohne Aufsetzen ins Tor.' },
+  { id: 'e05', n: 'Elfmeterkönig', p: 'e', f: ['std', 'tor'], t: 10, i: 1, k: 'wett', min: 3, gk: 1, goal: 1, org: ['groups', 9, 3, 14], mat: '1 Tor, Bälle',
+    s: 'Alle stellen sich am Elfmeterpunkt an.',
+    a: 'Jeder schießt einen Elfmeter. Wer trifft, bleibt im Rennen, wer verschießt, scheidet aus und holt Bälle. Der Letzte ist Elfmeterkönig.',
+    c: ['Ecke vorher festlegen und dabei bleiben', 'Ruhiger Anlauf', 'Den Torwart nicht anschauen, wenn die Ecke feststeht'],
+    v: 'Ohne Torwart: Wer verschießt, geht selbst ins Tor.' },
+  { id: 'e06', n: 'Dribbelkönig', p: 'e', f: ['dri', 'def'], t: 8, i: 2, k: 'wett', min: 5, org: ['all'], fld: [20, 20], mat: '1 Ball pro Spieler, 4 Hütchen',
+    s: 'Alle dribbeln in einem Feld, jeder mit Ball.',
+    a: 'Jeder schützt seinen Ball und versucht, die Bälle der anderen aus dem Feld zu spitzeln. Wer seinen Ball verliert, jongliert am Rand. Das Feld wird mit jeder Runde kleiner.',
+    c: ['Ball abschirmen und trotzdem umschauen', 'Den Moment abpassen, wenn ein Gegner wegschaut', 'Nicht in der Ecke verstecken'],
+    v: 'Wer draußen ist, darf mit fünfmal Jonglieren wieder hinein.' },
+  { id: 'e07', n: 'Fußballtennis', p: 'e', f: ['ball', 'koor', 'reg'], t: 12, i: 1, k: 'wett', min: 4, org: ['teams', 3, 2, 4], fld: [14, 9], fx: 1, mat: 'Hütchen oder Leine als Netz, 1 Ball pro Feld',
+    s: 'Feld von 14 mal 9 Metern, in der Mitte ein Netz aus Hütchen, Banden oder einer gespannten Leine.',
+    a: 'Der Ball darf auf jeder Seite einmal aufspringen und wird mit höchstens drei Kontakten zurückgespielt. Gespielt wird bis 11 Punkte.',
+    c: ['Miteinander sprechen: „Ich“', 'Den ersten Kontakt hoch spielen, das gibt Zeit', 'Auch der schwache Fuß gehört dazu'],
+    v: 'Ohne Aufspringen oder jeder Spieler nur ein Kontakt.' },
+  { id: 'e08', n: 'Zielschießen auf Zonen', p: 'e', f: ['tor', 'pass', 'reg'], t: 10, i: 1, k: 'wett', min: 2, goal: 1, org: ['groups', 7, 2, 12], mat: '1 Tor, Leibchen oder Hütchen als Zielmarken, Bälle',
+    s: 'Im Tor hängen Leibchen in den oberen Ecken, unten markieren Hütchen die Ecken.',
+    a: 'Jeder hat fünf Schüsse aus 16 Metern. Untere Ecke ein Punkt, obere Ecke drei Punkte, Leibchen getroffen fünf Punkte.',
+    c: ['Zielen wie beim Pass', 'Kurzer Anlauf, ruhiger Oberkörper', 'Die Ecke vorher ansagen'],
+    v: 'Zwei Teams gegeneinander, abwechselnd ein Schütze.' },
+  { id: 'e09', n: 'Schwacher Fuß entscheidet', p: 'e', f: ['koor', 'ball'], t: 12, i: 2, k: 'spiel', min: 6, org: ['teams', 5, 3, 7], fld: [35, 25], mat: '2 Minitore oder kleine Tore, Leibchen',
+    s: 'Zwei Teams auf zwei kleine Tore.',
+    a: 'Freies Spiel. Tore mit dem schwachen Fuß zählen dreifach, alle anderen einfach.',
+    c: ['Chancen für den schwachen Fuß bewusst suchen', 'Mitspieler so anspielen, dass sie mit dem schwachen Fuß abschließen können', 'Lachen ist erlaubt'],
+    v: 'Alle Pässe nur mit dem schwachen Fuß.' },
+  { id: 'e10', n: 'Sieger bleibt', p: 'e', f: ['press', 'tor', 'def'], t: 15, i: 3, k: 'spiel', min: 6, gk: 2, org: ['three', 4], fld: [35, 25], mat: '2 Tore, Leibchen in 3 Farben, Bälle',
+    s: 'Zwei Teams spielen auf zwei Tore, das dritte wartet hinter einem Tor.',
+    a: 'Gespielt wird bis zum ersten Tor oder höchstens zwei Minuten. Der Sieger bleibt, der Verlierer wird ausgewechselt. Bei Unentschieden geht das Team, das länger auf dem Feld war. Höchstens drei Siege in Folge.',
+    c: ['Vom Anpfiff an voll da sein', 'Das wartende Team steht bereit und kommt sofort', 'Schnell abschließen'],
+    v: 'Das wartende Team spielt als Bande am Spielfeldrand mit.' },
+  /* ----- Abschluss: Herunterfahren ----- */
+  { id: 'e11', n: 'Auslaufen', p: 'e', f: ['reg'], t: 6, i: 1, k: 'cool', min: 1, org: ['all'],
+    s: 'Die ganze Mannschaft läuft gemeinsam um den Platz.',
+    a: 'Zwei lockere Platzrunden in einem Tempo, bei dem man sich unterhalten kann. Die letzte halbe Runde gehen und die Arme ausschütteln. Danach trinken.',
+    c: ['Wirklich locker, kein Wettrennen', 'Tief und ruhig atmen', 'Zeit für ein paar Worte zum Training'],
+    v: 'Auf Rasen die letzte Runde barfuß.' },
+  { id: 'e12', n: 'Dehnen im Kreis', p: 'e', f: ['reg'], t: 8, i: 1, k: 'cool', min: 1, org: ['all'],
+    s: 'Alle stehen im Kreis, einer sagt die Übungen an.',
+    a: 'Jede Position 20 bis 30 Sekunden pro Seite halten: Wade, Oberschenkel vorn, Oberschenkel hinten, Adduktoren, Hüftbeuger, Gesäß. Der Trainer gibt dabei ein kurzes Fazit.',
+    c: ['Langsam in die Dehnung, nicht wippen', 'Nur bis zu einem leichten Ziehen', 'Nach sehr harten Einheiten kürzer halten'],
+    v: 'Zu zweit mit leichter Hilfe des Partners.' },
+  { id: 'e13', n: 'Mobilisieren am Boden', p: 'e', f: ['reg', 'kraft'], t: 8, i: 1, k: 'cool', min: 1, org: ['all'],
+    s: 'Jeder sucht sich einen Platz auf dem Rasen.',
+    a: 'Je eine Minute: tiefer Ausfallschritt mit Drehung zum vorderen Bein, Sitz mit beiden Beinen im rechten Winkel und Seitenwechsel, Vierfüßler mit rundem und gestrecktem Rücken, Seitlage mit Öffnen des oberen Arms, Kindhaltung.',
+    c: ['Fließend bewegen und weiteratmen', 'Kein Schmerz, nur Spannung', 'Beide Seiten gleich lang'],
+    v: 'Mit ruhiger Musik aus der Box.' },
+  { id: 'e14', n: 'Lockeres Auspassen', p: 'e', f: ['reg', 'pass'], t: 6, i: 1, k: 'cool', min: 2, org: ['pairs'], mat: '1 Ball pro Paar',
+    s: 'Paare nebeneinander an der Grundlinie, ein Ball pro Paar.',
+    a: 'Im lockeren Trab über den Platz und zurück, dabei flach hin- und herpassen. Dritte Bahn im Gehen mit Jonglieren zu zweit.',
+    c: ['Tempo herausnehmen', 'Saubere Pässe trotz Müdigkeit', 'Puls kommt herunter'],
+    v: 'Zu dritt im Dreieck.' },
+  { id: 'e15', n: 'Ausrollen mit dem Ball', p: 'e', f: ['reg'], t: 6, i: 1, k: 'cool', min: 1, org: ['all'], mat: '1 Ball pro Spieler',
+    s: 'Jeder hat einen Ball und sitzt oder steht auf dem Rasen.',
+    a: 'Je 45 Sekunden pro Seite: Fußsohle im Stand über den Ball rollen, im Sitz die Wade, dann Oberschenkelrückseite und Gesäß. Der Druck kommt vom eigenen Körpergewicht.',
+    c: ['Langsam rollen, an festen Stellen kurz bleiben', 'Weiteratmen', 'Nicht direkt über Gelenke rollen'],
+    v: 'Mit Faszienrolle, falls vorhanden.' }
+];
+const fName = k => (FOCI.find(f => f[0] === k) || ['', ''])[1];
+const phaseName = p => (PHASES.find(x => x[0] === p) || ['', ''])[1];
+const ORG_TYPES = [['all', 'Alle zusammen'], ['pairs', 'Zu zweit'], ['groups', 'Kleine Gruppen'], ['teams', 'Zwei Teams'], ['three', 'Drei Teams']];
+function customDrill(x) {
+  const size = Math.max(2, Math.round(num(x.size)) || 4), t = x.orgType;
+  const org = t === 'pairs' ? ['pairs'] : t === 'groups' ? ['groups', size, Math.max(2, size - 1), size + 2] : t === 'teams' ? ['teams', size, Math.max(1, size - 2), size + 3] : t === 'three' ? ['three', size] : ['all'];
+  return { id: 'c-' + x.id, own: x, n: x.title || 'Eigene Übung', p: PHASES.some(p => p[0] === x.phase) ? x.phase : 'm', f: FOCI.some(f => f[0] === x.focus) ? [x.focus] : [],
+    t: Math.max(1, Math.round(num(x.minutes)) || 10), i: Math.min(3, Math.max(1, Math.round(num(x.intens)) || 2)), k: 'ueb', min: Math.max(1, Math.round(num(x.minPlayers)) || 2), org,
+    s: '', a: x.text || '', c: String(x.tips || '').split('\n').map(s => s.trim()).filter(Boolean), v: '' };
+}
+const allDrills = () => DRILLS.concat(S.drills.map(customDrill));
+function drillMap() { const m = {}; allDrills().forEach(d => { m[d.id] = d; }); return m; }
+
+/* Aufteilung einer Übung auf die Spielerzahl. N zählt alle Spieler, G davon Torhüter. */
+const chunk = (P, g) => { const b = Math.floor(P / g), r = P % g; return r ? [[r, b + 1], [g - r, b]] : [[g, b]]; };   // [[Anzahl, Größe], …]
+const round5 = x => x < 13 ? Math.round(x) : Math.round(x / 5) * 5;
+function drillOrg(d, N, G) {
+  N = Math.max(1, Math.round(num(N)) || 1); G = Math.min(N, Math.max(0, Math.round(num(G)) || 0));
+  const o = d.org || ['all'], gl = d.gl || ['Gruppe', 'Gruppen'], min = d.min || 2, lines = [];
+  let need = d.gk || 0, used = Math.min(G, need), P = N - used, scaleN = 0, ref = 0, pre = 'Feld etwa ';
+  const fail = () => ({ ok: false, lines: ['Dafür braucht ihr mindestens ' + (min + used) + ' Spieler.'] });
+  if (P < min) return fail();
+  if (o[0] === 'pairs') {
+    lines.push(P === 2 ? 'Ein Paar' : P === 3 ? 'Eine Dreiergruppe' : P % 2 ? (P - 3) / 2 + ' Paare und eine Dreiergruppe' : P / 2 + ' Paare');
+    pre = 'Je Paar etwa ';
+  } else if (o[0] === 'groups') {
+    const ideal = o[1], lo = o[2] || Math.max(2, ideal - 1), hi = o[3] || ideal + 2;
+    const count = p => { let g = Math.max(1, Math.round(p / ideal)); while (p / g > hi) g++; while (g > 1 && Math.floor(p / g) < lo) g--; return g; };
+    let g = count(P);
+    if (d.goal) {                                   // Übungen am Tor: höchstens zwei Tore, jedes braucht einen Torwart
+      g = Math.min(g, 2); need = d.gk ? g : 0; used = Math.min(G, need); P = N - used;
+      if (P < min) return fail();
+      const parts = chunk(P, g);
+      lines.push(g === 1 ? 'Alle ' + P + ' an einem Tor' : '2 Gruppen an 2 Toren: ' + (parts.length === 1 ? 'je ' + parts[0][1] : parts[0][1] + ' und ' + parts[1][1]) + ' Spieler');
+      if (g === 1 && P > hi) lines.push('Mit einem zweiten Tor halbiert ihr die Wartezeit.');
+    } else {
+      const parts = chunk(P, g);
+      lines.push(g === 1 ? 'Eine ' + gl[0] + ' mit ' + P + ' Spielern' : g + ' ' + gl[1] + (parts.length === 1 ? ' mit je ' + parts[0][1] + ' Spielern' : ': ' + parts.map(p => p[0] + ' × ' + p[1]).join(' und ') + ' Spieler'));
+      if (g > 1) pre = 'Je ' + gl[0] + ' etwa ';
+    }
+  } else if (o[0] === 'teams') {
+    const ideal = o[1], lo = o[2], hi = o[3], j = o[4] || 0;
+    let best = null;
+    for (let F = 1; F <= Math.max(1, Math.floor(P / (2 * lo + j))); F++) {
+      const parts = chunk(P, F).map(x => { const side = Math.floor((x[1] - j) / 2); return { c: x[0], n: x[1], side, extra: x[1] - 2 * side }; });
+      const cost = parts.reduce((s, p) => s + p.c * ((p.side > hi ? 3 + p.side - hi : p.side < lo ? 6 : Math.abs(p.side - ideal) * (d.gk ? .3 : 1)) + (p.extra > j ? .4 : 0)), 0) / F + F * (d.gk ? 1.5 : .05);   // große Tore gibt es selten mehr als zwei
+      if (!best || cost < best.cost) best = { cost, F, parts };
+    }
+    if (best.parts.some(p => p.side < 1)) return fail();
+    const word = d.odd === 'w' ? ['Wechselspieler', 'Wechselspieler'] : j ? ['Neutraler', 'Neutrale'] : ['Joker', 'Joker'];
+    const cfg = p => p.side + ' gegen ' + p.side + (p.extra ? ' plus ' + p.extra + ' ' + word[p.extra === 1 ? 0 : 1] : '');
+    lines.push(best.F === 1 ? cfg(best.parts[0]) : best.parts.length === 1 ? best.F + ' Felder mit je ' + cfg(best.parts[0]) : best.F + ' Felder: ' + best.parts.map(p => (p.c > 1 ? p.c + ' × ' : '') + cfg(p)).join(' und '));
+    if (!j && best.parts.some(p => p.extra)) lines.push(d.odd === 'w' ? 'Der Wechselspieler kommt nach jedem Tor für einen anderen.' : 'Der Joker spielt immer mit dem Team in Ballbesitz.');
+    scaleN = Math.max.apply(null, best.parts.map(p => p.n)); ref = 2 * ideal + j;
+    if (best.F > 1) pre = 'Jedes Feld etwa ';
+  } else if (o[0] === 'three') {
+    const side = Math.floor(P / 3), r = P % 3;
+    if (side < 1) return fail();
+    lines.push('3 Teams mit je ' + side + (r ? ' plus ' + r + ' Joker' : ''));
+    if (r) lines.push(r === 1 ? 'Der Joker spielt immer mit dem Team in Ballbesitz.' : 'Die Joker spielen immer mit dem Team in Ballbesitz.');
+    scaleN = P; ref = 3 * o[1];
+  } else if (o[0] === 'ratio') {
+    let A = Math.round(P * o[1] / (o[1] + o[2]));
+    if (o[1] > o[2] && A <= P - A) A = Math.floor(P / 2) + 1;
+    if (o[1] === o[2]) A = Math.ceil(P / 2);
+    lines.push(A + ' gegen ' + (P - A));
+  } else if (o[0] === 'stations') {
+    const g = Math.min(o[1], P), parts = chunk(P, g);
+    lines.push(g + ' Stationen' + (parts.length === 1 ? ' mit je ' + parts[0][1] + (parts[0][1] === 1 ? ' Spieler' : ' Spielern') : ': ' + parts.map(p => p[0] + ' × ' + p[1]).join(' und ') + ' Spieler'));
+  } else {
+    lines.push(P === 1 ? 'Allein' : 'Alle ' + P + ' zusammen'); scaleN = P; ref = d.ref || 14;
+  }
+  if (d.fld) {
+    const k = d.fx || !ref ? 1 : Math.sqrt(Math.max(2, scaleN) / ref);
+    lines.push(pre + Math.min(105, round5(d.fld[0] * k)) + ' × ' + Math.min(68, round5(d.fld[1] * k)) + ' m');
+  }
+  if (need) lines.push(used >= need ? (need === 1 ? 'Mit Torwart' : 'Beide Tore mit Torwart') : used ? 'Ein Tor mit Torwart, im anderen zählen nur Treffer in die markierten Ecken'
+    : d.goal || need === 1 ? 'Ohne Torwart: Es zählen nur Treffer in die mit Hütchen markierten Ecken' : 'Ohne Torwart: auf Minitore spielen oder Feldspieler ins Tor stellen');
+  return { ok: true, lines };
+}
+
+/* Einheiten */
+const POS = [['tw', 'Tor'], ['abw', 'Abwehr'], ['mit', 'Mittelfeld'], ['ang', 'Angriff']];
+const squadOf = a => (a && Array.isArray(a.squad) ? a.squad : []).filter(p => p && p.id);
+const trainN = a => { const n = Math.round(num(pref('trN', ''))); return n >= 2 ? n : (squadOf(a).filter(p => !p.out).length || 14); };
+const trainG = () => { const v = pref('trG', ''); return v === '' ? 1 : Math.max(0, Math.round(num(v))); };
+const sessionsOf = id => S.sessions.filter(x => x.areaId === id && x.date).sort((x, y) => x.date.localeCompare(y.date));
+const sessMin = s => (s.items || []).reduce((n, x) => n + num(x.t), 0);
+const sessFocus = s => (s.focus || []).map(fName).filter(Boolean).join(' und ') || 'Ohne Schwerpunkt';
+const dayDiff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+const trainEvent = (areaId, d) => S.events.some(e => e.areaId === areaId && /train/i.test(e.title || '') && occurs(e, d));
+/* Wochenrhythmus: Wie hart die Einheit sein darf, hängt vom Abstand zum Spiel ab */
+function loadHint(a, date) {
+  const ms = S.matches.filter(m => m.areaId === a.id && m.date).map(m => m.date).sort();
+  const next = ms.find(d => d >= date), prev = ms.filter(d => d < date).pop();
+  const until = next ? dayDiff(next, date) : 99, since = prev ? dayDiff(date, prev) : 99;
+  if (until === 0) return { load: 'easy', focus: 'std', text: 'An diesem Tag ist ein Spiel eingetragen.' };
+  if (until === 1) return { load: 'easy', focus: 'std', text: 'Am Tag danach ist Spiel: kurz und locker bleiben, ein paar Antritte, Standards.' };
+  if (since === 1) return { load: 'easy', focus: 'reg', text: 'Am Tag davor war Spiel: locker bewegen, Ball halten, erholen.' };
+  if (until === 2) return { load: 'mid', focus: '', text: 'Spiel in 2 Tagen: Schnelligkeit und Taktik passen gut, lange Ausdauerblöcke eher nicht.' };
+  if (until === 3 || until === 4) return { load: 'hard', focus: '', text: 'Spiel in ' + until + ' Tagen: der richtige Tag für die härteste Einheit der Woche.' };
+  return { load: 'mid', focus: '', text: '' };
+}
+function nextFocus(a) {              // der Schwerpunkt, der am längsten nicht dran war
+  const last = {}; sessionsOf(a.id).forEach(s => (s.focus || []).forEach(f => { last[f] = s.date; }));
+  return ROTATION.slice().sort((x, y) => (last[x] || '').localeCompare(last[y] || '') || ROTATION.indexOf(x) - ROTATION.indexOf(y))[0];
+}
+const focusScore = (d, focus) => { const f1 = focus[0], f2 = focus[1]; return (f1 ? (d.f[0] === f1 ? 4 : d.f.includes(f1) ? 2.5 : 0) : 0) + (f2 ? (d.f[0] === f2 ? 2 : d.f.includes(f2) ? 1.2 : 0) : 0); };
+function fitTimes(list, budget) {      // die Zeit eines Teils geht zuerst an die längste Form, damit die übrigen runde Minuten behalten
+  let diff = budget - list.reduce((n, x) => n + x.t, 0);
+  list.map((x, i) => [x, i]).sort((x, y) => y[0].base - x[0].base || y[1] - x[1]).forEach(pair => { const x = pair[0];
+    const t = Math.min(x.base + 8, Math.max(4, x.base - 6, x.t + diff)); diff -= t - x.t; x.t = t; });
+  return list;
+}
+function suggest(o, avoid) {
+  const b = BUDGET[o.dur] || BUDGET[90], items = [], used = new Set();
+  const fits = d => drillOrg(d, o.n, o.gk).ok && (o.load !== 'easy' || d.i <= 2);
+  const score = d => focusScore(d, o.focus) + (d.rule ? 2.2 : 0) + (o.load === 'hard' ? d.i * .4 : o.load === 'easy' ? -d.i * .4 : 0) - (avoid && avoid.has(d.id) ? 1.5 : 0) + Math.random();
+  const rank = list => list.map(d => [score(d), d]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
+  const pool = p => allDrills().filter(d => d.p === p && fits(d));
+  const part = (list, budget) => fitTimes(list.map(d => ({ d: d.id, t: d.t, base: d.t, p: d.p })), budget).forEach(x => { used.add(x.d); items.push({ d: x.d, t: x.t, p: x.p }); });
+  // Aufwärmen: erst allgemein in Gang kommen, dann zum Schwerpunkt hinführen
+  const w = pool('w'), gen = rank(w.filter(d => d.g && d.t <= b[0] - 5))[0], warm = gen ? [gen] : [];
+  let left = b[0] - (gen ? gen.t : 0);
+  for (const d of rank(w.filter(x => !x.g))) { if (left < 5 || warm.length > 2) break; if (d.t <= left + 2) { warm.push(d); left -= d.t; } }
+  part(warm, b[0]);
+  // Hauptteil: zwei bis vier Formen, Läufe und Übungen zuerst, die Spielform am Ende
+  const m = rank(pool('m')), count = o.dur <= 60 ? 2 : o.dur <= 90 ? 3 : 4, game = o.load === 'easy' ? null : m.find(d => d.k === 'spiel'), main = [];
+  for (const d of m) { if (main.length >= count - (game ? 1 : 0)) break; if (d === game || (d.k === 'lauf' && main.some(x => x.k === 'lauf'))) continue; main.push(d); }
+  const order = { lauf: 0, ueb: 1, wett: 2, spiel: 3 };
+  main.sort((x, y) => order[x.k] - order[y.k]);
+  if (game) main.push(game);
+  part(main, b[1]);
+  // Abschluss: ein Spiel oder Wettkampf, dann herunterfahren
+  const e = pool('e'), cool = rank(e.filter(d => d.k === 'cool'))[0], fin = rank(e.filter(d => d.k !== 'cool'))[0];
+  part([b[2] - (cool ? cool.t : 0) >= 5 ? fin : null, cool].filter(Boolean), b[2]);
+  return items;
+}
+
+/* Blätter für Training und Aufstellung: sie nutzen denselben Dialog wie die Formulare */
+function sportSheet(title, kids, back, keep) {
+  endForm();
+  const form = $('#sheet-form'), y = form.scrollTop; form.dataset.type = 'sport';
+  form.replaceChildren(...[h('div', { class: 'sheet-head' },
+    back ? h('button', { type: 'button', class: 'icon-btn', id: 'sheet-back', 'aria-label': 'Zurück', onclick: back }, svg('M14.5 6 8.5 12l6 6')) : null,
+    h('h2', { text: title }),
+    h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))), kids].flat(Infinity).filter(Boolean));
+  const dlg = $('#sheet'); if (!dlg.open) dlg.showModal();
+  form.scrollTop = keep ? y : 0;
+  if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && form.contains(document.activeElement) && !keep) document.activeElement.blur();
+}
+const chipBtn = (id, text, fn, on) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), id, text, onclick: fn });
+const stepBtns = (id, value, label, fn) => h('div', { class: 'stepper' },
+  h('button', { type: 'button', class: 'icon-btn', id: id + '-minus', 'aria-label': label + ': einer weniger', onclick: () => fn(-1) }, svg('M6 12h12')),
+  h('b', { id, text: String(value) }),
+  h('button', { type: 'button', class: 'icon-btn', id: id + '-plus', 'aria-label': label + ': einer mehr', onclick: () => fn(1) }, svg('M12 6v12M6 12h12')));
+const fieldBox = (label, input) => h('div', { class: 'field' }, h('label', { for: input.id, text: label }), input);
+function focusSelect(id, val, none) {
+  const s = h('select', { id }, none ? h('option', { value: '', text: none }) : null,
+    FGROUPS.map(g => h('optgroup', { label: g[1] }, FOCI.filter(f => f[2] === g[0]).map(f => h('option', { value: f[0], text: f[1] })))));
+  s.value = val || ''; if (s.selectedIndex < 0) s.selectedIndex = 0;
+  return s;
+}
+function plainSelect(id, opts, val) { const s = h('select', { id }, opts.map(o => h('option', { value: String(o[0]), text: o[1] }))); s.value = String(val); if (s.selectedIndex < 0) s.selectedIndex = 0; return s; }
+async function shareText(title, text, btn, back) {
+  try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title, text }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn && btn.isConnected) { const old = btn.textContent; btn.textContent = 'Kopiert'; setTimeout(() => { if (btn.isConnected) btn.textContent = old; }, 2200); }
+    else toast('Als Text kopiert. Du kannst ihn jetzt in eine Nachricht einfügen.');
+  } catch (e) {
+    const box = h('textarea', { id: 'share-text', rows: 14, readonly: true, value: text });
+    sportSheet(title, [h('p', { class: 'form-note', text: 'Markiere den Text und kopiere ihn in deine Nachricht.' }), h('div', { class: 'field' }, box)], back);
+    box.focus(); box.select();
+  }
+}
+const drillBody = (d, o, rule) => h('div', { class: 'drill-body' },
+  h('ul', { class: 'org' }, o.lines.map(t => h('li', { text: t }))),
+  d.s ? h('p', null, h('b', { text: 'Aufbau: ' }), d.s) : null,
+  d.a ? h('p', null, h('b', { text: 'Ablauf: ' }), d.a) : null,
+  rule ? h('p', { class: 'rule' }, h('b', { text: 'Tagesregel: ' }), rule) : null,
+  d.c && d.c.length ? [h('p', null, h('b', { text: 'Darauf achten' })), h('ul', null, d.c.map(t => h('li', { text: t })))] : null,
+  d.v ? h('p', null, h('b', { text: 'Variante: ' }), d.v) : null,
+  d.mat ? h('p', { class: 'mat' }, h('b', { text: 'Material: ' }), d.mat) : null);
+const loadDots = d => h('span', { class: 'dots', role: 'img', 'aria-label': 'Belastung: ' + LOADS[d.i - 1][1].toLowerCase(), title: 'Belastung: ' + LOADS[d.i - 1][1].toLowerCase() }, [1, 2, 3].map(n => h('i', { class: n <= d.i ? 'on' : '' })));
+function drillRow(d, N, G, id, fn, short) {
+  const o = drillOrg(d, N, G);
+  return h('div', { class: 'row' + (o.ok ? '' : ' off') }, h('button', { type: 'button', class: 'row-main', id, onclick: fn },
+    h('span', { class: 'row-title', text: d.n }),
+    h('span', { class: 'meta' }, h('span', { class: 't', text: d.t + ' min' }), short ? null : h('span', { text: phaseName(d.p) }), d.f[0] ? h('span', { text: fName(d.f[0]) }) : null, d.own ? h('span', { text: 'eigene' }) : null),
+    h('span', { class: 'meta', text: o.lines[0] })), loadDots(d));
+}
+function openDrill(d, a, back) {
+  const draw = keep => {
+    const N = trainN(a), G = trainG(), o = drillOrg(d, N, G);
+    sportSheet(d.n, [
+      h('p', { class: 'form-note', id: 'drill-meta', text: [phaseName(d.p), d.f.map(fName).filter(Boolean).join(', '), d.t + ' min', 'Belastung ' + LOADS[d.i - 1][1].toLowerCase()].filter(Boolean).join(' · ') }),
+      h('div', { class: 'count-row' }, h('span', { text: 'Spieler' + (G ? ', davon ' + G + ' im Tor' : '') }), stepBtns('dn', N, 'Spieler', k => { setPref('trN', String(Math.min(40, Math.max(2, N + k)))); draw(true); schedule(); })),
+      drillBody(d, o, d.rule ? 'richtet sich nach dem Schwerpunkt der Einheit.' : ''),
+      d.own ? h('button', { type: 'button', class: 'link', id: 'drill-edit', text: 'Übung bearbeiten', onclick: () => openForm('drill', d.own) }) : null], back, keep);
+  };
+  draw();
+}
+
+let sess = null;
+function openPlanner(a) {
+  const tr = upcoming(e => e.areaId === a.id && /train/i.test(e.title || ''), 21, 1)[0], date = tr ? tr.d : today(), hint = loadHint(a, date);
+  const last = sessionsOf(a.id).pop();
+  sess = { a, id: '', mode: 'setup', open: -1, more: false, tried: new Set(),
+    data: { date, dur: last && BUDGET[last.dur] ? last.dur : 90, n: trainN(a), gk: trainG(), focus: [hint.focus || nextFocus(a)], load: hint.load, items: [], note: '' } };
+  drawSess();
+}
+function openSession(a, s) {
+  sess = { a, id: s.id, mode: 'plan', open: -1, more: false, tried: new Set(),
+    data: { date: s.date, dur: BUDGET[s.dur] ? s.dur : 90, n: Math.max(2, Math.round(num(s.n)) || 14), gk: Math.max(0, Math.round(num(s.gk)) || 0), focus: (s.focus || []).slice(), load: s.load || 'mid',
+      items: (s.items || []).map(x => ({ d: x.d, t: num(x.t), p: x.p })), note: s.note || '' } };
+  drawSess();
+}
+function recentDrills(a) { const out = new Set(); sessionsOf(a.id).filter(s => s.id !== sess.id).slice(-2).forEach(s => (s.items || []).forEach(x => out.add(x.d))); return out; }
+function sessText() {
+  const d = sess.data, map = drillMap(), out = ['Training ' + fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + sessFocus(d), pl(d.n, 'Spieler', 'Spieler') + ', ' + sessMin(d) + ' Minuten'];
+  PHASES.forEach(ph => { const its = d.items.filter(x => x.p === ph[0]); if (!its.length) return; out.push('', ph[1].toUpperCase());
+    its.forEach(it => { const x = map[it.d]; if (x) out.push('• ' + x.n + ' (' + it.t + ' min): ' + drillOrg(x, d.n, d.gk).lines[0]); }); });
+  if (d.note) out.push('', d.note);
+  return out.join('\n');
+}
+function saveSess() {
+  const d = sess.data, err = document.getElementById('ss-err');
+  if (!d.date) { if (err) { err.textContent = 'Wähle unter „Mehr“ ein Datum.'; err.hidden = false; } return; }
+  const out = { areaId: sess.a.id, date: d.date, dur: d.dur, n: d.n, gk: d.gk, focus: d.focus.filter(Boolean), load: d.load, items: d.items.map(x => ({ d: x.d, t: x.t, p: x.p })), note: d.note || '' };
+  if (sess.id) patch('sessions', sess.id, out); else if (!add('sessions', out)) return;
+  setPref('trN', String(d.n)); setPref('trG', String(d.gk));
+  closeForm(); toast('Einheit für ' + fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' gespeichert.');
+}
+function drawSess(keep) {
+  const a = sess.a, data = sess.data, map = drillMap();
+  if (sess.mode === 'setup') {
+    const date = h('input', { type: 'date', id: 'tr-date', value: data.date }), hint = h('p', { class: 'form-note', id: 'tr-hint' });
+    const dur = plainSelect('tr-dur', [60, 75, 90, 120].map(x => [x, x + ' Minuten']), data.dur);
+    const n = h('input', { type: 'number', id: 'tr-n', inputmode: 'numeric', min: 2, max: 40, step: 1, value: String(data.n) }), gk = h('input', { type: 'number', id: 'tr-gk', inputmode: 'numeric', min: 0, max: 4, step: 1, value: String(data.gk) });
+    const f1 = focusSelect('tr-f1', data.focus[0], ''), f2 = focusSelect('tr-f2', data.focus[1], 'Keiner'), load = plainSelect('tr-load', LOADS, data.load), err = h('p', { class: 'form-err', id: 'tr-err', role: 'alert', hidden: true });
+    let touched = false;
+    const showHint = () => { const x = loadHint(a, date.value || today()); hint.textContent = x.text; hint.hidden = !x.text; if (!touched) { load.value = x.load; if (x.focus) f1.value = x.focus; } };
+    [f1, load].forEach(el => el.addEventListener('change', () => { touched = true; }));
+    date.addEventListener('change', showHint);
+    sportSheet('Einheit planen', [
+      h('div', { class: 'two' }, fieldBox('Datum', date), fieldBox('Dauer', dur)), hint,
+      h('div', { class: 'two' }, fieldBox('Spieler gesamt', n), fieldBox('Davon Torhüter', gk)),
+      fieldBox('Schwerpunkt', f1),
+      h('div', { class: 'two' }, fieldBox('Zweiter Schwerpunkt', f2), fieldBox('Belastung', load)), err,
+      h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'tr-go', text: 'Vorschlag erstellen', onclick: () => {
+        const N = Math.round(num(n.value)), G = Math.round(num(gk.value));
+        const msg = !date.value ? 'Wähle ein Datum.' : N < 2 || N > 40 ? 'Trag ein, wie viele Spieler kommen (2 bis 40).' : G < 0 || G > N ? 'Die Zahl der Torhüter passt nicht zur Spielerzahl.' : '';
+        if (msg) { err.textContent = msg; err.hidden = false; return; }
+        Object.assign(data, { date: date.value, dur: +dur.value, n: N, gk: G, focus: [f1.value, f2.value !== f1.value ? f2.value : ''].filter(Boolean), load: load.value });
+        data.items = suggest(data, recentDrills(a)); sess.mode = 'plan'; sess.open = -1; drawSess();
+      } }))]);
+    showHint();
+    return;
+  }
+  if (sess.mode === 'pick') {
+    const used = new Set(data.items.map(x => x.d));
+    const list = allDrills().filter(d => d.p === sess.phase && !used.has(d.id)).map(d => [focusScore(d, data.focus), d]).sort((x, y) => y[0] - x[0] || x[1].n.localeCompare(y[1].n, 'de')).map(x => x[1]);
+    const addItem = d => { let at = -1; data.items.forEach((x, i) => { if (PHASES.findIndex(p => p[0] === x.p) <= PHASES.findIndex(p => p[0] === d.p)) at = i; });
+      data.items.splice(at + 1, 0, { d: d.id, t: d.t, p: d.p }); sess.open = at + 1; sess.mode = 'plan'; drawSess(); };
+    sportSheet(phaseName(sess.phase) + ': Übung wählen', [
+      h('p', { class: 'form-note', text: data.focus.length ? 'Oben steht, was zum Schwerpunkt passt.' : 'Alle Übungen für diesen Teil.' }),
+      h('div', { class: 'day-list', id: 'pick-list' }, list.map(d => drillRow(d, data.n, data.gk, 'pk-' + d.id, () => addItem(d), true)))], () => { sess.mode = 'plan'; drawSess(); });
+    return;
+  }
+  const total = sessMin(data), rule = DAY_RULES[data.focus[0] || ''] || DAY_RULES[''];
+  const redraw = () => drawSess(true);
+  const swap = idx => {
+    const it = data.items[idx], cur = map[it.d], used = new Set(data.items.map(x => x.d)); sess.tried.add(it.d);
+    let c = allDrills().filter(d => d.p === it.p && !used.has(d.id) && drillOrg(d, data.n, data.gk).ok && (!cur || ((d.k === 'cool') === (cur.k === 'cool') && (it.p !== 'w' || !!d.g === !!cur.g))));
+    if (data.load === 'easy' && c.some(d => d.i <= 2)) c = c.filter(d => d.i <= 2);
+    let fresh = c.filter(d => !sess.tried.has(d.id)); if (!fresh.length) { sess.tried = new Set([it.d]); fresh = c; }
+    if (!fresh.length) return;
+    const nd = fresh.map(d => [focusScore(d, data.focus) + Math.random(), d]).sort((x, y) => y[0] - x[0])[0][1];
+    data.items[idx] = { d: nd.id, t: it.t, p: it.p }; sess.open = idx; redraw();
+  };
+  const item = (it, idx) => {
+    const d = map[it.d];
+    if (!d) return h('div', { class: 'row' }, h('span', { class: 'row-main', text: 'Diese Übung gibt es nicht mehr.' }), chipBtn('sx-' + idx, 'Entfernen', () => { data.items.splice(idx, 1); redraw(); }));
+    const o = drillOrg(d, data.n, data.gk);
+    return h('details', { class: 'drill' + (o.ok ? '' : ' off'), id: 'sd-' + idx, open: sess.open === idx, ontoggle: e => { if (e.target.open) sess.open = idx; else if (sess.open === idx) sess.open = -1; } },
+      h('summary', null, h('span', { class: 'row-title', text: d.n }), h('span', { class: 'meta' }, h('span', { class: 't', text: it.t + ' min' }), h('span', { text: o.lines[0] }))),
+      drillBody(d, o, d.rule ? rule : ''),
+      h('div', { class: 'actions' }, chipBtn('sw-' + idx, 'Tauschen', () => swap(idx)),
+        chipBtn('sm-' + idx, '− 5 min', () => { it.t = Math.max(5, it.t - 5); sess.open = idx; redraw(); }), chipBtn('sp-' + idx, '+ 5 min', () => { it.t = Math.min(60, it.t + 5); sess.open = idx; redraw(); }),
+        chipBtn('sx-' + idx, 'Entfernen', () => { data.items.splice(idx, 1); sess.open = -1; redraw(); })));
+  };
+  const date = h('input', { type: 'date', id: 'ss-date', value: data.date, onchange: e => { data.date = e.target.value; const el = document.getElementById('ss-sum'); if (el) el.textContent = head(); } });
+  const gk = h('input', { type: 'number', id: 'ss-gk', inputmode: 'numeric', min: 0, max: 4, step: 1, value: String(data.gk), onchange: e => { data.gk = Math.min(data.n, Math.max(0, Math.round(num(e.target.value)))); sess.more = true; redraw(); } });
+  const note = h('textarea', { id: 'ss-note', rows: 2, maxlength: 2000, value: data.note, oninput: e => { data.note = e.target.value; } });
+  const head = () => (data.date ? fmt(data.date, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Ohne Datum') + ' · ' + sessFocus(data) + ' · ' + total + ' von ' + data.dur + ' min';
+  const share = h('button', { type: 'button', class: 'link', id: 'ss-share', text: 'Teilen', onclick: () => shareText('Training', sessText(), share, () => drawSess()) });
+  sportSheet('Trainingseinheit', [
+    h('p', { class: 'form-note', id: 'ss-sum', text: head() }),
+    h('div', { class: 'count-row' }, h('span', { text: 'Spieler heute' + (data.gk ? ', davon ' + data.gk + ' im Tor' : '') }), stepBtns('sn', data.n, 'Spieler', k => { data.n = Math.min(40, Math.max(2, data.n + k)); data.gk = Math.min(data.gk, data.n); redraw(); })),
+    PHASES.map(ph => { const its = data.items.map((it, idx) => [it, idx]).filter(x => x[0].p === ph[0]);
+      return h('div', { class: 'phase-box', id: 'ph-' + ph[0] }, h('p', { class: 'phase' }, h('span', { text: ph[1] }), h('small', { text: its.reduce((s, x) => s + x[0].t, 0) + ' min' })), its.map(x => item(x[0], x[1])),
+        h('button', { type: 'button', class: 'link add', id: 'add-' + ph[0], text: '+ Übung', onclick: () => { sess.mode = 'pick'; sess.phase = ph[0]; drawSess(); } })); }),
+    h('details', { class: 'more', open: sess.more, ontoggle: e => { sess.more = e.target.open; } }, h('summary', { text: 'Mehr' }), h('div', { class: 'body' },
+      h('div', { class: 'two' }, fieldBox('Datum', date), fieldBox('Torhüter', gk)), fieldBox('Notiz', note),
+      h('button', { type: 'button', class: 'link', id: 'ss-again', text: 'Ganz neuer Vorschlag', onclick: () => { data.items = suggest(data, recentDrills(a)); sess.open = -1; sess.tried = new Set(); drawSess(); } }))),
+    h('p', { class: 'form-err', id: 'ss-err', role: 'alert', hidden: true }),
+    h('div', { class: 'form-foot' },
+      sess.id ? twoStep('Löschen', 'Wirklich löschen?', 'link sig', () => { remove('sessions', sess.id); closeForm(); }) : null, share,
+      h('button', { type: 'button', class: 'btn', id: 'ss-save', text: 'Speichern', onclick: saveSess }))], null, keep);
+}
+function trainingView(a, color) {
+  const d = today(), all = sessionsOf(a.id), next = all.filter(s => s.date >= d), past = all.filter(s => s.date < d).reverse(), N = trainN(a), G = trainG();
+  const row = s => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'se-' + s.id, onclick: () => openSession(a, s) },
+    h('span', { class: 'row-title', text: fmt(s.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + sessFocus(s) }),
+    h('span', { class: 'meta' }, h('span', { class: 't', text: sessMin(s) + ' min' }), h('span', { text: pl(Math.round(num(s.n)), 'Spieler', 'Spieler') }), h('span', { text: pl((s.items || []).length, 'Übung', 'Übungen') }))));
+  const list = allDrills().filter(x => (!ui.dPhase || x.p === ui.dPhase) && (!ui.dFocus || x.f.includes(ui.dFocus))), more = ui.dMore || 8;
+  const phase = plainSelect('lib-phase', [['', 'Alle Teile']].concat(PHASES), ui.dPhase || ''), focus = focusSelect('lib-focus', ui.dFocus || '', 'Alle Schwerpunkte');
+  phase.setAttribute('aria-label', 'Teil der Einheit'); focus.setAttribute('aria-label', 'Schwerpunkt');
+  phase.addEventListener('change', () => { ui.dPhase = phase.value; ui.dMore = 8; schedule(); });
+  focus.addEventListener('change', () => { ui.dFocus = focus.value; ui.dMore = 8; schedule(); });
+  return [
+    panel(color, 'Trainingseinheiten', next.length || '',
+      h('div', { class: 'actions' }, chipBtn('tr-plan', 'Einheit planen', () => openPlanner(a), true)),
+      next.length ? next.map(row) : h('p', { class: 'form-note', id: 'tr-empty', text: 'Noch nichts geplant. Du wählst Schwerpunkt, Dauer und Spielerzahl und bekommst einen Vorschlag, den du anpassen kannst.' }),
+      past.length ? [h('p', { class: 'sub-title', text: 'Vergangene' }), past.slice(0, 5).map(row)] : null),
+    panel(color, 'Übungen', list.length,
+      h('div', { class: 'two lib-filter' }, h('div', { class: 'field' }, phase), h('div', { class: 'field' }, focus)),
+      h('div', { class: 'count-row lib-count' }, h('span', { text: 'Spieler' + (G ? ', davon ' + G + ' im Tor' : '') }), stepBtns('ln', N, 'Spieler', k => { setPref('trN', String(Math.min(40, Math.max(2, N + k)))); schedule(); })),
+      list.length ? list.slice(0, more).map((x, i) => { const r = drillRow(x, N, G, 'dr-' + x.id, () => openDrill(x, a)); if (!i) r.classList.add('first'); return r; }) : h('p', { class: 'form-note', text: 'Dazu gibt es noch keine Übung.' }),
+      list.length > more ? h('button', { type: 'button', class: 'link', id: 'lib-more', text: 'Mehr zeigen (' + (list.length - more) + ' weitere)', onclick: () => { ui.dMore = more + 12; schedule(); } }) : null,
+      h('button', { type: 'button', class: 'link', id: 'drill-new', text: '+ Eigene Übung', onclick: () => openForm('drill', null, { phase: ui.dPhase || 'm', focus: ui.dFocus || 'pass' }) }))
+  ];
+}
+
+/* Aufstellung: Kader im Bereich, Aufstellung am Spiel. Ohne Spiel gilt die Stammelf als Vorlage. */
+const FORMATIONS = {
+  11: { '4-4-2': ['LV IV IV RV', 'LM ZM ZM RM', 'ST ST'], '4-4-2 Raute': ['LV IV IV RV', 'DM', 'ZM ZM', 'ZOM', 'ST ST'], '4-3-3': ['LV IV IV RV', 'ZM DM ZM', 'LA ST RA'], '4-2-3-1': ['LV IV IV RV', 'DM DM', 'LM ZOM RM', 'ST'],
+    '4-1-4-1': ['LV IV IV RV', 'DM', 'LM ZM ZM RM', 'ST'], '3-5-2': ['IV IV IV', 'LM ZM DM ZM RM', 'ST ST'], '3-4-3': ['IV IV IV', 'LM ZM ZM RM', 'LA ST RA'], '5-3-2': ['LV IV IV IV RV', 'ZM ZM ZM', 'ST ST'], '5-4-1': ['LV IV IV IV RV', 'LM ZM ZM RM', 'ST'] },
+  9: { '3-3-2': ['LV IV RV', 'LM ZM RM', 'ST ST'], '3-2-3': ['LV IV RV', 'ZM ZM', 'LA ST RA'], '2-4-2': ['IV IV', 'LM ZM ZM RM', 'ST ST'], '3-4-1': ['LV IV RV', 'LM ZM ZM RM', 'ST'] },
+  7: { '2-3-1': ['IV IV', 'LM ZM RM', 'ST'], '3-2-1': ['LV IV RV', 'ZM ZM', 'ST'], '3-1-2': ['LV IV RV', 'ZM', 'ST ST'], '2-2-2': ['IV IV', 'ZM ZM', 'ST ST'] }
+};
+const POS_OF = { LV: 'abw', IV: 'abw', RV: 'abw', DM: 'mit', ZM: 'mit', LM: 'mit', RM: 'mit', ZOM: 'mit', LA: 'ang', RA: 'ang', ST: 'ang' };
+function slotsOf(size, form) {
+  const rows = FORMATIONS[size][form], R = rows.length, out = [{ label: 'TW', x: 50, y: 91, g: 'tw', line: 'Tor' }];
+  rows.forEach((row, r) => { const ls = row.split(' '), n = ls.length, padX = n >= 5 ? 10 : n === 4 ? 13 : n === 3 ? 22 : 33, y = R === 1 ? 45 : 75 - r * (62 / (R - 1));
+    ls.forEach((label, i) => out.push({ label, x: n === 1 ? 50 : padX + i * (100 - 2 * padX) / (n - 1), y, g: POS_OF[label] || 'mit', line: r === 0 ? 'Abwehr' : r === R - 1 ? 'Angriff' : 'Mittelfeld' })); });
+  return out;
+}
+function lineupOf(a) {
+  const m = ui.lmatch ? S.matches.find(x => x.id === ui.lmatch && x.areaId === a.id) : null, own = !!(m && m.lineup && Array.isArray(m.lineup.slots));
+  const src = (own ? m.lineup : a.lineup) || {}, ok = new Set(squadOf(a).filter(p => !p.out).map(p => p.id));
+  const size = [11, 9, 7].includes(+src.size) ? +src.size : 11, form = FORMATIONS[size][src.form] ? src.form : Object.keys(FORMATIONS[size])[0];
+  const slots = Array.from({ length: size }, (_, i) => { const id = (src.slots || [])[i]; return id && ok.has(id) ? id : ''; });
+  return { m, own, size, form, slots, bench: (src.bench || []).filter((id, i, arr) => ok.has(id) && !slots.includes(id) && arr.indexOf(id) === i) };
+}
+function saveLineup(a, L) { const data = { lineup: { size: L.size, form: L.form, slots: L.slots.slice(), bench: L.bench.slice() } }; if (L.m) patch('matches', L.m.id, data); else patch('areas', a.id, data); }
+const shortName = p => { const t = (p.title || '').trim().split(/\s+/); return t.length > 1 ? t[t.length - 1] : t[0] || '?'; };
+const playerSort = (x, y) => POS.findIndex(p => p[0] === x.pos) - POS.findIndex(p => p[0] === y.pos) || (num(x.no) || 999) - (num(y.no) || 999) || (x.title || '').localeCompare(y.title || '', 'de');
+const posName = p => (POS.find(x => x[0] === p.pos) || POS[2])[1];
+const lineupTitle = (a, L) => L.m ? 'Aufstellung ' + (L.m.home === 'away' ? 'bei ' : 'gegen ') + L.m.title + ' (' + fmt(L.m.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ')' : 'Stammelf ' + a.title;
+function lineupText(a, L) {
+  const by = {}; squadOf(a).forEach(p => { by[p.id] = p; });
+  const sl = slotsOf(L.size, L.form), name = id => (by[id].no ? by[id].no + ' ' : '') + by[id].title, out = [lineupTitle(a, L) + ' · ' + L.form];
+  ['Tor', 'Abwehr', 'Mittelfeld', 'Angriff'].forEach(line => { const ns = sl.map((s, i) => s.line === line && L.slots[i] ? name(L.slots[i]) : '').filter(Boolean); if (ns.length) out.push(line + ': ' + ns.join(', ')); });
+  if (L.bench.length) out.push('Bank: ' + L.bench.map(name).join(', '));
+  return out.join('\n');
+}
+function openPick(a, target) {
+  const L = lineupOf(a), sl = slotsOf(L.size, L.form), bench = target === 'bench';
+  const draw = keep => {
+    const sq = squadOf(a).filter(p => !p.out).sort((x, y) => bench ? playerSort(x, y) : (y.pos === sl[target].g) - (x.pos === sl[target].g) || playerSort(x, y));
+    const list = bench ? sq.filter(p => !L.slots.includes(p.id) && !L.bench.includes(p.id)) : sq.filter(p => L.slots[target] !== p.id);
+    const state = p => { const j = L.slots.indexOf(p.id); return j >= 0 ? 'steht auf ' + sl[j].label : L.bench.includes(p.id) ? 'Bank' : ''; };
+    const pick = p => {
+      if (bench) { L.bench.push(p.id); saveLineup(a, L); draw(true); return; }
+      const from = L.slots.indexOf(p.id), cur = L.slots[target];
+      if (from >= 0) L.slots[from] = cur || '';
+      L.slots[target] = p.id; L.bench = L.bench.filter(x => x !== p.id);
+      saveLineup(a, L); closeForm();
+    };
+    sportSheet(bench ? 'Bank besetzen' : 'Position ' + sl[target].label, [
+      !squadOf(a).length ? [h('p', { class: 'form-note', text: 'Lege zuerst deinen Kader an, dann kannst du Positionen besetzen.' }),
+        h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'pick-squad', text: 'Kader anlegen', onclick: () => openForm('player', null, { areaId: a.id }) }))] : null,
+      !bench && L.slots[target] ? h('button', { type: 'button', class: 'link', id: 'pick-clear', text: 'Position frei machen', onclick: () => { L.slots[target] = ''; saveLineup(a, L); closeForm(); } }) : null,
+      squadOf(a).length && !list.length ? h('p', { class: 'form-note', id: 'pick-none', text: bench ? 'Alle verfügbaren Spieler sind schon eingeteilt.' : 'Kein weiterer Spieler verfügbar.' }) : null,
+      h('div', { class: 'day-list', id: 'pick-list' }, list.map(p => h('div', { class: 'row' }, h('span', { class: 'goal-num', text: p.no || '–' }),
+        h('button', { type: 'button', class: 'row-main', id: 'pp-' + p.id, onclick: () => pick(p) }, h('span', { class: 'row-title', text: p.title }), h('span', { class: 'meta' }, h('span', { text: posName(p) }), state(p) ? h('span', { text: state(p) }) : null))))),
+      bench && squadOf(a).length ? h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'pick-done', text: 'Fertig', onclick: closeForm })) : null], null, keep);
+  };
+  draw();
+}
+function lineupView(a, color) {
+  const sq = squadOf(a), by = {}, ms = matchStats(a.id).next; sq.forEach(p => { by[p.id] = p; });
+  if (ui.lmatchFor !== a.id) { ui.lmatchFor = a.id; ui.lmatch = ms[0] ? ms[0].id : ''; }
+  if (ui.lmatch && !ms.some(m => m.id === ui.lmatch)) ui.lmatch = '';
+  const L = lineupOf(a), sl = slotsOf(L.size, L.form), filled = L.slots.filter(Boolean).length, avail = sq.filter(p => !p.out);
+  const rest = avail.filter(p => !L.slots.includes(p.id) && !L.bench.includes(p.id)), out = sq.filter(p => p.out);
+  const which = plainSelect('lu-match', [['', 'Stammelf (Vorlage)']].concat(ms.map(m => [m.id, fmt(m.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + (m.home === 'away' ? 'bei ' : 'gegen ') + m.title])), ui.lmatch || '');
+  const size = plainSelect('lu-size', [[11, '11 Spieler'], [9, '9 Spieler'], [7, '7 Spieler']], L.size), form = plainSelect('lu-form', Object.keys(FORMATIONS[L.size]).map(k => [k, k]), L.form);
+  which.addEventListener('change', () => { ui.lmatch = which.value; schedule(); });
+  size.addEventListener('change', () => { const s = +size.value; L.size = s; L.form = Object.keys(FORMATIONS[s])[0]; const dropped = L.slots.slice(s).filter(Boolean); L.slots = Array.from({ length: s }, (_, i) => L.slots[i] || ''); L.bench = L.bench.concat(dropped); saveLineup(a, L); });
+  form.addEventListener('change', () => { L.form = form.value; saveLineup(a, L); });
+  const share = h('button', { type: 'button', class: 'chip', id: 'lu-share', text: 'Als Text teilen', onclick: () => shareText('Aufstellung', lineupText(a, L), share) });
+  return [
+    panel(color, 'Aufstellung', filled + '/' + L.size,
+      ms.length ? h('div', { class: 'field lu-which' }, h('label', { for: 'lu-match', text: 'Für welches Spiel?' }), which) : null,
+      L.m && !L.own ? h('p', { class: 'form-note', id: 'lu-copy', text: 'Für dieses Spiel gilt noch die Stammelf. Sobald du etwas änderst, bekommt das Spiel seine eigene Aufstellung.' }) : null,
+      h('div', { class: 'two lu-form' }, fieldBox('Spielform', size), fieldBox('Formation', form)),
+      h('div', { class: 'pitch', id: 'pitch' }, h('i', { class: 'mid' }), h('i', { class: 'circle' }), h('i', { class: 'box top' }), h('i', { class: 'box bot' }),
+        sl.map((s, i) => { const p = by[L.slots[i]]; return h('button', { type: 'button', class: 'slot' + (p ? ' on' : ''), id: 'slot-' + i, style: 'left:' + s.x.toFixed(1) + '%;top:' + s.y.toFixed(1) + '%',
+          'aria-label': s.label + ': ' + (p ? p.title : 'frei'), onclick: () => openPick(a, i) }, h('b', { text: p ? (p.no || (p.title || '?').slice(0, 1).toUpperCase()) : '+' }), h('span', { text: p ? shortName(p) : s.label })); })),
+      h('p', { class: 'sub-title', text: 'Bank' }),
+      h('div', { class: 'actions' }, L.bench.map(id => chipBtn('bench-' + id, (by[id].no ? by[id].no + ' ' : '') + shortName(by[id]) + ' ×', () => { L.bench = L.bench.filter(x => x !== id); saveLineup(a, L); })), chipBtn('bench-add', '+ Bank', () => openPick(a, 'bench'))),
+      rest.length ? h('p', { class: 'form-note', id: 'lu-rest', text: 'Nicht im Aufgebot: ' + rest.map(shortName).join(', ') }) : null,
+      out.length ? h('p', { class: 'form-note', id: 'lu-out', text: 'Fehlt: ' + out.map(shortName).join(', ') }) : null,
+      filled ? h('div', { class: 'actions' }, share) : null),
+    panel(color, 'Kader', sq.length || '',
+      h('div', { class: 'actions' }, chipBtn('squad-add', 'Spieler hinzufügen', () => openForm('player', null, { areaId: a.id }), !sq.length)),
+      sq.length ? sq.slice().sort(playerSort).map((p, i) => h('div', { class: 'row' + (i ? '' : ' first') + (p.out ? ' off' : '') }, h('span', { class: 'goal-num', text: p.no || '–' }),
+        h('button', { type: 'button', class: 'row-main', id: 'pl-' + p.id, onclick: () => openForm('player', Object.assign({ areaId: a.id }, p)) }, h('span', { class: 'row-title', text: p.title }),
+          h('span', { class: 'meta' }, h('span', { text: posName(p) }), p.out ? h('span', { class: 'sig', text: 'fehlt gerade' }) : null))))
+        : h('p', { class: 'form-note', id: 'squad-empty', text: 'Trag deine Spieler ein, einzeln oder alle auf einmal mit einem Namen pro Zeile.' }))
+  ];
+}
+
+FORMS.drill = { col: 'drills', name: 'Eigene Übung', fresh_label: 'Eigene Übung', nopin: true,
+  blank: () => ({ title: '', phase: 'm', focus: 'pass', minutes: 15, intens: 2, orgType: 'groups', size: 4, minPlayers: 4, text: '', tips: '' }),
+  fields: () => [{ k: 'title', label: 'Name der Übung', type: 'text' },
+    { row: [{ k: 'phase', label: 'Teil der Einheit', type: 'select', opts: PHASES }, { k: 'focus', label: 'Schwerpunkt', type: 'select', opts: FOCI.map(f => [f[0], f[1]]) }] },
+    { row: [{ k: 'minutes', label: 'Dauer in Minuten', type: 'number', step: '1' }, { k: 'intens', label: 'Belastung', type: 'select', opts: LOADS.map((l, i) => [String(i + 1), l[1]]) }] },
+    { row: [{ k: 'orgType', label: 'Aufteilung', type: 'select', opts: ORG_TYPES }, { k: 'size', label: 'Spieler je Gruppe oder Team', type: 'number', step: '1' }] },
+    { k: 'minPlayers', label: 'Mindestens so viele Spieler', type: 'number', step: '1' },
+    { k: 'text', label: 'Aufbau und Ablauf', type: 'textarea', rows: 4 }, { k: 'tips', label: 'Darauf achten, ein Punkt pro Zeile (optional)', type: 'textarea', rows: 2 }],
+  out: v => ({ title: v.title, phase: v.phase, focus: v.focus, minutes: Math.min(90, Math.max(1, Math.round(num(v.minutes)) || 10)), intens: Math.min(3, Math.max(1, Math.round(num(v.intens)) || 2)), orgType: v.orgType,
+    size: Math.max(2, Math.round(num(v.size)) || 4), minPlayers: Math.max(1, Math.round(num(v.minPlayers)) || 2), text: v.text, tips: v.tips }) };
+FORMS.player = { name: 'Spieler', fresh_label: 'Spieler hinzufügen', nopin: true,
+  blank: () => ({ areaId: '', title: '', no: '', pos: 'mit', out: false, bulk: '' }),
+  fields: (v, item) => [{ k: 'title', label: 'Name', type: 'text', optional: true },
+    { row: [{ k: 'no', label: 'Rückennummer', type: 'number', step: '1' }, { k: 'pos', label: 'Position', type: 'select', opts: POS }] }]
+    .concat(item ? [{ k: 'out', label: 'Fehlt gerade (verletzt, gesperrt, verreist)', type: 'check' }]
+      : [{ more: [{ k: 'bulk', label: 'Mehrere auf einmal: ein Name pro Zeile, die Nummer darf davorstehen', type: 'textarea', rows: 5 }], open: false }]),
+  out: (v, item) => {
+    const no = x => { const n = Math.round(num(x)); return n > 0 && n < 100 ? String(n) : ''; };
+    const list = v.title ? [{ title: v.title, no: no(v.no), pos: v.pos }] : [];
+    if (!item) String(v.bulk || '').split('\n').map(s => s.trim()).filter(Boolean).forEach(line => { const m = /^(\d{1,2})[\s.):-]+(.+)$/.exec(line); list.push({ title: (m ? m[2] : line).slice(0, 80), no: m ? no(m[1]) : '', pos: v.pos }); });
+    return !list.length ? 'Gib einen Namen ein.' : !v.areaId ? 'Der Bereich fehlt. Öffne den Kader noch einmal.' : { areaId: v.areaId, list, out: !!v.out };
+  },
+  save: (data, item) => {
+    const a = S.areas.find(x => x.id === data.areaId); if (!a) return false;
+    const sq = squadOf(a).map(p => Object.assign({}, p));
+    if (item) { const p = sq.find(x => x.id === item.id); if (p) Object.assign(p, data.list[0], { out: data.out }); }
+    else data.list.forEach(p => sq.push(Object.assign({ id: uid(), out: false }, p)));
+    patch('areas', a.id, { squad: sq });
+  },
+  del: item => { const a = S.areas.find(x => x.id === item.areaId); if (a) patch('areas', a.id, { squad: squadOf(a).filter(p => p.id !== item.id) }); } };
 function buildField(f, v) {
   if (f.row) return h('div', { class: 'two', id: f.wrap, hidden: f.hidden }, f.row.map(x => buildField(x, v)));
   if (f.chips) return h('div', { class: 'chips', role: 'group', 'aria-label': 'Datum schnell wählen' }, f.opts.map((o, i) =>
@@ -1490,7 +2561,7 @@ function readField(f, out) {
   else { const raw = document.getElementById(id).value; out[f.k] = f.type === 'textarea' ? raw.replace(/\s+$/, '') : raw.trim(); }
 }
 function startDefaults(type) {
-  const t = today(), base = route() === 'bereiche' && ui.area && ui.area !== 'none' ? { areaId: ui.area } : {};
+  const t = today(), base = route() === 'bereiche' && S.areas.some(a => a.id === ui.area) ? { areaId: ui.area } : {};
   if (type === 'task') return Object.assign(base, route() === 'heute' ? { due: t } : {});
   if (type === 'event') {
     let date = t;
@@ -1528,8 +2599,8 @@ function openForm(type, item, defaults, occ) {
     series && occ ? h('button', { type: 'button', class: 'link', id: 'form-skip', text: 'Nur am ' + fmt(occ, { day: 'numeric', month: 'numeric' }) + ' ausfallen lassen', onclick: () => {
       patch('events', item.id, { skip: (item.skip || []).concat(occ) }); closeForm(); toast('Der Termin am ' + fmt(occ, { day: 'numeric', month: 'long' }) + ' fällt aus. Die Serie bleibt bestehen.'); } }) : null,
     h('div', { class: 'form-foot' },
-      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { dropFiles(item); remove(def.col, item.id);
-        if (type === 'area') { ui.area = ''; ['shifts', 'grades', 'matches'].forEach(c => S[c].filter(x => x.areaId === item.id).forEach(x => remove(c, x.id))); }
+      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { if (def.del) def.del(item); else { dropFiles(item); remove(def.col, item.id); }
+        if (type === 'area') { if (route() === 'bereiche') goArea(''); ['shifts', 'grades', 'matches', 'sessions'].forEach(c => S[c].filter(x => x.areaId === item.id).forEach(x => remove(c, x.id))); }
         closeForm(); }) : null,
       h('button', { type: 'submit', class: 'btn', id: 'form-save', text: 'Speichern' }))
   ].flat(Infinity).filter(Boolean));
@@ -1552,7 +2623,8 @@ $('#sheet-form').addEventListener('submit', e => {
   if (typeof data === 'string') { current.err.textContent = data; current.err.hidden = false; return; }
   const keeps = FILE_TYPES.includes(current.type);
   if (keeps) data.files = current.files.slice();
-  if (current.item) patch(def.col, current.item.id, data);
+  if (def.save) { if (def.save(data, current.item) === false) return; }
+  else if (current.item) patch(def.col, current.item.id, data);
   else if (!add(def.col, Object.assign({}, def.fresh || {}, data, { pin: current.pin }))) return;
   if (HAS_FILES) (keeps ? current.removed : current.removed.concat(current.added)).forEach(id => FDB.del(id));
   current.saved = true;
@@ -1570,7 +2642,7 @@ let toastTimer = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
 
 const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, ziele: viewZiele, bereiche: viewBereiche, woche: viewWoche };
-const route = () => { const r = location.hash.slice(1); return r === 'projekte' ? 'bereiche' : VIEWS[r] ? r : 'heute'; };   // „projekte“ hieß der Bereich früher
+const route = () => { const r = location.hash.slice(1).split('/')[0]; return r === 'projekte' ? 'bereiche' : VIEWS[r] ? r : 'heute'; };   // „projekte“ hieß der Bereich früher
 let queued = false;
 function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
 let enterTimer = 0;
@@ -1644,7 +2716,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.ins
 window.addEventListener('appinstalled', () => { ui.installEvt = null; syncInstall(); schedule(); toast('Tagwerk ist installiert.'); });
 
 /* ---------- Sicherung als Datei ---------- */
-const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'], goals: ['Ziel', 'Ziele'], shifts: ['Arbeitszeit', 'Arbeitszeiten'], grades: ['Note', 'Noten'], matches: ['Spiel', 'Spiele'] };
+const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'], goals: ['Ziel', 'Ziele'], shifts: ['Arbeitszeit', 'Arbeitszeiten'], grades: ['Note', 'Noten'], matches: ['Spiel', 'Spiele'], drills: ['eigene Übung', 'eigene Übungen'], sessions: ['Trainingseinheit', 'Trainingseinheiten'] };
 const summary = data => COLS.filter(c => data[c].length).map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ') || 'noch nichts';
 const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 function fromDataURL(url) {
@@ -1707,7 +2779,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; ui.area = pendingArea; pendingArea = ''; render(); });
+window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; syncArea(); render(); });
 document.querySelector('.tabs a[data-r="bereiche"]').addEventListener('click', () => { if (route() === 'bereiche' && ui.area) { ui.area = ''; $('#main').scrollTop = 0; schedule(); } });
 setInterval(() => { if (route() === 'heute' || route() === 'kalender') schedule(); }, 60000);
 load();
