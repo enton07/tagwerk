@@ -1,10 +1,11 @@
 /* Tagwerk: hält die App auf dem Gerät vor, damit sie ohne Internet startet.
    Bei jeder neuen Fassung VERSION erhöhen, dann holen sich die Geräte die neuen Dateien. */
-const VERSION = 'tagwerk-10';
+const VERSION = 'tagwerk-11';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/michroma-400.woff2', 'fonts/jost-400.woff2', 'fonts/jost-500.woff2', 'fonts/jost-600.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/badge-96.png'
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/badge-96.png',
+  'icons/n-cal.png', 'icons/n-task.png', 'icons/n-ball.png', 'icons/n-cake.png', 'icons/n-loop.png'
 ];
 
 self.addEventListener('install', event => {
@@ -44,7 +45,9 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { t: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(d.t || 'Tagwerk', { body: d.b || '', tag: d.g || undefined, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: d.u || './' } }));
+  // Das Bild rechts zeigt, worum es geht: Termin, Spiel, Geburtstag, Aufgabe oder Routine. Die Art steckt in der Kennung der Erinnerung.
+  const kind = { e: 'cal', m: 'ball', b: 'cake', bv: 'cake', t: 'task', r: 'loop' }[String(d.g || '').split(':')[0]];
+  event.waitUntil(self.registration.showNotification(d.t || 'Tagwerk', { body: d.b || '', tag: d.g || undefined, icon: kind ? 'icons/n-' + kind + '.png' : 'icons/icon-192.png', badge: 'icons/badge-96.png', vibrate: [90, 50, 90], data: { url: d.u || './' } }));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();

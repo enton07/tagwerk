@@ -612,7 +612,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 10;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 11;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -3270,21 +3270,23 @@ function pushList() {
   const at = (d, hm) => { const p = parse(d), q = String(hm || '00:00').split(':'); p.setHours(+q[0] || 0, +q[1] || 0, 0, 0); return p.getTime(); };
   const put = (id, when, title, body, url) => { if (when > now + 30000) out.push({ id, at: when, title, body: body || '', url: url || './#heute' }); };
   const dayName = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
-  const timed = (id, d, start, end, title, where) => put(id, at(d, start) - lead * 60000, lead ? title + ' ' + leadText(lead) : title + ' beginnt jetzt', dayName(d) + ', ' + start + (end ? '–' + end : '') + (where ? ' · ' + where : ''), './#kalender');
+  const rel = (d, when) => { const f = iso(new Date(when)); return d === f ? 'Heute' : d === addDays(f, 1) ? 'Morgen' : dayName(d) + ','; };      // so, wie es beim Eintreffen der Meldung stimmt
+  const timed = (id, d, start, end, title, where) => { const when = at(d, start) - lead * 60000; put(id, when, lead ? title + ' ' + leadText(lead) : title + ' beginnt jetzt', rel(d, when) + ' ' + start + (end ? '–' + end : '') + ' Uhr' + (where ? ' · ' + where : ''), './#kalender'); };
   for (let i = 0; i < 45; i++) {
     const d = addDays(t0, i);
     S.events.forEach(e => { if (!occurs(e, d)) return; const a = areaOf(e);
       if (e.start) timed('e:' + e.id + ':' + d, d, e.start, e.end, e.title, a ? a.title : '');
-      else put('e:' + e.id + ':' + d, at(d, c.day), 'Heute: ' + e.title, dayName(d) + (a ? ' · ' + a.title : ''), './#kalender'); });
+      else put('e:' + e.id + ':' + d, at(d, c.day), 'Heute: ' + e.title, 'Ganztägig' + (a ? ' · ' + a.title : ''), './#kalender'); });
     S.matches.forEach(m => { if (m.date !== d || played(m)) return; const a = areaOf(m);
       if (m.time) timed('m:' + m.id + ':' + d, d, m.time, '', matchTitle(m), a ? a.title : '');
-      else put('m:' + m.id + ':' + d, at(d, c.day), 'Heute: ' + matchTitle(m), dayName(d), './#kalender'); });
+      else put('m:' + m.id + ':' + d, at(d, c.day), 'Heute: ' + matchTitle(m), 'Uhrzeit noch offen' + (a ? ' · ' + a.title : ''), './#kalender'); });
     bdays().forEach(b => { const age = bdayAge(b, d); if (bdayOn(b, +d.slice(0, 4)) !== d || (!b.noYear && age < 0)) return;
       put('b:' + b.id + ':' + d, at(d, c.day), b.title + (age > 0 ? ' wird heute ' + age : ' hat heute Geburtstag'), b.note || 'Geburtstag', './#kalender');
       if (c.eve) put('bv:' + b.id + ':' + d, at(addDays(d, -1), '18:00'), 'Morgen: ' + b.title + (age > 0 ? ' wird ' + age : ' hat Geburtstag'), b.note || 'Geburtstag am ' + dayName(d), './#kalender'); });
     if (c.tasks) S.tasks.forEach(t => { if (t.done || t.due !== d) return;
-      put('t:' + t.id + ':' + d, at(d, t.time || c.day), (t.time ? 'Jetzt fällig: ' : 'Heute fällig: ') + t.title, dayName(d) + (t.time ? ', ' + t.time : ''), './#aufgaben'); });
-    if (c.routines) S.routines.forEach(r => { if (r.time && sched(r, d)) put('r:' + r.id + ':' + d, at(d, r.time), 'Zeit für: ' + r.title, dayName(d) + ', ' + r.time, './#routinen'); });
+      const a = areaOf(t), where = projName(t.projectId) || (a ? a.title : '');
+      put('t:' + t.id + ':' + d, at(d, t.time || c.day), (t.time ? 'Jetzt fällig: ' : 'Heute fällig: ') + t.title, (t.time ? 'Aufgabe für ' + t.time + ' Uhr' : 'Aufgabe') + (where ? ' · ' + where : ''), './#aufgaben'); });
+    if (c.routines) S.routines.forEach(r => { if (r.time && sched(r, d)) put('r:' + r.id + ':' + d, at(d, r.time), 'Zeit für: ' + r.title, (r.steps || []).length ? pl(r.steps.length, 'Schritt', 'Schritte') : 'Routine', './#routinen'); });
   }
   return out.sort((x, y) => x.at - y.at).slice(0, 300);
 }
