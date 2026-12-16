@@ -1,10 +1,10 @@
 /* Tagwerk: hält die App auf dem Gerät vor, damit sie ohne Internet startet.
    Bei jeder neuen Fassung VERSION erhöhen, dann holen sich die Geräte die neuen Dateien. */
-const VERSION = 'tagwerk-9';
+const VERSION = 'tagwerk-10';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/michroma-400.woff2', 'fonts/jost-400.woff2', 'fonts/jost-500.woff2', 'fonts/jost-600.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png'
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/badge-96.png'
 ];
 
 self.addEventListener('install', event => {
@@ -38,4 +38,20 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith(caches.match(request).then(hit => hit || fromNetwork(request, 15000)));
+});
+
+// Erinnerungen vom eigenen Push-Server: anzeigen, auch wenn die App geschlossen ist. Ein Tipp öffnet Tagwerk an der passenden Stelle.
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { t: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.t || 'Tagwerk', { body: d.b || '', tag: d.g || undefined, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: d.u || './' } }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => c.url.indexOf(self.registration.scope) === 0);
+    if (!open) return self.clients.openWindow(url);
+    return (open.navigate ? open.navigate(url).catch(() => open) : Promise.resolve(open)).then(c => (c || open).focus());
+  }));
 });

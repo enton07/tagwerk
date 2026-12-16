@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tagwerk: Benachrichtigungen einrichten</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Michroma";src:url(fonts/michroma-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";font-weight:400;src:url(fonts/jost-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";font-weight:600;src:url(fonts/jost-600.woff2) format("woff2");font-display:swap}
+:root{--bg:#efe4cb;--surface:#fbf5e6;--ink:#1b2d43;--muted:#566170;--line:#dfd2b5;--teal:#1f7a72;--tang:#e8591a}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1926;--surface:#172839;--ink:#f3ead6;--muted:#9babbb;--line:#2a3d52;--teal:#2aa69d}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 60px;background:var(--bg);color:var(--ink);font:17px/1.55 "Jost",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto}
+h1{font:400 24px/1.25 "Michroma",sans-serif;margin:8px 0 12px}
+h2{font:600 19px/1.3 "Jost",sans-serif;margin:0 0 6px}
+p{margin:0 0 12px}
+.card{background:var(--surface);border-radius:24px;padding:18px 20px;margin:0 0 14px;box-shadow:0 2px 0 var(--line)}
+ol{list-style:none;margin:0;padding:0;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-top:2px solid var(--line)}
+ol li:first-child{border-top:0}
+ol li::before{content:counter(s);position:absolute;left:0;top:14px;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font-weight:600;display:grid;place-content:center}
+ol li p{margin:0;color:var(--ink)}
+code{font:15px ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--bg);padding:1px 6px;border-radius:6px}
+textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);resize:vertical}
+button{font:600 17px "Jost",system-ui,sans-serif;padding:12px 26px;border:0;border-radius:999px;background:var(--teal);color:#fff;cursor:pointer;margin:0 0 12px}
+.muted{color:var(--muted);font-size:15.5px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Benachrichtigungen für Tagwerk</h1>
+<div class="card">
+<p>Damit Erinnerungen pünktlich kommen, auch wenn Tagwerk geschlossen ist, braucht es einen kleinen Server, der zur richtigen Minute eine Nachricht schickt. Hier richtest du ihn in deinem eigenen Cloudflare-Konto ein. Das dauert etwa zehn Minuten und geht am bequemsten am PC.</p>
+<p class="muted">Die Oberfläche von Cloudflare ist englisch und ändert sich gelegentlich. Die Schaltflächen können deshalb etwas anders heißen als hier.</p>
+</div>
+<div class="card">
+<h2>Der Code für Schritt 4</h2>
+<button type="button" id="copy">Code kopieren</button>
+<textarea id="code" readonly spellcheck="false">/* Tagwerk Push-Server
+   Läuft als Cloudflare Worker im eigenen Konto. Er merkt sich, wann welche Erinnerung fällig ist,
+   und schickt sie pünktlich als verschlüsselte Push-Nachricht an das Gerät.
+   Braucht: einen KV-Speicher, eingebunden unter dem Namen KV, und einen Zeitplan &quot;* * * * *&quot; (jede Minute).
+   Schlüssel und Verbindungscode erzeugt der Server beim ersten Aufruf selbst. */
+
+const enc = new TextEncoder();
+const b64u = buf =&gt; btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, &#x27;-&#x27;).replace(/\//g, &#x27;_&#x27;).replace(/=+$/, &#x27;&#x27;);
+const unb64u = s =&gt; { s = String(s).replace(/-/g, &#x27;+&#x27;).replace(/_/g, &#x27;/&#x27;); while (s.length % 4) s += &#x27;=&#x27;; return Uint8Array.from(atob(s), c =&gt; c.charCodeAt(0)); };
+const join = (...parts) =&gt; { const out = new Uint8Array(parts.reduce((n, p) =&gt; n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+const CORS = { &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;, &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, POST, OPTIONS&#x27;, &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Content-Type&#x27;, &#x27;Access-Control-Max-Age&#x27;: &#x27;86400&#x27; };
+const json = (data, status) =&gt; new Response(JSON.stringify(data), { status: status || 200, headers: Object.assign({ &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, &#x27;Cache-Control&#x27;: &#x27;no-store&#x27; }, CORS) });
+const STALE = 30 * 60 * 1000;      // Erinnerungen, die mehr als 30 Minuten überfällig sind, werden nicht mehr nachgeholt
+const PER_RUN = 3;                 // höchstens so viele Nachrichten pro Minute, der Rest folgt in der nächsten
+
+async function config(env, create, origin) {
+  let c = await env.KV.get(&#x27;cfg&#x27;, &#x27;json&#x27;);
+  if (!c &amp;&amp; create) {
+    const pair = await crypto.subtle.generateKey({ name: &#x27;ECDSA&#x27;, namedCurve: &#x27;P-256&#x27; }, true, [&#x27;sign&#x27;, &#x27;verify&#x27;]);
+    c = { pub: b64u(await crypto.subtle.exportKey(&#x27;raw&#x27;, pair.publicKey)), priv: await crypto.subtle.exportKey(&#x27;jwk&#x27;, pair.privateKey), token: b64u(crypto.getRandomValues(new Uint8Array(24))), claimed: false, made: Date.now(), sub: origin || &#x27;&#x27; };
+    await env.KV.put(&#x27;cfg&#x27;, JSON.stringify(c));
+  }
+  return c;
+}
+async function deviceId(endpoint) { return b64u(await crypto.subtle.digest(&#x27;SHA-256&#x27;, enc.encode(endpoint))).slice(0, 22); }
+function same(a, b) { a = String(a || &#x27;&#x27;); b = String(b || &#x27;&#x27;); let diff = a.length ^ b.length; for (let i = 0; i &lt; a.length &amp;&amp; i &lt; b.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i); return diff === 0; }
+
+/* Absender-Nachweis für den Push-Dienst (VAPID, RFC 8292). Der Nachweis gilt 12 Stunden und wird so lange wiederverwendet. */
+const jwtCache = {};
+async function vapid(cfg, endpoint) {
+  const aud = new URL(endpoint).origin, now = Math.floor(Date.now() / 1000), hit = jwtCache[aud];
+  if (hit &amp;&amp; hit.exp - now &gt; 3600) return hit.header;
+  const key = await crypto.subtle.importKey(&#x27;jwk&#x27;, cfg.priv, { name: &#x27;ECDSA&#x27;, namedCurve: &#x27;P-256&#x27; }, false, [&#x27;sign&#x27;]);
+  const exp = now + 12 * 3600, head = b64u(enc.encode(JSON.stringify({ typ: &#x27;JWT&#x27;, alg: &#x27;ES256&#x27; }))), body = b64u(enc.encode(JSON.stringify({ aud, exp, sub: cfg.sub || &#x27;https://tagwerk.invalid&#x27; })));
+  const sig = await crypto.subtle.sign({ name: &#x27;ECDSA&#x27;, hash: &#x27;SHA-256&#x27; }, key, enc.encode(head + &#x27;.&#x27; + body));
+  const header = &#x27;vapid t=&#x27; + head + &#x27;.&#x27; + body + &#x27;.&#x27; + b64u(sig) + &#x27;, k=&#x27; + cfg.pub;
+  jwtCache[aud] = { exp, header };
+  return header;
+}
+/* Verschlüsselung des Inhalts für genau dieses Gerät (RFC 8291, aes128gcm) */
+async function encrypt(sub, text) {
+  const uaPub = unb64u(sub.keys.p256dh), auth = unb64u(sub.keys.auth), salt = crypto.getRandomValues(new Uint8Array(16));
+  const pair = await crypto.subtle.generateKey({ name: &#x27;ECDH&#x27;, namedCurve: &#x27;P-256&#x27; }, true, [&#x27;deriveBits&#x27;]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey(&#x27;raw&#x27;, pair.publicKey));
+  const peer = await crypto.subtle.importKey(&#x27;raw&#x27;, uaPub, { name: &#x27;ECDH&#x27;, namedCurve: &#x27;P-256&#x27; }, false, []);
+  const secret = await crypto.subtle.deriveBits({ name: &#x27;ECDH&#x27;, public: peer }, pair.privateKey, 256);
+  const hkdf = async (ikm, s, info, bits) =&gt; new Uint8Array(await crypto.subtle.deriveBits({ name: &#x27;HKDF&#x27;, hash: &#x27;SHA-256&#x27;, salt: s, info }, await crypto.subtle.importKey(&#x27;raw&#x27;, ikm, &#x27;HKDF&#x27;, false, [&#x27;deriveBits&#x27;]), bits));
+  const ikm = await hkdf(secret, auth, join(enc.encode(&#x27;WebPush: info\0&#x27;), uaPub, asPub), 256);
+  const cek = await hkdf(ikm, salt, enc.encode(&#x27;Content-Encoding: aes128gcm\0&#x27;), 128), nonce = await hkdf(ikm, salt, enc.encode(&#x27;Content-Encoding: nonce\0&#x27;), 96);
+  const key = await crypto.subtle.importKey(&#x27;raw&#x27;, cek, &#x27;AES-GCM&#x27;, false, [&#x27;encrypt&#x27;]);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: &#x27;AES-GCM&#x27;, iv: nonce }, key, join(enc.encode(text), new Uint8Array([2]))));
+  return join(salt, new Uint8Array([0, 0, 16, 0, asPub.length]), asPub, cipher);
+}
+async function push(cfg, sub, payload) {
+  const body = await encrypt(sub, JSON.stringify(payload));
+  const res = await fetch(sub.endpoint, { method: &#x27;POST&#x27;, body, headers: { &#x27;Content-Encoding&#x27;: &#x27;aes128gcm&#x27;, &#x27;Content-Type&#x27;: &#x27;application/octet-stream&#x27;, TTL: &#x27;3600&#x27;, Urgency: &#x27;high&#x27;, Authorization: await vapid(cfg, sub.endpoint) } });
+  return res.status;
+}
+
+const text = (x, max) =&gt; String(x == null ? &#x27;&#x27; : x).slice(0, max);
+function cleanList(list) {
+  const now = Date.now();
+  return (Array.isArray(list) ? list : []).filter(r =&gt; r &amp;&amp; typeof r.at === &#x27;number&#x27; &amp;&amp; isFinite(r.at) &amp;&amp; r.at &gt; now - STALE &amp;&amp; r.id &amp;&amp; r.title)
+    .map(r =&gt; ({ id: text(r.id, 90), at: Math.round(r.at), title: text(r.title, 120), body: text(r.body, 200), url: text(r.url, 200) })).sort((a, b) =&gt; a.at - b.at).slice(0, 400);
+}
+const due = (dev, now) =&gt; dev.list.filter(r =&gt; r.at &lt;= now &amp;&amp; r.at &gt; now - STALE);
+async function addDevice(env, id, on) {
+  const idx = (await env.KV.get(&#x27;idx&#x27;, &#x27;json&#x27;)) || [], has = idx.includes(id);
+  if (on &amp;&amp; !has) await env.KV.put(&#x27;idx&#x27;, JSON.stringify(idx.concat(id)));
+  if (!on &amp;&amp; has) await env.KV.put(&#x27;idx&#x27;, JSON.stringify(idx.filter(x =&gt; x !== id)));
+}
+
+async function sync(request, env, origin) {
+  const cfg = await config(env, false), data = await request.json().catch(() =&gt; null);
+  if (!cfg) return json({ ok: false, error: &#x27;Der Server ist noch nicht eingerichtet. Öffne zuerst seine Adresse im Browser und versuch es in einer Minute noch einmal.&#x27; }, 503);
+  if (!data || !same(data.token, cfg.token)) return json({ ok: false, error: &#x27;Der Verbindungscode stimmt nicht.&#x27; }, 401);
+  const sub = data.sub;
+  if (!sub || !/^https:\/\//.test(sub.endpoint || &#x27;&#x27;) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ ok: false, error: &#x27;Die Anmeldung des Geräts fehlt oder ist unvollständig.&#x27; }, 400);
+  const id = await deviceId(sub.endpoint), list = cleanList(data.reminders);
+  // Die Liste der Erinnerungen schreibt nur diese Stelle, die Sendevermerke nur der Zeitplan: So überschreibt keiner den anderen.
+  await env.KV.put(&#x27;dev:&#x27; + id, JSON.stringify({ sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, list, updated: Date.now() }));
+  await addDevice(env, id, true);
+  if (!cfg.claimed || cfg.sub !== origin) { cfg.claimed = true; cfg.sub = origin; await env.KV.put(&#x27;cfg&#x27;, JSON.stringify(cfg)); }
+  const now = Date.now(), next = list.find(r =&gt; r.at &gt; now);
+  return json({ ok: true, count: list.length, next: next ? next.at : 0 });
+}
+async function test(request, env) {
+  const cfg = await config(env, false), data = await request.json().catch(() =&gt; null);
+  if (!cfg || !data || !same(data.token, cfg.token)) return json({ ok: false, error: &#x27;Der Verbindungscode stimmt nicht.&#x27; }, 401);
+  if (!data.sub || !/^https:\/\//.test(data.sub.endpoint || &#x27;&#x27;) || !data.sub.keys) return json({ ok: false, error: &#x27;Die Anmeldung des Geräts fehlt.&#x27; }, 400);
+  const status = await push(cfg, data.sub, { t: &#x27;Tagwerk ist verbunden&#x27;, b: &#x27;So sehen deine Erinnerungen aus.&#x27;, u: &#x27;./&#x27;, g: &#x27;test&#x27; }).catch(() =&gt; 0);
+  return json({ ok: status &gt;= 200 &amp;&amp; status &lt; 300, status });
+}
+async function forget(request, env) {
+  const cfg = await config(env, false), data = await request.json().catch(() =&gt; null);
+  if (!cfg || !data || !same(data.token, cfg.token)) return json({ ok: false }, 401);
+  const id = await deviceId(String(data.endpoint || &#x27;&#x27;));
+  await env.KV.delete(&#x27;dev:&#x27; + id); await env.KV.delete(&#x27;sent:&#x27; + id); await addDevice(env, id, false);
+  return json({ ok: true });
+}
+
+async function tick(env) {
+  const now = Date.now(), idx = (await env.KV.get(&#x27;idx&#x27;, &#x27;json&#x27;)) || [];
+  const last = Number(await env.KV.get(&#x27;tick&#x27;)) || 0;
+  if (now - last &gt; 30 * 60 * 1000) await env.KV.put(&#x27;tick&#x27;, String(now));          // zeigt auf der Statusseite, dass der Zeitplan läuft
+  let cfg = null, count = 0;
+  for (const id of idx) {
+    const dev = await env.KV.get(&#x27;dev:&#x27; + id, &#x27;json&#x27;);
+    if (!dev) { await addDevice(env, id, false); continue; }
+    const open = due(dev, now); if (!open.length) continue;
+    const sent = (await env.KV.get(&#x27;sent:&#x27; + id, &#x27;json&#x27;)) || {};
+    let changed = false, gone = false;
+    for (const r of open) {
+      const k = r.id + &#x27;@&#x27; + r.at;
+      if (sent[k]) continue;
+      if (count &gt;= PER_RUN) break;
+      cfg = cfg || await config(env, false); if (!cfg) return 0;
+      const status = await push(cfg, dev.sub, { t: r.title, b: r.body, u: r.url || &#x27;./&#x27;, g: r.id }).catch(() =&gt; 0);
+      count++;
+      if (status === 404 || status === 410) { gone = true; break; }                  // das Gerät hat sich abgemeldet
+      if ((status &gt;= 200 &amp;&amp; status &lt; 300) || r.at &lt;= now - 5 * 60 * 1000) { sent[k] = r.at; changed = true; }   // nach fünf Minuten Fehlversuchen aufgeben
+    }
+    if (gone) { await env.KV.delete(&#x27;dev:&#x27; + id); await env.KV.delete(&#x27;sent:&#x27; + id); await addDevice(env, id, false); continue; }
+    if (changed) { Object.keys(sent).forEach(k =&gt; { if (sent[k] &lt; now - 2 * 864e5) delete sent[k]; }); await env.KV.put(&#x27;sent:&#x27; + id, JSON.stringify(sent)); }
+  }
+  return count;
+}
+
+const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
+function page(title, body) {
+  return new Response(&#x27;&lt;!doctype html&gt;&lt;html lang=&quot;de&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;&lt;title&gt;Tagwerk Push-Server&lt;/title&gt;&#x27; +
+    &#x27;&lt;style&gt;body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#efe4cb;color:#1b2d43}main{max-width:560px;margin:0 auto;background:#fbf5e6;border-radius:24px;padding:24px}h1{font-size:22px;margin:0 0 12px}&#x27; +
+    &#x27;input{width:100%;box-sizing:border-box;font:15px ui-monospace,monospace;padding:12px;border:2px solid #dfd2b5;border-radius:12px;background:#fff}button{margin-top:12px;font:600 17px system-ui;padding:12px 24px;border:0;border-radius:999px;background:#1f7a72;color:#fff}&#x27; +
+    &#x27;.ok{color:#1f7a72;font-weight:600}.warn{color:#b84a1e;font-weight:600}li{margin:6px 0}&lt;/style&gt;&lt;main&gt;&lt;h1&gt;&#x27; + esc(title) + &#x27;&lt;/h1&gt;&#x27; + body + &#x27;&lt;/main&gt;&lt;/html&gt;&#x27;,
+    { headers: { &#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Cache-Control&#x27;: &#x27;no-store&#x27; } });
+}
+async function home(env, origin) {
+  if (!env.KV) return page(&#x27;Fast fertig: Der Speicher fehlt noch&#x27;, &#x27;&lt;p class=&quot;warn&quot;&gt;Der Server findet seinen Speicher nicht.&lt;/p&gt;&lt;p&gt;Öffne im Cloudflare-Dashboard diesen Worker, gehe auf &lt;b&gt;Bindings&lt;/b&gt;, wähle &lt;b&gt;Add binding&lt;/b&gt; und &lt;b&gt;KV namespace&lt;/b&gt;. Als Variablennamen trägst du &lt;b&gt;KV&lt;/b&gt; ein (zwei Großbuchstaben) und wählst deinen Speicher aus. Danach lädst du diese Seite neu.&lt;/p&gt;&#x27;);
+  const cfg = await config(env, true, origin), last = Number(await env.KV.get(&#x27;tick&#x27;)) || 0, mins = Math.round((Date.now() - last) / 60000);
+  const cron = last &amp;&amp; mins &lt; 70 ? &#x27;&lt;p class=&quot;ok&quot;&gt;Der Zeitplan läuft (zuletzt vor &#x27; + mins + &#x27; Minuten).&lt;/p&gt;&#x27;
+    : &#x27;&lt;p class=&quot;warn&quot;&gt;Der Zeitplan ist noch nicht gelaufen.&lt;/p&gt;&lt;p&gt;Falls du ihn schon eingetragen hast: Es kann bis zu 15 Minuten dauern, bis er startet. Sonst im Worker unter &lt;b&gt;Settings&lt;/b&gt;, &lt;b&gt;Triggers&lt;/b&gt; einen &lt;b&gt;Cron Trigger&lt;/b&gt; mit &lt;b&gt;* * * * *&lt;/b&gt; anlegen.&lt;/p&gt;&#x27;;
+  if (cfg.claimed) return page(&#x27;Der Push-Server läuft&#x27;, cron + &#x27;&lt;p class=&quot;ok&quot;&gt;Tagwerk ist verbunden.&lt;/p&gt;&lt;p&gt;Der Verbindungscode wird hier nicht mehr angezeigt. Für ein weiteres Gerät findest du ihn in Tagwerk unter „Benachrichtigungen“.&lt;/p&gt;&#x27;);
+  const code = origin + &#x27;#&#x27; + cfg.token;
+  return page(&#x27;Der Push-Server läuft&#x27;, cron + &#x27;&lt;p&gt;Das ist dein Verbindungscode. Kopiere ihn und füge ihn in Tagwerk unter „Benachrichtigungen“ ein. Gib ihn nicht weiter: Wer ihn kennt, kann dir Nachrichten schicken.&lt;/p&gt;&#x27; +
+    &#x27;&lt;input id=&quot;c&quot; readonly value=&quot;&#x27; + esc(code) + &#x27;&quot; onfocus=&quot;this.select()&quot;&gt;&lt;button onclick=&quot;navigator.clipboard.writeText(document.getElementById(\&#x27;c\&#x27;).value).then(()=&gt;{this.textContent=\&#x27;Kopiert\&#x27;})&quot;&gt;Code kopieren&lt;/button&gt;&#x27; +
+    &#x27;&lt;p&gt;Sobald sich Tagwerk verbunden hat, verschwindet der Code von dieser Seite.&lt;/p&gt;&#x27;);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), origin = url.origin;
+    if (request.method === &#x27;OPTIONS&#x27;) return new Response(null, { status: 204, headers: CORS });
+    try {
+      if (request.method === &#x27;GET&#x27; &amp;&amp; url.pathname === &#x27;/&#x27;) return await home(env, origin);
+      if (!env.KV) return json({ ok: false, error: &#x27;Der Speicher ist noch nicht eingebunden.&#x27; }, 503);
+      if (request.method === &#x27;GET&#x27; &amp;&amp; url.pathname === &#x27;/key&#x27;) { const cfg = await config(env, false); return cfg ? json({ ok: true, key: cfg.pub }) : json({ ok: false, error: &#x27;Der Server ist noch nicht eingerichtet. Öffne zuerst seine Adresse im Browser.&#x27; }, 503); }
+      if (request.method === &#x27;POST&#x27; &amp;&amp; url.pathname === &#x27;/sync&#x27;) return await sync(request, env, origin);
+      if (request.method === &#x27;POST&#x27; &amp;&amp; url.pathname === &#x27;/test&#x27;) return await test(request, env);
+      if (request.method === &#x27;POST&#x27; &amp;&amp; url.pathname === &#x27;/forget&#x27;) return await forget(request, env);
+      return json({ ok: false, error: &#x27;Unbekannte Adresse.&#x27; }, 404);
+    } catch (e) { return json({ ok: false, error: &#x27;Serverfehler: &#x27; + (e &amp;&amp; e.message ? e.message : &#x27;unbekannt&#x27;) }, 500); }
+  },
+  async scheduled(event, env, ctx) {
+    if (!env.KV) return;
+    ctx.waitUntil(tick(env));
+  }
+};
+</textarea>
+</div>
+<div class="card">
+<h2>Schritt für Schritt</h2>
+<ol>
+<li><h2>Konto anlegen</h2><p>Öffne <b>dash.cloudflare.com</b> und registriere dich mit E-Mail-Adresse und Passwort. Der kostenlose Tarif reicht für alles, was hier steht.</p></li>
+<li><h2>Speicher anlegen</h2><p>Wähle links <b>Storage &amp; Databases</b>, dann <b>Workers KV</b> und <b>Create instance</b>. Als Namen trägst du <code>tagwerk</code> ein und bestätigst mit <b>Create</b>.</p></li>
+<li><h2>Server anlegen</h2><p>Wähle links <b>Workers &amp; Pages</b>, dann <b>Create application</b>, <b>Start with Hello World!</b> und <b>Get started</b>. Als Namen trägst du <code>tagwerk-push</code> ein und wählst <b>Deploy</b>.</p></li>
+<li><h2>Code einsetzen</h2><p>Wähle <b>Edit code</b>. Lösche alles, was im Editor steht, und füge den Code von unten ein. Bestätige mit <b>Deploy</b>.</p></li>
+<li><h2>Speicher einbinden</h2><p>Gehe zurück zum Worker und öffne <b>Bindings</b>. Wähle <b>Add binding</b>, dann <b>KV namespace</b>. Bei <b>Variable name</b> trägst du <code>KV</code> ein (zwei Großbuchstaben), bei <b>KV namespace</b> wählst du <code>tagwerk</code>. Bestätige mit <b>Add binding</b>.</p></li>
+<li><h2>Zeitplan eintragen</h2><p>Öffne im Worker <b>Settings</b>, dann <b>Triggers</b> und dort <b>Cron Triggers</b>. Lege einen Eintrag mit <code>* * * * *</code> an (fünf Sterne mit Leerzeichen dazwischen). Das heißt: jede Minute nachsehen. Es kann bis zu 15 Minuten dauern, bis der Zeitplan anläuft.</p></li>
+<li><h2>Verbindungscode holen</h2><p>Öffne die Adresse deines Servers, am besten gleich auf dem Handy. Sie steht im Worker und sieht so aus: <code>tagwerk-push.DEINNAME.workers.dev</code>. Die Seite zeigt deinen Verbindungscode und ob der Zeitplan läuft. Tippe auf <b>Code kopieren</b>.</p></li>
+<li><h2>Tagwerk verbinden</h2><p>Öffne Tagwerk, gehe auf der Startseite ganz nach unten und tippe auf <b>Benachrichtigungen</b>. Füge den Code ein, tippe auf <b>Verbinden</b> und erlaube die Benachrichtigungen. Mit <b>Testnachricht senden</b> prüfst du, ob alles ankommt.</p></li>
+</ol>
+</div>
+<div class="card">
+<h2>Gut zu wissen</h2>
+<p><b>Was der Server speichert:</b> Titel, Zusatzzeile und Uhrzeit deiner Erinnerungen für die nächsten 45 Tage, dazu die Anmeldung deines Geräts. Notizen, Dateien und alles andere bleiben auf dem Handy. Die Nachrichten selbst gehen verschlüsselt an dein Gerät.</p>
+<p><b>Weiteres Gerät:</b> Den Verbindungscode zeigt die Serverseite nur bis zur ersten Verbindung. Danach findest du ihn in Tagwerk unter „Benachrichtigungen“.</p>
+<p><b>Abgleich:</b> Tagwerk schickt die Liste neu, sobald du etwas änderst oder die App öffnest. Wer die App länger als 45 Tage nicht öffnet, bekommt danach keine Erinnerungen mehr.</p>
+<p><b>Kommt nichts an?</b> Prüfe auf der Serverseite, ob der Zeitplan läuft. Prüfe in den Android-Einstellungen, ob Benachrichtigungen für Tagwerk erlaubt sind und der Akku-Sparmodus die App nicht einschränkt.</p>
+<p><b>Wieder abschalten:</b> In Tagwerk „Verbindung trennen“ wählen. Den Worker und den Speicher kannst du danach im Cloudflare-Dashboard löschen.</p>
+</div>
+<p class="muted"><a href="./">Zurück zu Tagwerk</a></p>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var t = document.getElementById('code'), b = this;
+  function done() { b.textContent = 'Kopiert'; setTimeout(function () { b.textContent = 'Code kopieren'; }, 2500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, function () { t.focus(); t.select(); });
+  else { t.focus(); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+});
+</script>
+</body>
+</html>

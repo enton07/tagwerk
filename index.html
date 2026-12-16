@@ -109,6 +109,8 @@
 .cal-bar .seg button[aria-pressed="true"]#k-mode-bday{background:var(--rose)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .three .field > label{font-size:13.5px}
+a.link{display:inline-block;text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.6;cursor:default}
 </style>
 <style>
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
@@ -610,7 +612,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 9;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 10;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -639,6 +641,7 @@ function save(col) {
   try { localStorage.setItem(KEY + col, JSON.stringify(S[col])); }
   catch (e) { toast('Speichern hat nicht geklappt. Der Speicher dieses Geräts ist voll oder gesperrt.'); return; }
   if (!askedPersist && navigator.storage && navigator.storage.persist) { askedPersist = true; navigator.storage.persist().catch(() => {}); }
+  pushSoon();
 }
 function add(col, data) { data.created = Date.now(); S[col].push(Object.assign({ id: uid() }, data)); save(col); schedule(); return true; }
 function patch(col, id, data) { const it = S[col].find(x => x.id === id); if (it) { merge(it, data); save(col); } schedule(); }
@@ -1116,8 +1119,9 @@ function viewHeute() {
   else if (ui.wide) out.push(h('div', { class: 'cols' }, h('div', null, left), h('div', null, right)));
   else out.push(left || right);
   if (ui.installEvt && !ui.installHidden) out.splice(1, 0, installPanel());
-  out.push(h('p', { class: 'foot' }, 'Deine Einträge liegen nur auf diesem Gerät. ',
-    h('button', { type: 'button', class: 'link', id: 'open-backup', text: 'Daten sichern', onclick: openBackup }), h('span', { id: 'app-version', text: ' · Version ' + APP_VERSION })));
+  out.push(h('p', { class: 'foot' }, pushOn() ? 'Deine Einträge liegen auf diesem Gerät, Titel und Uhrzeit der Erinnerungen zusätzlich auf deinem Push-Server. ' : 'Deine Einträge liegen nur auf diesem Gerät. ',
+    h('button', { type: 'button', class: 'link', id: 'open-backup', text: 'Daten sichern', onclick: openBackup }), ' · ',
+    h('button', { type: 'button', class: 'link', id: 'open-push', text: 'Benachrichtigungen', onclick: openPush }), h('span', { id: 'app-version', text: ' · Version ' + APP_VERSION })));
   return out;
 }
 
@@ -3251,6 +3255,129 @@ async function exportBackup() {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   toast(tooBig ? 'Sicherung gespeichert, aber ohne Anhänge: Zusammen sind sie größer als 80 MB.' : 'Sicherung gespeichert. Sie liegt bei deinen Downloads.');
 }
+/* ---------- Benachrichtigungen: Tagwerk hinterlegt Erinnerungen auf deinem eigenen Push-Server ---------- */
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const PUSH_DEF = { lead: 30, day: '09:00', eve: true, tasks: true, routines: false };
+const LEADS = [[0, 'Zum Beginn'], [10, '10 Min. vorher'], [30, '30 Min. vorher'], [60, '1 Std. vorher'], [120, '2 Std. vorher'], [1440, '1 Tag vorher']];
+function pushCfg() { try { const c = JSON.parse(localStorage.getItem(PREF + 'push') || 'null'); return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } }
+function setPushCfg(c) { try { localStorage.setItem(PREF + 'push', JSON.stringify(c)); } catch (e) { /* dann bleibt es bei der alten Einstellung */ } }
+const pushLinked = () => { const c = pushCfg(); return !!c.url && !!c.token; };
+const pushOn = () => PUSH_OK && pushLinked() && Notification.permission === 'granted';
+const leadText = m => m >= 1440 ? 'morgen' : m >= 60 ? 'in ' + (m === 60 ? '1 Stunde' : m / 60 + ' Stunden') : 'in ' + m + ' Minuten';
+/* Was in den nächsten 45 Tagen fällig wird. Jede Erinnerung hat eine feste Kennung, damit der Server keine doppelt schickt. */
+function pushList() {
+  const c = Object.assign({}, PUSH_DEF, pushCfg()), now = Date.now(), out = [], t0 = today(), lead = Math.max(0, Math.round(num(c.lead)));
+  const at = (d, hm) => { const p = parse(d), q = String(hm || '00:00').split(':'); p.setHours(+q[0] || 0, +q[1] || 0, 0, 0); return p.getTime(); };
+  const put = (id, when, title, body, url) => { if (when > now + 30000) out.push({ id, at: when, title, body: body || '', url: url || './#heute' }); };
+  const dayName = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+  const timed = (id, d, start, end, title, where) => put(id, at(d, start) - lead * 60000, lead ? title + ' ' + leadText(lead) : title + ' beginnt jetzt', dayName(d) + ', ' + start + (end ? '–' + end : '') + (where ? ' · ' + where : ''), './#kalender');
+  for (let i = 0; i < 45; i++) {
+    const d = addDays(t0, i);
+    S.events.forEach(e => { if (!occurs(e, d)) return; const a = areaOf(e);
+      if (e.start) timed('e:' + e.id + ':' + d, d, e.start, e.end, e.title, a ? a.title : '');
+      else put('e:' + e.id + ':' + d, at(d, c.day), 'Heute: ' + e.title, dayName(d) + (a ? ' · ' + a.title : ''), './#kalender'); });
+    S.matches.forEach(m => { if (m.date !== d || played(m)) return; const a = areaOf(m);
+      if (m.time) timed('m:' + m.id + ':' + d, d, m.time, '', matchTitle(m), a ? a.title : '');
+      else put('m:' + m.id + ':' + d, at(d, c.day), 'Heute: ' + matchTitle(m), dayName(d), './#kalender'); });
+    bdays().forEach(b => { const age = bdayAge(b, d); if (bdayOn(b, +d.slice(0, 4)) !== d || (!b.noYear && age < 0)) return;
+      put('b:' + b.id + ':' + d, at(d, c.day), b.title + (age > 0 ? ' wird heute ' + age : ' hat heute Geburtstag'), b.note || 'Geburtstag', './#kalender');
+      if (c.eve) put('bv:' + b.id + ':' + d, at(addDays(d, -1), '18:00'), 'Morgen: ' + b.title + (age > 0 ? ' wird ' + age : ' hat Geburtstag'), b.note || 'Geburtstag am ' + dayName(d), './#kalender'); });
+    if (c.tasks) S.tasks.forEach(t => { if (t.done || t.due !== d) return;
+      put('t:' + t.id + ':' + d, at(d, t.time || c.day), (t.time ? 'Jetzt fällig: ' : 'Heute fällig: ') + t.title, dayName(d) + (t.time ? ', ' + t.time : ''), './#aufgaben'); });
+    if (c.routines) S.routines.forEach(r => { if (r.time && sched(r, d)) put('r:' + r.id + ':' + d, at(d, r.time), 'Zeit für: ' + r.title, dayName(d) + ', ' + r.time, './#routinen'); });
+  }
+  return out.sort((x, y) => x.at - y.at).slice(0, 300);
+}
+let pushTimer = 0, pushSig = '';
+function pushSoon() { if (!pushOn()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => { pushSync(); }, 4000); }
+const keyBytes = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), ch => ch.charCodeAt(0)); };
+const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000))]);
+async function pushSub(c, create) {
+  const reg = await swReady(); let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(c.key) });
+  return sub;
+}
+async function pushCall(c, path, data) {
+  const r = await fetch(c.url + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: c.token }, data)) });
+  const j = await r.json().catch(() => ({})); if (!r.ok && !j.error) j.error = 'Der Server antwortet mit Fehler ' + r.status + '.';
+  return j;
+}
+async function pushSync(force) {
+  if (!pushOn()) return { ok: false, error: 'Benachrichtigungen sind nicht eingerichtet.' };
+  const c = pushCfg(), note = patchCfg => setPushCfg(Object.assign(pushCfg(), patchCfg));
+  try {
+    const sub = await pushSub(c, true), list = pushList(), sig = JSON.stringify([sub.endpoint, list]);
+    if (!force && sig === pushSig) return { ok: true, count: list.length };
+    const j = await pushCall(c, '/sync', { sub: sub.toJSON(), reminders: list });
+    if (j.ok) { pushSig = sig; note({ last: Date.now(), count: j.count, err: '' }); } else note({ err: j.error || 'Der Abgleich hat nicht geklappt.' });
+    return j;
+  } catch (e) { const msg = e && e.message === 'sw' ? 'Die App ist noch nicht fertig geladen. Schließe sie und öffne sie neu.' : 'Der Push-Server ist gerade nicht erreichbar.'; note({ err: msg }); return { ok: false, error: msg }; }
+}
+async function pushConnect(raw) {
+  const m = /^(https:\/\/[^\s#]+?)\/?#([A-Za-z0-9_-]{16,})$/.exec(String(raw).trim());
+  if (!m) return 'Das sieht nicht nach einem Verbindungscode aus. Er beginnt mit https:// und enthält ein #.';
+  const url = m[1], token = m[2]; let key = '';
+  try { const r = await fetch(url + '/key'), j = await r.json(); if (!j.ok || !j.key) return j.error || 'Der Server ist noch nicht bereit.'; key = j.key; }
+  catch (e) { return 'Unter dieser Adresse antwortet kein Push-Server. Prüfe den Code und deine Verbindung.'; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return 'Ohne deine Erlaubnis kann Tagwerk nichts anzeigen. Du kannst Benachrichtigungen in den Einstellungen der App wieder freigeben.';
+  try { const reg = await swReady(), old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); } catch (e) { /* eine alte Anmeldung gab es dann nicht */ }
+  setPushCfg(Object.assign({}, PUSH_DEF, pushCfg(), { url, token, key, err: '' })); pushSig = '';
+  const j = await pushSync(true);
+  if (!j.ok) { const c = pushCfg(); delete c.url; delete c.token; delete c.key; setPushCfg(c); return j.error || 'Die Verbindung hat nicht geklappt.'; }
+  return '';
+}
+async function pushLeave() {
+  const c = pushCfg();
+  try { const sub = await pushSub(c, false); if (sub) { await pushCall(c, '/forget', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } } catch (e) { /* trotzdem trennen */ }
+  ['url', 'token', 'key', 'last', 'count', 'err'].forEach(k => delete c[k]); setPushCfg(c); pushSig = '';
+}
+function openPush() {
+  const c = Object.assign({}, PUSH_DEF, pushCfg()), err = h('p', { class: 'form-err', id: 'push-err', role: 'alert', hidden: true }), say = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
+  const show = kids => { sportSheet('Benachrichtigungen', kids); $('#sheet-form').dataset.type = 'task'; };
+  if (!PUSH_OK) return show([h('p', { class: 'form-note', id: 'push-none', text: 'Dieser Browser kann keine Benachrichtigungen empfangen. Auf dem Handy brauchst du Tagwerk als installierte App aus Chrome.' })]);
+  if (!pushLinked()) {
+    const code = h('input', { type: 'text', id: 'push-code', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'https://…workers.dev#…' });
+    const go = h('button', { type: 'button', class: 'btn', id: 'push-go', text: 'Verbinden', onclick: async () => {
+      say(err, ''); go.disabled = true; go.textContent = 'Verbinde …';
+      const msg = await pushConnect(code.value).catch(() => 'Die Verbindung hat nicht geklappt. Versuch es noch einmal.');
+      if (msg) { go.disabled = false; go.textContent = 'Verbinden'; say(err, msg); } else { schedule(); openPush(); }
+    } });
+    return show([
+      h('p', { class: 'form-note', text: 'Für pünktliche Erinnerungen braucht Tagwerk einen kleinen Push-Server in deinem eigenen Cloudflare-Konto. Die Einrichtung dauert etwa zehn Minuten und kostet nichts.' }),
+      h('a', { class: 'link', id: 'push-guide', href: 'push.html', target: '_blank', rel: 'noopener', text: 'Anleitung öffnen' }),
+      h('div', { class: 'field' }, h('label', { for: 'push-code', text: 'Verbindungscode von deinem Server' }), code),
+      h('p', { class: 'form-note', text: 'An den Server gehen nur Titel und Uhrzeit deiner Erinnerungen.' }), err,
+      h('div', { class: 'form-foot' }, go)]);
+  }
+  const blocked = Notification.permission !== 'granted';
+  const status = () => blocked ? 'Benachrichtigungen sind für Tagwerk gesperrt. Gib sie in den Einstellungen der App wieder frei.'
+    : pushCfg().err ? 'Letzter Abgleich fehlgeschlagen: ' + pushCfg().err
+    : 'Verbunden. ' + pl(pushCfg().count || 0, 'Erinnerung', 'Erinnerungen') + ' für die nächsten 45 Tage hinterlegt' + (pushCfg().last ? ', zuletzt abgeglichen um ' + new Date(pushCfg().last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.' : '.');
+  const info = h('p', { class: 'form-note', id: 'push-info', text: status() });
+  const change = async patchCfg => { setPushCfg(Object.assign(pushCfg(), patchCfg)); await pushSync(true); info.textContent = status(); };
+  const lead = plainSelect('push-lead', LEADS, c.lead), day = h('input', { type: 'time', id: 'push-day', value: c.day });
+  lead.addEventListener('change', () => change({ lead: +lead.value })); day.addEventListener('change', () => { if (day.value) change({ day: day.value }); });
+  const check = (id, key, label) => h('label', { class: 'inline' }, h('input', { type: 'checkbox', class: 'check sq', id, checked: !!c[key], onchange: e => change({ [key]: e.target.checked }) }), h('span', { text: label }));
+  const testInfo = h('p', { class: 'form-note', id: 'push-test-info', hidden: true });
+  const testBtn = h('button', { type: 'button', class: 'btn wide ghost', id: 'push-test', text: 'Testnachricht senden', onclick: async () => {
+    testBtn.disabled = true; say(testInfo, 'Sende …');
+    let j; try { const cc = pushCfg(), sub = await pushSub(cc, true); j = await pushCall(cc, '/test', { sub: sub.toJSON() }); } catch (e) { j = { ok: false, error: 'Der Push-Server ist gerade nicht erreichbar.' }; }
+    testBtn.disabled = false;
+    say(testInfo, j.ok ? 'Unterwegs. Die Nachricht sollte in wenigen Sekunden erscheinen.' : j.error || 'Der Push-Dienst hat die Nachricht nicht angenommen (Status ' + (j.status || 'unbekannt') + '). Trenne die Verbindung und verbinde neu.');
+  } });
+  const codeBox = h('input', { type: 'text', id: 'push-own-code', readonly: true, hidden: true, value: c.url + '#' + c.token, onfocus: e => e.target.select() });
+  show([info,
+    h('div', { class: 'two' }, fieldBox('Termine und Spiele', lead), fieldBox('Ganztägiges um', day)),
+    check('push-eve', 'eve', 'Geburtstage schon am Vorabend um 18 Uhr ankündigen'),
+    check('push-tasks', 'tasks', 'Aufgaben am Fälligkeitstag melden'),
+    check('push-routines', 'routines', 'Routinen zu ihrer Uhrzeit melden'),
+    testBtn, testInfo,
+    h('button', { type: 'button', class: 'link', id: 'push-show-code', text: 'Verbindungscode für ein weiteres Gerät zeigen', onclick: e => { codeBox.hidden = false; e.currentTarget.hidden = true; } }),
+    h('div', { class: 'field' }, codeBox),
+    h('div', { class: 'form-foot' }, twoStep('Verbindung trennen', 'Wirklich trennen?', 'link sig', async () => { await pushLeave(); schedule(); openPush(); }))]);
+}
+/* ---------- Ende Benachrichtigungen ---------- */
 function openBackup() {
   current = null;
   const form = $('#sheet-form'); form.dataset.type = 'note';
@@ -3304,6 +3431,8 @@ load();
 setStatus();
 syncInstall();
 render();
+pushSoon();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pushSoon(); });
 setTimeout(gcFiles, 4000);
 })();
 </script>

@@ -16,3 +16,7 @@ Ein persönlicher Planer für Aufgaben, Termine, Routinen, Projekte und Notizen,
 | `manifest.webmanifest` | Name, Symbole und Farben für die Installation |
 | `fonts/` | Schriften Michroma und Jost (SIL Open Font License, Lizenztexte liegen bei) |
 | `icons/` | App-Symbole |
+
+## Benachrichtigungen
+
+Pünktliche Erinnerungen kommen über einen kleinen Push-Server im eigenen Cloudflare-Konto. Die Anleitung steht in `push.html`, der Code des Servers in `push/worker.js`. Der Server speichert nur Titel und Uhrzeit der Erinnerungen und die Anmeldung des Geräts.
