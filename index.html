@@ -107,6 +107,8 @@
 .cal-bar{flex-wrap:wrap}
 .cal-bar .seg button{padding:8px 13px}
 .cal-bar .seg button[aria-pressed="true"]#k-mode-bday{background:var(--rose)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.three .field > label{font-size:13.5px}
 </style>
 <style>
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
@@ -608,7 +610,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 8;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 9;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -2340,35 +2342,37 @@ function nextFocus(a) {              // der Schwerpunkt, der am längsten nicht 
   return ROTATION.filter(f => ok.has(f)).concat('dri').sort((x, y) => (last[x] || '').localeCompare(last[y] || '') || ROTATION.indexOf(x) - ROTATION.indexOf(y))[0];
 }
 const focusScore = (d, focus) => { const f1 = focus[0], f2 = focus[1]; return (f1 ? (d.f[0] === f1 ? 4 : d.f.includes(f1) ? 2.5 : 0) : 0) + (f2 ? (d.f[0] === f2 ? 2 : d.f.includes(f2) ? 1.2 : 0) : 0); };
+const defCount = dur => dur <= 60 ? [2, 2, 2] : dur <= 90 ? [2, 3, 2] : [3, 4, 2];      // übliche Zahl der Übungen für Aufwärmen, Hauptteil, Abschluss
 function fitTimes(list, budget) {      // die Zeit eines Teils geht zuerst an die längste Form, damit die übrigen runde Minuten behalten
   let diff = budget - list.reduce((n, x) => n + x.t, 0);
   list.map((x, i) => [x, i]).sort((x, y) => y[0].base - x[0].base || y[1] - x[1]).forEach(pair => { const x = pair[0];
-    const t = Math.min(x.base + 8, Math.max(4, x.base - 6, x.t + diff)); diff -= t - x.t; x.t = t; });
+    const t = Math.min(x.p === 'm' ? x.base * 2 : Math.round(x.base * 1.6) + 2, Math.max(4, Math.round(x.base * .5), x.t + diff)); diff -= t - x.t; x.t = t; });
   return list;
 }
 function suggest(o, avoid, favs) {
-  const b = BUDGET[o.dur] || BUDGET[90], items = [], used = new Set();
+  const b = BUDGET[o.dur] || BUDGET[90], c = o.cnt || defCount(o.dur);
   const fits = d => drillOrg(d, o.n, o.gk).ok && (o.load !== 'easy' || d.i <= 2);
   const score = d => focusScore(d, o.focus) + (d.rule ? 2.2 : 0) + (o.load === 'hard' ? d.i * .4 : o.load === 'easy' ? -d.i * .4 : 0) - (avoid && avoid.has(d.id) ? 1.5 : 0) + (favs && favs.has(d.id) ? 1.2 : 0) + Math.random();
   const rank = list => list.map(d => [score(d), d]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
   const pool = p => allDrills().filter(d => d.p === p && fits(d));
-  const part = (list, budget) => fitTimes(list.map(d => ({ d: d.id, t: d.t, base: d.t, p: d.p })), budget).forEach(x => { used.add(x.d); items.push({ d: x.d, t: x.t, p: x.p }); });
+  const slots = list => list.map(d => ({ d: d.id, t: d.t, base: d.t, p: d.p })), total = list => list.reduce((n, x) => n + x.t, 0);
   // Aufwärmen: erst allgemein in Gang kommen, dann zum Schwerpunkt hinführen
-  const w = pool('w'), gen = rank(w.filter(d => d.g && d.t <= b[0] - 5))[0], warm = gen ? [gen] : [];
-  let left = b[0] - (gen ? gen.t : 0);
-  for (const d of rank(w.filter(x => !x.g))) { if (left < 5 || warm.length > 2) break; if (d.t <= left + 2) { warm.push(d); left -= d.t; } }
-  part(warm, b[0]);
-  // Hauptteil: zwei bis vier Formen, Läufe und Übungen zuerst, die Spielform am Ende
-  const m = rank(pool('m')), count = o.dur <= 60 ? 2 : o.dur <= 90 ? 3 : 4, game = o.load === 'easy' ? null : m.find(d => d.k === 'spiel'), main = [];
-  for (const d of m) { if (main.length >= count - (game ? 1 : 0)) break; if (d === game || (d.k === 'lauf' && main.some(x => x.k === 'lauf'))) continue; main.push(d); }
+  const w = pool('w'), gens = rank(w.filter(d => d.g)), warm = gens.slice(0, 1);
+  rank(w.filter(d => !d.g)).concat(gens.slice(1)).forEach(d => { if (warm.length < c[0]) warm.push(d); });
+  // Hauptteil: Läufe und Übungen zuerst, ab zwei Formen steht eine Spielform am Ende
+  const m = rank(pool('m')), game = o.load === 'easy' || c[1] < 2 ? null : m.find(d => d.k === 'spiel'), main = [];
+  for (const d of m) { if (main.length >= c[1] - (game ? 1 : 0)) break; if (d === game || (d.k === 'lauf' && main.some(x => x.k === 'lauf'))) continue; main.push(d); }
   const order = { lauf: 0, ueb: 1, wett: 2, spiel: 3 };
   main.sort((x, y) => order[x.k] - order[y.k]);
   if (game) main.push(game);
-  part(main, b[1]);
-  // Abschluss: ein Spiel oder Wettkampf, dann herunterfahren
-  const e = pool('e'), cool = rank(e.filter(d => d.k === 'cool'))[0], fin = rank(e.filter(d => d.k !== 'cool'))[0];
-  part([b[2] - (cool ? cool.t : 0) >= 5 ? fin : null, cool].filter(Boolean), b[2]);
-  return items;
+  // Abschluss: Spiel oder Wettkampf, ab zwei Formen zum Schluss herunterfahren
+  const e = pool('e'), cool = rank(e.filter(d => d.k === 'cool'))[0], fins = rank(e.filter(d => d.k !== 'cool')), end = fins.slice(0, Math.max(1, c[2] - (cool ? 1 : 0)));
+  if (cool && (c[2] >= 2 || !end.length)) end.push(cool);
+  // Zeit verteilen: Aufwärmen und Abschluss wachsen mit der Zahl ihrer Übungen, aber nie über ein knappes Drittel. Der Hauptteil bekommt den Rest.
+  const dc = defCount(o.dur), raw = [warm, main, end].map((l, i) => b[i] * Math.pow(Math.max(1, l.length) / dc[i], .6)), all = raw[0] + raw[1] + raw[2];
+  const share = i => Math.round(Math.min(raw[i] / all * o.dur, o.dur * .3));
+  const W = fitTimes(slots(warm), share(0)), E = fitTimes(slots(end), share(2)), M = fitTimes(slots(main), o.dur - total(W) - total(E));
+  return W.concat(M, E).map(x => ({ d: x.d, t: x.t, p: x.p }));
 }
 
 /* Blätter für Training und Aufstellung: sie nutzen denselben Dialog wie die Formulare */
@@ -2448,14 +2452,15 @@ function openPlanner(a) {
   const tr = upcoming(e => e.areaId === a.id && /train/i.test(e.title || ''), 21, 1)[0], date = tr ? tr.d : today(), hint = loadHint(a, date);
   const last = sessionsOf(a.id).pop(); useAge(a);
   sess = { a, id: '', mode: 'setup', open: -1, more: false, tried: new Set(), favs: new Set(favsOf(a)),
-    data: { date, dur: last && BUDGET[last.dur] ? last.dur : AGES[AGE][4], n: trainN(a), gk: trainG(), focus: [hint.focus && fociNow().has(hint.focus) ? hint.focus : nextFocus(a)], load: hint.load, items: [], note: '' } };
+    data: { date, dur: last && BUDGET[last.dur] ? last.dur : AGES[AGE][4], n: trainN(a), gk: trainG(), focus: [hint.focus && fociNow().has(hint.focus) ? hint.focus : nextFocus(a)], load: hint.load, items: [], note: '', cnt: null } };
+  sess.data.cnt = last && Array.isArray(last.cnt) && last.cnt.length === 3 ? last.cnt.map(x => Math.max(1, Math.round(num(x)) || 1)) : defCount(sess.data.dur);
   drawSess();
 }
 function openSession(a, s) {
   useAge(a);
   sess = { a, id: s.id, mode: 'plan', open: -1, more: false, tried: new Set(), favs: new Set(favsOf(a)),
     data: { date: s.date, dur: BUDGET[s.dur] ? s.dur : 90, n: Math.max(2, Math.round(num(s.n)) || 14), gk: Math.max(0, Math.round(num(s.gk)) || 0), focus: (s.focus || []).slice(), load: s.load || 'mid',
-      items: (s.items || []).map(x => ({ d: x.d, t: num(x.t), p: x.p })), note: s.note || '' } };
+      items: (s.items || []).map(x => ({ d: x.d, t: num(x.t), p: x.p })), note: s.note || '', cnt: Array.isArray(s.cnt) && s.cnt.length === 3 ? s.cnt.slice() : null } };
   drawSess();
 }
 function recentDrills(a) { const out = new Set(); sessionsOf(a.id).filter(s => s.id !== sess.id).slice(-2).forEach(s => (s.items || []).forEach(x => out.add(x.d))); return out; }
@@ -2469,7 +2474,7 @@ function sessText() {
 function saveSess() {
   const d = sess.data, err = document.getElementById('ss-err');
   if (!d.date) { if (err) { err.textContent = 'Wähle unter „Mehr“ ein Datum.'; err.hidden = false; } return; }
-  const out = { areaId: sess.a.id, date: d.date, dur: d.dur, n: d.n, gk: d.gk, focus: d.focus.filter(Boolean), load: d.load, items: d.items.map(x => ({ d: x.d, t: x.t, p: x.p })), note: d.note || '' };
+  const out = { areaId: sess.a.id, date: d.date, dur: d.dur, n: d.n, gk: d.gk, focus: d.focus.filter(Boolean), load: d.load, items: d.items.map(x => ({ d: x.d, t: x.t, p: x.p })), note: d.note || '', cnt: d.cnt || defCount(d.dur) };
   if (sess.id) patch('sessions', sess.id, out); else if (!add('sessions', out)) return;
   setPref('trN', String(d.n)); setPref('trG', String(d.gk));
   closeForm(); toast('Einheit für ' + fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' gespeichert.');
@@ -2482,7 +2487,10 @@ function drawSess(keep) {
     const dur = plainSelect('tr-dur', [60, 75, 90, 120].map(x => [x, x + ' Minuten']), data.dur);
     const n = h('input', { type: 'number', id: 'tr-n', inputmode: 'numeric', min: 2, max: 40, step: 1, value: String(data.n) }), gk = h('input', { type: 'number', id: 'tr-gk', inputmode: 'numeric', min: 0, max: 4, step: 1, value: String(data.gk) });
     const f1 = focusSelect('tr-f1', data.focus[0], ''), f2 = focusSelect('tr-f2', data.focus[1], 'Keiner'), load = plainSelect('tr-load', LOADS, data.load), err = h('p', { class: 'form-err', id: 'tr-err', role: 'alert', hidden: true });
-    let touched = false;
+    const cw = plainSelect('tr-cw', [1, 2, 3, 4].map(x => [x, String(x)]), data.cnt[0]), cm = plainSelect('tr-cm', [1, 2, 3, 4, 5].map(x => [x, String(x)]), data.cnt[1]), ce = plainSelect('tr-ce', [1, 2, 3].map(x => [x, String(x)]), data.cnt[2]);
+    let touched = false, counted = false;
+    [cw, cm, ce].forEach(el => el.addEventListener('change', () => { counted = true; }));
+    dur.addEventListener('change', () => { if (!counted) { const c = defCount(+dur.value); cw.value = String(c[0]); cm.value = String(c[1]); ce.value = String(c[2]); } });
     const showHint = () => { const x = loadHint(a, date.value || today()); hint.textContent = x.text; hint.hidden = !x.text; if (!touched) { load.value = x.load; if (x.focus && fociNow().has(x.focus)) f1.value = x.focus; } };
     [f1, load].forEach(el => el.addEventListener('change', () => { touched = true; }));
     date.addEventListener('change', showHint);
@@ -2491,12 +2499,13 @@ function drawSess(keep) {
       h('div', { class: 'two' }, fieldBox('Spieler gesamt', n), fieldBox('Davon Torhüter', gk)),
       fieldBox('Schwerpunkt', f1),
       h('div', { class: 'two' }, fieldBox('Zweiter Schwerpunkt', f2), fieldBox('Belastung', load)),
+      h('div', { class: 'field', role: 'group', 'aria-label': 'Übungen pro Teil' }, h('span', { text: 'Wie viele Übungen pro Teil?' }), h('div', { class: 'three' }, fieldBox('Aufwärmen', cw), fieldBox('Hauptteil', cm), fieldBox('Abschluss', ce))),
       AGE_NOTES[AGES[AGE][0]] ? h('p', { class: 'form-note', id: 'tr-age', text: AGE_NOTES[AGES[AGE][0]] }) : null, err,
       h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'tr-go', text: 'Vorschlag erstellen', onclick: () => {
         const N = Math.round(num(n.value)), G = Math.round(num(gk.value));
         const msg = !date.value ? 'Wähle ein Datum.' : N < 2 || N > 40 ? 'Trag ein, wie viele Spieler kommen (2 bis 40).' : G < 0 || G > N ? 'Die Zahl der Torhüter passt nicht zur Spielerzahl.' : '';
         if (msg) { err.textContent = msg; err.hidden = false; return; }
-        Object.assign(data, { date: date.value, dur: +dur.value, n: N, gk: G, focus: [f1.value, f2.value !== f1.value ? f2.value : ''].filter(Boolean), load: load.value });
+        Object.assign(data, { date: date.value, dur: +dur.value, n: N, gk: G, focus: [f1.value, f2.value !== f1.value ? f2.value : ''].filter(Boolean), load: load.value, cnt: [+cw.value, +cm.value, +ce.value] });
         data.items = suggest(data, recentDrills(a), sess.favs); sess.mode = 'plan'; sess.open = -1; drawSess();
       } }))]);
     showHint();
@@ -2541,6 +2550,8 @@ function drawSess(keep) {
   const share = h('button', { type: 'button', class: 'link', id: 'ss-share', text: 'Teilen', onclick: () => shareText('Training', sessText(), share, () => drawSess()) });
   sportSheet('Trainingseinheit', [
     h('p', { class: 'form-note', id: 'ss-sum', text: head() }),
+    total < data.dur - 5 ? h('p', { class: 'form-note', id: 'ss-short', text: 'Es bleiben ' + (data.dur - total) + ' Minuten übrig. Verlängere eine Übung oder füge eine hinzu.' }) : null,
+    total > data.dur + 3 ? h('p', { class: 'form-note', id: 'ss-long', text: 'Das sind ' + (total - data.dur) + ' Minuten mehr als geplant. Kürze eine Übung oder nimm eine heraus.' }) : null,
     h('div', { class: 'count-row' }, h('span', { text: 'Spieler heute' + (data.gk ? ', davon ' + data.gk + ' im Tor' : '') }), stepBtns('sn', data.n, 'Spieler', k => { data.n = Math.min(40, Math.max(2, data.n + k)); data.gk = Math.min(data.gk, data.n); redraw(); })),
     PHASES.map(ph => { const its = data.items.map((it, idx) => [it, idx]).filter(x => x[0].p === ph[0]);
       return h('div', { class: 'phase-box', id: 'ph-' + ph[0] }, h('p', { class: 'phase' }, h('span', { text: ph[1] }), h('small', { text: its.reduce((s, x) => s + x[0].t, 0) + ' min' })), its.map(x => item(x[0], x[1])),
