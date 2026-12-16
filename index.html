@@ -62,6 +62,51 @@
 .lu-form{margin:0 0 4px}
 .lib-filter{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .lib-filter select{font-size:15.5px;padding-left:12px;padding-right:6px}
+/* Skizzen */
+.sk-fig{margin:0;min-width:0}
+.sk-fig figcaption{margin-top:5px;font-size:12.5px;color:var(--muted)}
+.sketch{display:block;width:100%;height:auto;border-radius:14px;background:color-mix(in srgb,var(--olive) 32%,var(--surface))}
+.sk-box{fill:none;stroke:var(--ink);stroke-opacity:.38;stroke-width:.7}
+.sk-box.f{fill:color-mix(in srgb,var(--olive) 20%,transparent);stroke-opacity:.5}
+.sk-box.zone{fill:color-mix(in srgb,var(--sun) 34%,transparent);stroke-dasharray:2 1.6}
+.sk-box.lad{fill:color-mix(in srgb,var(--sun) 45%,transparent)}
+.sk-box.dummy{fill:var(--ink);fill-opacity:.6;stroke:none}
+.sk-ln{fill:none;stroke:var(--ink);stroke-opacity:.42;stroke-width:.7}
+.sk-ln.dash{stroke-dasharray:2 1.6}
+.sk-ln.bar{stroke-opacity:.9;stroke-width:1.3}
+.sk-goal{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.sk-goal.big{stroke-width:1.7}
+.sk-p{stroke:var(--surface);stroke-width:.6}
+.sk-a{fill:var(--ink)}
+.sk-b{fill:var(--tang)}
+.sk-n{fill:var(--sun);stroke:var(--ink);stroke-width:.8}
+.sk-t{fill:var(--surface);stroke:var(--ink);stroke-width:1}
+.sk-k{fill:var(--plum);stroke:var(--ink);stroke-width:.8}
+.sk-in{font:600 3.7px var(--body);fill:var(--surface);pointer-events:none}
+.sk-in.dark{fill:var(--ink)}
+.sk-cone{fill:var(--sky);stroke:var(--ink);stroke-width:.45;stroke-linejoin:round}
+.sk-cone.c2{fill:var(--sun)}
+.sk-pole{fill:var(--plum);stroke:var(--ink);stroke-width:.4}
+.sk-ball{fill:#fff;stroke:#1b2d43;stroke-width:.7}
+.sk-ar{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round}
+.sk-ar.run{stroke-dasharray:2.4 1.9}
+.sk-ar.toss{stroke-dasharray:.3 1.8;stroke-width:1.15}
+.sk-ar.shot{stroke-width:1.8}
+.sk-ar.dri{stroke-width:.9;stroke-linejoin:round}
+.sk-hd{fill:var(--ink)}
+.sk-tx{font:500 4.1px var(--body);fill:var(--ink);fill-opacity:.85}
+/* Altersklasse, Favoriten */
+.fav{font-weight:600;color:var(--ink)}
+.age-line{margin:0 0 10px}
+.age-line .link{padding:0 2px;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.fav-row{margin:-2px 0 10px}
+.drill-body .rule.age{border-style:solid;border-color:var(--line)}
+.pin-btn#drill-fav[aria-pressed="true"] svg{fill:currentColor}
+/* Geburtstage */
+.form[data-type="birthday"]{--c:var(--rose);--c-ink:var(--on)}
+.cal-bar{flex-wrap:wrap}
+.cal-bar .seg button{padding:8px 13px}
+.cal-bar .seg button[aria-pressed="true"]#k-mode-bday{background:var(--rose)}
 </style>
 <style>
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
@@ -563,15 +608,15 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 7;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 8;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
-const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas', 'goals', 'shifts', 'grades', 'matches', 'drills', 'sessions'];
+const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas', 'goals', 'shifts', 'grades', 'matches', 'drills', 'sessions', 'birthdays'];
 const KEY = 'tagwerk.v1.';
-const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [], goals: [], shifts: [], grades: [], matches: [], drills: [], sessions: [] };
+const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [], goals: [], shifts: [], grades: [], matches: [], drills: [], sessions: [], birthdays: [] };
 let storageOk = true, askedPersist = false;
-const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: pref('calMode', 'week') === 'month' ? 'month' : 'week', month: today().slice(0, 8) + '01', area: '', rev: weekStart(today()), hMonth: today().slice(0, 8) + '01', installEvt: null, installHidden: false };
+const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: ['month', 'bday'].includes(pref('calMode', 'week')) ? pref('calMode', 'week') : 'week', month: today().slice(0, 8) + '01', area: '', rev: weekStart(today()), hMonth: today().slice(0, 8) + '01', installEvt: null, installHidden: false };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function merge(target, src) {
@@ -662,7 +707,7 @@ $('#viewer').addEventListener('click', e => { if (e.target === e.currentTarget) 
 
 /* ---------- Fachlogik ---------- */
 /* Terminserien. Ältere Einträge mit weekly:true gelten weiter als „jede Woche am Wochentag des Datums“. */
-const REPEATS = [['none', 'Nie'], ['daily', 'Jeden Tag'], ['weekly', 'Jede Woche'], ['biweekly', 'Alle 2 Wochen'], ['monthly', 'Jeden Monat']];
+const REPEATS = [['none', 'Nie'], ['daily', 'Jeden Tag'], ['weekly', 'Jede Woche'], ['biweekly', 'Alle 2 Wochen'], ['monthly', 'Jeden Monat'], ['yearly', 'Jedes Jahr']];
 const repOf = e => REPEATS.some(r => r[0] === e.repeat) ? e.repeat : (e.weekly ? 'weekly' : 'none');
 const repDays = e => (Array.isArray(e.days) && e.days.length ? e.days : (e.date ? [wd(e.date)] : []));
 const isWeekly = x => x === 'weekly' || x === 'biweekly';
@@ -672,6 +717,7 @@ function occurs(e, d) {
   if (!e.date || d < e.date || (e.until && d > e.until) || (e.skip || []).includes(d)) return false;
   if (rep === 'daily') return true;
   if (rep === 'monthly') return parse(d).getDate() === parse(e.date).getDate();
+  if (rep === 'yearly') return d.slice(5) === e.date.slice(5) || (e.date.slice(5) === '02-29' && d.slice(5) === '02-28' && new Date(+d.slice(0, 4), 2, 0).getDate() === 28);
   if (!repDays(e).includes(wd(d))) return false;
   return rep === 'weekly' || Math.round((parse(weekStart(d)) - parse(weekStart(e.date))) / 6048e5) % 2 === 0;
 }
@@ -680,6 +726,7 @@ function repLabel(e) {
   if (rep === 'none') return '';
   if (rep === 'daily') return 'jeden Tag';
   if (rep === 'monthly') return 'monatlich am ' + parse(e.date).getDate() + '.';
+  if (rep === 'yearly') return 'jedes Jahr am ' + fmt(e.date, { day: 'numeric', month: 'long' });
   return (rep === 'weekly' ? 'jede Woche ' : 'alle 2 Wochen ') + repDays(e).slice().sort().map(i => WD[i]).join(' ');
 }
 const addMonths = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
@@ -795,6 +842,7 @@ function extraEvents(d) {
   S.shifts.forEach(x => { if (x.date === d) { const a = areaOf(x), work = shiftKind(x) === 'work';
     out.push({ id: 's-' + x.id, title: work ? (a ? a.title : 'Arbeit') : kindName(x), start: work ? x.start : '', end: work ? x.end : '', areaId: x.areaId, _open: () => openForm('shift', x) }); } });
   S.matches.forEach(m => { if (m.date === d) out.push({ id: 'm-' + m.id, title: matchTitle(m) + (played(m) ? ' ' + m.gf + ':' + m.ga : ''), start: m.time || '', end: '', areaId: m.areaId, _open: () => openForm('match', m) }); });
+  bdayEvents(d).forEach(x => out.push(x));
   // Trainingseinheiten stehen nur dann als eigener Eintrag im Kalender, wenn an dem Tag kein Trainingstermin des Bereichs liegt
   S.sessions.forEach(x => { if (x.date === d && !trainEvent(x.areaId, d)) out.push({ id: 'tr-' + x.id, title: 'Training: ' + sessFocus(x), start: '', end: '', _time: sessMin(x) + ' min', areaId: x.areaId,
     _open: () => { const a = areaOf(x); if (a) openSession(a, x); } }); });
@@ -815,7 +863,7 @@ function weekStats(ws) {
 /* Bereiche: eigene Lebensbereiche mit Farbe, denen sich alles zuordnen lässt */
 const AREA_COLORS = [['teal', 'Petrol'], ['sky', 'Himmelblau'], ['olive', 'Oliv'], ['apricot', 'Apricot'], ['sun', 'Senf'], ['plum', 'Pflaume'], ['rose', 'Rosé']];
 const areaOf = x => (x && x.areaId && S.areas.find(a => a.id === x.areaId)) || null;
-const areaColor = (x, fallback) => { const a = areaOf(x); return a && AREA_COLORS.some(c => c[0] === a.color) ? a.color : fallback; };
+const areaColor = (x, fallback) => { if (x && x._c) return x._c; const a = areaOf(x); return a && AREA_COLORS.some(c => c[0] === a.color) ? a.color : fallback; };
 const areaTag = x => { const a = areaOf(x); return a ? h('span', { class: 'area c-' + areaColor(x, 'sky'), text: a.title }) : null; };
 const sched = (r, d) => (r.days || []).includes(wd(d));
 const marks = (r, d) => (r.log && r.log[d]) || [];
@@ -1047,6 +1095,8 @@ function viewHeute() {
   const right = [list.length ? panel('teal', 'Aufgaben', list.filter(t => !t.done).length, list.map(t => taskRow(t, { pre: 'h-', hideDue: t.due === d }))) : null,
     rs.length ? panel('olive', 'Routinen', rd + '/' + rs.length, rs.map(r => routineBlock(r, d, 'h-'))) : null].filter(Boolean);
   ui.wide = !!(left && right.length);
+  const soon = bdayList().filter(x => x.n > 0 && x.n <= 14).slice(0, 3);
+  if (soon.length) out.push(h('section', { class: 'pc c-rose', id: 'bd-soon' }, h('h2', { class: 'label', text: 'Bald Geburtstag' }), soon.map(x => bdayRow(x, 'hb-'))));
   const pins = pinned();
   if (pins.length) out.push(h('h2', { class: 'sec-label', text: 'Angepinnt' }), h('div', { class: 'pins' }, pins.map(pinCard)));
   else if (!COLS.every(c => !S[c].length) && pref('pinHint', 'on') !== 'off') out.push(h('p', { class: 'empty pin-hint' },
@@ -1092,22 +1142,24 @@ function viewAufgaben() {
 
 function setCalMode(m) {
   const t = today();
+  if (m === 'bday') { ui.calMode = m; setPref('calMode', m); schedule(); return; }
   if (m === 'month') ui.month = (t >= ui.week && t <= addDays(ui.week, 6) ? t : ui.week).slice(0, 8) + '01';
   else ui.week = weekStart(t.slice(0, 7) === ui.month.slice(0, 7) ? t : ui.month);
   ui.calMode = m; setPref('calMode', m); schedule();
 }
 function viewKalender() {
   const d0 = today(), month = ui.calMode === 'month';
-  const away = month ? d0.slice(0, 7) !== ui.month.slice(0, 7) : ui.week !== weekStart(d0);
+  const away = ui.calMode === 'bday' ? false : month ? d0.slice(0, 7) !== ui.month.slice(0, 7) : ui.week !== weekStart(d0);
   const step = n => () => { if (month) ui.month = addMonths(ui.month, n); else ui.week = addDays(ui.week, 7 * n); schedule(); };
   const nav = h('div', { class: 'nav' },
     h('button', { type: 'button', class: 'icon-btn', id: 'k-prev', 'aria-label': month ? 'Vorheriger Monat' : 'Vorherige Woche', onclick: step(-1) }, svg('M14.5 6 8.5 12l6 6')),
     h('button', { type: 'button', class: 'icon-btn', id: 'k-next', 'aria-label': month ? 'Nächster Monat' : 'Nächste Woche', onclick: step(1) }, svg('m9.5 6 6 6-6 6')));
   const bar = h('div', { class: 'cal-bar' },
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [['week', 'Woche'], ['month', 'Monat']].map(m =>
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [['week', 'Woche'], ['month', 'Monat'], ['bday', 'Geburtstage']].map(m =>
       h('button', { type: 'button', id: 'k-mode-' + m[0], 'aria-pressed': String(ui.calMode === m[0]), text: m[1], onclick: () => { if (ui.calMode !== m[0]) setCalMode(m[0]); } }))),
     away ? h('button', { type: 'button', class: 'link', id: 'k-today', text: 'Heute', onclick: () => { ui.week = weekStart(today()); ui.month = today().slice(0, 8) + '01'; schedule(); } }) : null);
 
+  if (ui.calMode === 'bday') return birthdayView(bar);
   if (month) {
     const m0 = ui.month, first = weekStart(m0), count = Math.ceil((wd(m0) + new Date(parse(m0).getFullYear(), parse(m0).getMonth() + 1, 0).getDate()) / 7) * 7;
     const cells = Array.from({ length: count }, (_, i) => addDays(first, i));
@@ -1387,6 +1439,8 @@ function searchResults(q) {
   S.grades.forEach(g => { if (hit(g.title, g.semester)) push('Note', g.title, g.semester || '', areaColor(g, 'sky'), 'gr-' + g.id, () => openForm('grade', g)); });
   S.matches.forEach(m => { if (hit(m.title, m.note)) push('Spiel', matchTitle(m), fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (played(m) ? ' · ' + m.gf + ':' + m.ga : ''), areaColor(m, 'olive'), 'm-' + m.id, () => openForm('match', m)); });
   S.shifts.forEach(x => { if (hit(x.note)) push('Arbeitszeit', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }), x.note, areaColor(x, 'plum'), 's-' + x.id, () => openForm('shift', x)); });
+  S.birthdays.forEach(b => { if (hit(b.title, b.note)) push('Geburtstag', b.title, b.date ? fmt(b.date, b.noYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }) : '', 'rose', 'bd-' + b.id, () => openForm('birthday', b)); });
+  useAge(S.areas.find(a => a.id === ui.area));
   allDrills().forEach(x => { if (hit(x.n, x.f.map(fName).join(' '))) push('Übung', x.n, phaseName(x.p) + ' · ' + x.t + ' min', 'olive', 'd-' + x.id, () => openDrill(x, null)); });
   S.sessions.forEach(x => { if (hit(sessFocus(x), x.note)) push('Training', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + sessFocus(x), sessMin(x) + ' min', areaColor(x, 'olive'), 'se-' + x.id, () => { const a = areaOf(x); if (a) openSession(a, x); }); });
   S.areas.forEach(a => squadOf(a).forEach(p => { if (hit(p.title)) push('Spieler', p.title, a.title, areaColor({ areaId: a.id }, 'olive'), 'pl-' + p.id, () => openForm('player', Object.assign({ areaId: a.id }, p))); }));
@@ -1529,6 +1583,31 @@ const FOCI = [['aus', 'Ausdauer', 'k'], ['schn', 'Schnelligkeit', 'k'], ['kraft'
 const FGROUPS = [['k', 'Kondition'], ['t', 'Technik'], ['x', 'Taktik']];
 const PHASES = [['w', 'Aufwärmen'], ['m', 'Hauptteil'], ['e', 'Abschluss']];
 const LOADS = [['easy', 'Locker'], ['mid', 'Mittel'], ['hard', 'Hart']];
+/* Altersklassen: Kürzel, Name, Faktor für Feldgrößen, übliche Spielerzahl in der Aufstellung, übliche Dauer */
+const AGES = [['g', 'Bambini (U6/U7)', .5, 7, 60], ['f', 'F-Jugend (U8/U9)', .55, 7, 60], ['e', 'E-Jugend (U10/U11)', .65, 7, 75], ['d', 'D-Jugend (U12/U13)', .8, 9, 90],
+  ['c', 'C-Jugend (U14/U15)', .9, 11, 90], ['b', 'B-Jugend (U16/U17)', 1, 11, 90], ['a', 'A-Jugend (U18/U19)', 1, 11, 90], ['s', 'Erwachsene', 1, 11, 90]];
+const AGE_NOTES = {
+  g: 'Bambini: viele kurze Spiele, jedes Kind hat einen Ball, kaum Erklärungen. Gespielt wird im 2 gegen 2 oder 3 gegen 3 auf Minitore. Kein Kopfballtraining.',
+  f: 'F-Jugend: Technik spielerisch lernen, viele Tore, kleine Felder. Gespielt wird im 3 gegen 3 oder 5 gegen 5. Kopfbälle höchstens mit Luftballon oder Schaumstoffball.',
+  e: 'E-Jugend: Dribbeln, Passen und Annehmen mit beiden Füßen, viel 1 gegen 1. Gespielt wird im 5 gegen 5 oder 7 gegen 7. Kopfbälle nur mit sehr leichten Bällen und aus der Hand zugeworfen.',
+  d: 'D-Jugend: die beste Zeit, um Technik zu lernen. Dazu kommen die ersten Grundlagen im Zusammenspiel. Kopfballtraining mit sehr leichtem Ball und wenigen Wiederholungen.',
+  c: 'C-Jugend: Im Wachstum leidet oft die Koordination. Technik festigen, Athletik behutsam aufbauen. Für das Kopfballtraining einen Lightball nehmen.',
+  b: 'B-Jugend: Tempo, Zweikampf und Mannschaftstaktik rücken an die Erwachsenen heran. Kraft mit dem eigenen Körpergewicht, Intervalle sind in Ordnung, Kopfbälle dosieren.',
+  a: 'A-Jugend: Training wie bei den Erwachsenen, die Belastung aber mit Augenmaß steigern. Kopfbälle dosieren.'
+};
+const AGE_TIPS = {
+  d: { kopf: 'Kopfbälle nur mit sehr leichtem Ball und aus der Hand zugeworfen, wenige Wiederholungen.', schn: 'Kurze Strecken, volle Pausen, am besten als Wettrennen.', kraft: 'Nur spielerisch und mit dem eigenen Körpergewicht.' },
+  c: { kopf: 'Für das Kopfballtraining einen Lightball nehmen und die Zahl der Kopfbälle klein halten.', kraft: 'Eigenes Körpergewicht und saubere Technik. Im Wachstum lieber weniger Sprünge.', aus: 'Intervalle kürzer und Pausen länger halten als bei den Älteren.' },
+  b: { kopf: 'Kopfbälle dosieren: wenige, saubere Wiederholungen, bei nasskaltem Wetter weglassen.', kraft: 'Das eigene Körpergewicht reicht. Saubere Ausführung geht vor Wiederholungszahl.', aus: 'Intervalle und Spielformen bringen mehr als lange Dauerläufe.', schn: 'Schnelligkeit nur ausgeruht: volle Pausen, früh in der Einheit.' },
+  a: { kopf: 'Kopfbälle dosieren: wenige, saubere Wiederholungen, bei nasskaltem Wetter weglassen.', schn: 'Schnelligkeit nur ausgeruht: volle Pausen, früh in der Einheit.' }
+};
+/* Ab welcher Altersklasse eine Übung passt (0 = Bambini … 7 = Erwachsene) */
+const AGE_FROM = {};
+('w01:2 w02:3 w03:1 w04:2 w05:3 w06:2 w07:0 w08:2 w09:0 w10:1 w11:3 w12:1 w13:0 w14:1 w15:3 w16:2 w17:3 w18:1 w19:2 w20:2 w21:1 w22:3 w23:4 w24:3 w25:2 ' +
+ 'm01:4 m02:2 m03:4 m04:4 m05:3 m06:4 m07:1 m08:1 m09:1 m10:0 m11:3 m12:3 m13:4 m14:4 m15:3 m16:2 m17:1 m18:2 m19:2 m20:3 m21:3 m22:3 m23:3 m24:2 m25:3 m26:2 m27:3 m28:2 m29:1 m30:3 ' +
+ 'm31:1 m32:1 m33:2 m34:2 m35:1 m36:3 m37:1 m38:1 m39:3 m40:1 m41:4 m42:3 m43:2 m44:1 m45:4 m46:1 m47:2 m48:4 m49:3 m50:4 m51:3 m52:4 m53:3 m54:3 m55:2 m56:3 m57:2 m58:2 m59:1 m60:3 ' +
+ 'e01:2 e02:3 e03:1 e04:2 e05:1 e06:0 e07:3 e08:1 e09:2 e10:2 e11:3 e12:4 e13:4 e14:2 e15:4').split(' ').forEach(x => { AGE_FROM[x.slice(0, 3)] = +x.slice(4); });
+let AGE = 7;
 const ROTATION = ['aus', 'pass', 'schn', 'tor', 'def', 'dri', 'auf', 'kraft', 'press', 'ball', 'kopf', 'koor'];
 const BUDGET = { 60: [15, 33, 12], 75: [15, 45, 15], 90: [20, 50, 20], 120: [25, 70, 25] };   // Minuten für Aufwärmen, Hauptteil, Abschluss
 const DAY_RULES = {
@@ -2065,7 +2144,83 @@ const DRILLS = [
     s: 'Jeder hat einen Ball und sitzt oder steht auf dem Rasen.',
     a: 'Je 45 Sekunden pro Seite: Fußsohle im Stand über den Ball rollen, im Sitz die Wade, dann Oberschenkelrückseite und Gesäß. Der Druck kommt vom eigenen Körpergewicht.',
     c: ['Langsam rollen, an festen Stellen kurz bleiben', 'Weiteratmen', 'Nicht direkt über Gelenke rollen'],
-    v: 'Mit Faszienrolle, falls vorhanden.' }
+    v: 'Mit Faszienrolle, falls vorhanden.' },
+  /* ----- Für die Jüngsten: Bambini bis E-Jugend ----- */
+  { id: 'k01', n: 'Feuer, Wasser, Sturm', p: 'w', f: ['dri', 'koor'], t: 8, i: 1, k: 'ueb', g: 1, a0: 0, a1: 2, min: 2, org: ['all'], fld: [20, 20], abs: 1, mat: '1 Ball pro Kind, 4 Hütchen',
+    s: 'Ein Feld, in dem alle Platz haben. Jedes Kind hat einen Ball.',
+    a: 'Alle dribbeln durcheinander. Bei „Feuer“ schnell in eine Ecke dribbeln, bei „Wasser“ den Ball mit der Sohle stoppen und daraufsetzen, bei „Sturm“ den Ball festhalten und auf den Boden legen.',
+    c: ['Kurz erklären, sofort spielen', 'Jedes Kind lobt man für das Mitmachen, nicht für das Tempo', 'Nach vier Runden ein neues Kommando erfinden lassen'],
+    v: 'Die Kinder geben die Kommandos selbst.' },
+  { id: 'k02', n: 'Hütchen drehen', p: 'w', f: ['koor', 'schn'], t: 6, i: 2, k: 'wett', a0: 0, a1: 2, min: 4, org: ['teams', 4, 2, 8], fld: [20, 20], abs: 1, fx: 1, odd: 'w', mat: '20 flache Hütchen',
+    s: 'Im Feld liegen viele Hütchen, die Hälfte richtig herum, die Hälfte auf dem Kopf.',
+    a: 'Ein Team stellt Hütchen auf, das andere dreht sie um. Nach 45 Sekunden wird gezählt, welche Sorte in der Mehrzahl ist. Drei Runden.',
+    c: ['Nur mit der Hand drehen, nicht treten', 'Nicht am selben Hütchen stehen bleiben', 'Auf Zusammenstöße achten'],
+    v: 'Mit Ball am Fuß: erst zum Hütchen dribbeln, dann drehen.' },
+  { id: 'k03', n: 'Ampel-Dribbling', p: 'w', f: ['dri', 'ball'], t: 6, i: 1, k: 'ueb', g: 1, a0: 0, a1: 1, min: 2, org: ['all'], fld: [20, 20], abs: 1, mat: '1 Ball pro Kind, 3 farbige Hütchen',
+    s: 'Jedes Kind hat einen Ball. Der Trainer steht in der Mitte und hält farbige Hütchen hoch.',
+    a: 'Grün heißt schnell dribbeln, Gelb langsam, Rot stoppen mit der Sohle. Die Kinder müssen hochschauen, um die Farbe zu sehen.',
+    c: ['Ball nah am Fuß', 'Kopf hoch', 'Viel Abwechslung, kurze Runden'],
+    v: 'Blau dazunehmen: rückwärts gehen und den Ball mit der Sohle ziehen.' },
+  { id: 'k04', n: 'Schwänzchen fangen', p: 'w', f: ['schn', 'dri'], t: 6, i: 2, k: 'wett', a0: 0, a1: 2, min: 4, org: ['all'], fld: [20, 20], abs: 1, mat: '1 Leibchen pro Kind, 4 Hütchen',
+    s: 'Jedes Kind steckt sich ein Leibchen hinten in die Hose.',
+    a: 'Alle versuchen, anderen das Leibchen zu klauen und das eigene zu behalten. Wer keines mehr hat, spielt trotzdem weiter. Nach einer Minute zählen, wer die meisten hat.',
+    c: ['Niemand scheidet aus', 'Nicht festhalten, nur das Leibchen ziehen', 'Kurze Runden, oft neu starten'],
+    v: 'Mit Ball am Fuß für die E-Jugend.' },
+  { id: 'k05', n: '3 gegen 3 auf vier Minitore', p: 'm', f: ['dri', 'tor', 'auf'], t: 15, i: 2, k: 'spiel', a0: 0, a1: 2, min: 4, org: ['teams', 3, 2, 3], fld: [25, 20], abs: 1, fx: 1, odd: 'w', mat: '4 Minitore pro Feld, Leibchen',
+    s: 'Feld von etwa 25 mal 20 Metern mit zwei Minitoren auf jeder Grundlinie. Kein Torwart.',
+    a: 'Jedes Team greift zwei Tore an und verteidigt zwei. Geht der Ball ins Aus, wird er eingedribbelt. Spiele von fünf bis sieben Minuten, nach jedem Tor wechselt ein Kind.',
+    c: ['Spielen lassen und wenig hineinrufen', 'Dribbeln ist erwünscht', 'Alle Kinder spielen gleich lange'],
+    v: 'Bei vielen Kindern mehrere Felder nebeneinander, Sieger rücken ein Feld weiter.' },
+  { id: 'k06', n: 'Schatzräuber', p: 'm', f: ['dri', 'schn'], t: 10, i: 2, k: 'wett', a0: 0, a1: 2, min: 4, org: ['groups', 3, 2, 4], gl: ['Bande', 'Banden'], mat: 'viele Bälle, 16 Hütchen',
+    s: 'In der Mitte liegen alle Bälle als Schatz. Jede Bande hat in einer Ecke ihr Versteck aus vier Hütchen.',
+    a: 'Auf Kommando holt jedes Kind einen Ball und dribbelt ihn ins eigene Versteck. Ist die Mitte leer, darf bei den anderen geklaut werden. Nach zwei Minuten gewinnt die Bande mit den meisten Bällen.',
+    c: ['Immer nur einen Ball', 'Der Ball wird gedribbelt, nicht geschossen', 'Im Versteck darf niemand verteidigen'],
+    v: 'Nur mit dem schwachen Fuß dribbeln.' },
+  { id: 'k07', n: 'Hütchenwald', p: 'm', f: ['dri', 'koor'], t: 10, i: 1, k: 'ueb', a0: 0, a1: 1, min: 2, org: ['all'], fld: [20, 15], abs: 1, mat: '1 Ball pro Kind, viele Hütchen',
+    s: 'Viele Hütchen stehen kreuz und quer als Bäume im Feld.',
+    a: 'Die Kinder dribbeln durch den Wald, ohne einen Baum zu berühren. Aufgaben wechseln: nur mit rechts, nur mit links, um jeden dritten Baum eine Runde drehen.',
+    c: ['Kleine Schritte, viele Ballkontakte', 'Wer einen Baum umwirft, stellt ihn wieder auf', 'Fragen stellen statt vormachen: Wie kommst du am schnellsten durch?'],
+    v: 'Zwei Kinder sind Förster ohne Ball und versuchen, Bälle aus dem Wald zu spitzeln.' },
+  { id: 'k08', n: 'Torschuss-Rennen', p: 'm', f: ['tor', 'schn'], t: 10, i: 2, k: 'wett', a0: 0, a1: 2, min: 4, goal: 1, org: ['groups', 6, 4, 8], mat: '1 Tor oder Minitor, Bälle, 2 Hütchen',
+    s: 'Zwei Reihen stehen links und rechts neben dem Trainer, 12 Meter vor dem Tor.',
+    a: 'Der Trainer rollt einen Ball nach vorn. Aus jeder Reihe startet ein Kind. Wer zuerst am Ball ist, schießt auf das Tor. Danach hinten anstellen.',
+    c: ['Kurze Reihen, viele Wiederholungen', 'Jeder Schuss wird gefeiert', 'Bälle mal flach, mal hüpfend rollen'],
+    v: 'Start aus dem Sitzen oder aus der Bauchlage.' },
+  { id: 'k09', n: 'Hütchen abschießen', p: 'm', f: ['pass'], t: 10, i: 1, k: 'wett', a0: 0, a1: 2, min: 4, org: ['teams', 4, 2, 8], odd: 'w', mat: '1 Ball pro Kind, 10 hohe Hütchen',
+    s: 'Zwei Teams stehen sich im Abstand von 12 Metern gegenüber. Auf der Mittellinie steht eine Reihe Hütchen.',
+    a: 'Alle passen gleichzeitig auf die Hütchen. Jedes umgefallene Hütchen gibt einen Punkt. Bälle, die herüberrollen, darf das andere Team benutzen.',
+    c: ['Mit der Innenseite zielen', 'Standbein neben den Ball', 'Abstand für die Jüngsten verkleinern'],
+    v: 'Statt der Hütchen liegen Bälle auf Hütchen, die heruntergeschossen werden.' },
+  { id: 'k10', n: 'Brückenwächter', p: 'm', f: ['dri', 'def'], t: 10, i: 2, k: 'wett', a0: 0, a1: 2, min: 5, org: ['all'], fld: [25, 15], abs: 1, mat: '1 Ball pro Kind, 8 Hütchen',
+    s: 'Das Feld hat in der Mitte eine fünf Meter breite Brücke. Ein oder zwei Wächter stehen darauf.',
+    a: 'Alle anderen dribbeln von einer Seite über die Brücke auf die andere. Die Wächter dürfen die Brücke nicht verlassen und spitzeln Bälle weg. Wer seinen Ball verliert, wird zusätzlicher Wächter.',
+    c: ['Lücke suchen und mit Tempo durch', 'Täuschen: eine Seite anbieten, zur anderen gehen', 'Die letzten drei beginnen als neue Wächter'],
+    v: 'Die Wächter halten sich an den Händen.' },
+  { id: 'k11', n: '2 gegen 2 auf Dribbellinien', p: 'm', f: ['dri', 'def', 'pass'], t: 12, i: 2, k: 'spiel', a0: 1, a1: 2, min: 4, org: ['teams', 2, 2, 2], fld: [16, 12], abs: 1, fx: 1, odd: 'w', mat: '4 Hütchen pro Feld, Leibchen',
+    s: 'Kleine Felder von 16 mal 12 Metern ohne Tore. Die Grundlinien sind die Ziele.',
+    a: 'Ein Punkt zählt, wenn ein Kind den Ball über die gegnerische Grundlinie dribbelt. Spiele über drei Minuten, dann neue Gegner.',
+    c: ['Mutig ins Dribbling gehen', 'Der Mitspieler bietet sich seitlich an', 'Nach Ballverlust sofort zurück'],
+    v: 'Mit Minitoren statt Linien.' },
+  { id: 'k12', n: 'Zahlen-Duell', p: 'm', f: ['dri', 'def', 'tor'], t: 12, i: 2, k: 'wett', a0: 0, a1: 2, min: 4, org: ['teams', 4, 2, 6], fld: [20, 15], abs: 1, fx: 1, odd: 'w', mat: '2 Minitore, Bälle, Leibchen',
+    s: 'Zwei Teams stehen neben ihrem Minitor, jedes Kind hat eine Nummer. Der Trainer steht mit den Bällen an der Seitenlinie.',
+    a: 'Der Trainer ruft eine Nummer und spielt einen Ball ins Feld. Die beiden Kinder mit dieser Nummer laufen los und spielen 1 gegen 1 bis zum Tor oder Aus.',
+    c: ['Höchstens 20 Sekunden pro Duell', 'Jede Nummer kommt gleich oft dran', 'Zwei Nummern rufen gibt ein 2 gegen 2'],
+    v: 'Der Trainer wirft den Ball hoch ins Feld.' },
+  { id: 'k13', n: 'Freies Spiel auf kleine Tore', p: 'e', f: ['auf', 'tor'], t: 15, i: 2, k: 'spiel', a0: 0, a1: 2, min: 4, org: ['teams', 4, 2, 5], fld: [30, 20], abs: 1, fx: 1, odd: 'w', mat: '2 kleine Tore oder Minitore pro Feld, Leibchen',
+    s: 'Zwei Teams auf zwei kleine Tore, bei vielen Kindern mehrere Felder.',
+    a: 'Freies Spiel ohne Unterbrechung. Geht der Ball ins Aus, wird er eingedribbelt. Der Trainer schaut zu und lobt.',
+    c: ['Nicht coachen, spielen lassen', 'Teams nach jedem Spiel neu mischen', 'Alle spielen, niemand sitzt draußen'],
+    v: 'Ohne feste Torhüter: Wer am nächsten steht, rettet.' },
+  { id: 'k14', n: 'Alle gegen die Trainer', p: 'e', f: ['pass', 'auf'], t: 10, i: 2, k: 'spiel', a0: 0, a1: 1, min: 4, org: ['all'], fld: [30, 20], abs: 1, mat: '2 Minitore, 1 Ball',
+    s: 'Alle Kinder spielen zusammen gegen die Trainer und helfende Eltern.',
+    a: 'Freies Spiel auf zwei Minitore. Die Erwachsenen spielen mit höchstens zwei Kontakten und schießen keine Tore aus der Nähe.',
+    c: ['Die Kinder sollen gewinnen können', 'Viele Pässe zwischen den Erwachsenen machen es schwerer', 'Zum Schluss ein großes Abklatschen'],
+    v: 'Die Erwachsenen spielen nur mit dem schwachen Fuß.' },
+  { id: 'k15', n: 'Abschlusskreis', p: 'e', f: ['reg'], t: 5, i: 1, k: 'cool', a0: 0, a1: 2, min: 1, org: ['all'],
+    s: 'Alle setzen oder stellen sich in einen Kreis.',
+    a: 'Jedes Kind sagt, was ihm heute am besten gefallen hat. Der Trainer lobt zwei Dinge, die er gesehen hat. Danach räumen alle gemeinsam auf und es gibt den Mannschaftsruf.',
+    c: ['Kurz halten', 'Jedes Kind kommt zu Wort', 'Immer mit etwas Gutem aufhören'],
+    v: 'Ein Kind darf das Spiel für den Anfang des nächsten Trainings aussuchen.' }
 ];
 const fName = k => (FOCI.find(f => f[0] === k) || ['', ''])[1];
 const phaseName = p => (PHASES.find(x => x[0] === p) || ['', ''])[1];
@@ -2077,8 +2232,17 @@ function customDrill(x) {
     t: Math.max(1, Math.round(num(x.minutes)) || 10), i: Math.min(3, Math.max(1, Math.round(num(x.intens)) || 2)), k: 'ueb', min: Math.max(1, Math.round(num(x.minPlayers)) || 2), org,
     s: '', a: x.text || '', c: String(x.tips || '').split('\n').map(s => s.trim()).filter(Boolean), v: '' };
 }
-const allDrills = () => DRILLS.concat(S.drills.map(customDrill));
-function drillMap() { const m = {}; allDrills().forEach(d => { m[d.id] = d; }); return m; }
+DRILLS.forEach(d => { if (d.a0 == null) d.a0 = AGE_FROM[d.id] || 0; });
+const sportArea = () => S.areas.find(x => modOf(x) === 'matches') || null;
+const ageIdx = a => { const i = a ? AGES.findIndex(x => x[0] === a.age) : -1; return i < 0 ? 7 : i; };
+function useAge(a) { AGE = ageIdx(a || sportArea()); return AGE; }      // Übungen, Feldgrößen und Hinweise richten sich nach der Altersklasse des Bereichs
+const fitsAge = d => (d.a0 || 0) <= AGE && (d.a1 == null ? 7 : d.a1) >= AGE;
+const everyDrill = () => DRILLS.concat(S.drills.map(customDrill));
+const allDrills = () => everyDrill().filter(fitsAge);
+function drillMap() { const m = {}; everyDrill().forEach(d => { m[d.id] = d; }); return m; }
+function ageTip(d) { const t = AGE_TIPS[AGES[AGE][0]]; if (!t) return ''; const f = d.f.includes('kopf') && t.kopf ? 'kopf' : t[d.f[0]] ? d.f[0] : ''; return f ? t[f] : ''; }
+const favsOf = a => (a && Array.isArray(a.favs) ? a.favs : []);
+const STAR = 'M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z';
 
 /* Aufteilung einer Übung auf die Spielerzahl. N zählt alle Spieler, G davon Torhüter. */
 const chunk = (P, g) => { const b = Math.floor(P / g), r = P % g; return r ? [[r, b + 1], [g - r, b]] : [[g, b]]; };   // [[Anzahl, Größe], …]
@@ -2140,7 +2304,7 @@ function drillOrg(d, N, G) {
     lines.push(P === 1 ? 'Allein' : 'Alle ' + P + ' zusammen'); scaleN = P; ref = d.ref || 14;
   }
   if (d.fld) {
-    const k = d.fx || !ref ? 1 : Math.sqrt(Math.max(2, scaleN) / ref);
+    const k = (d.fx || !ref ? 1 : Math.sqrt(Math.max(2, scaleN) / ref)) * (d.abs ? 1 : AGES[AGE][2]);     // Jüngere spielen auf kleineren Feldern
     lines.push(pre + Math.min(105, round5(d.fld[0] * k)) + ' × ' + Math.min(68, round5(d.fld[1] * k)) + ' m');
   }
   if (need) lines.push(used >= need ? (need === 1 ? 'Mit Torwart' : 'Beide Tore mit Torwart') : used ? 'Ein Tor mit Torwart, im anderen zählen nur Treffer in die markierten Ecken'
@@ -2170,9 +2334,10 @@ function loadHint(a, date) {
   if (until === 3 || until === 4) return { load: 'hard', focus: '', text: 'Spiel in ' + until + ' Tagen: der richtige Tag für die härteste Einheit der Woche.' };
   return { load: 'mid', focus: '', text: '' };
 }
+const fociNow = () => { const out = new Set(); allDrills().forEach(d => { if (d.p === 'm') d.f.forEach(f => out.add(f)); }); return out; };
 function nextFocus(a) {              // der Schwerpunkt, der am längsten nicht dran war
-  const last = {}; sessionsOf(a.id).forEach(s => (s.focus || []).forEach(f => { last[f] = s.date; }));
-  return ROTATION.slice().sort((x, y) => (last[x] || '').localeCompare(last[y] || '') || ROTATION.indexOf(x) - ROTATION.indexOf(y))[0];
+  const last = {}, ok = fociNow(); sessionsOf(a.id).forEach(s => (s.focus || []).forEach(f => { last[f] = s.date; }));
+  return ROTATION.filter(f => ok.has(f)).concat('dri').sort((x, y) => (last[x] || '').localeCompare(last[y] || '') || ROTATION.indexOf(x) - ROTATION.indexOf(y))[0];
 }
 const focusScore = (d, focus) => { const f1 = focus[0], f2 = focus[1]; return (f1 ? (d.f[0] === f1 ? 4 : d.f.includes(f1) ? 2.5 : 0) : 0) + (f2 ? (d.f[0] === f2 ? 2 : d.f.includes(f2) ? 1.2 : 0) : 0); };
 function fitTimes(list, budget) {      // die Zeit eines Teils geht zuerst an die längste Form, damit die übrigen runde Minuten behalten
@@ -2181,10 +2346,10 @@ function fitTimes(list, budget) {      // die Zeit eines Teils geht zuerst an di
     const t = Math.min(x.base + 8, Math.max(4, x.base - 6, x.t + diff)); diff -= t - x.t; x.t = t; });
   return list;
 }
-function suggest(o, avoid) {
+function suggest(o, avoid, favs) {
   const b = BUDGET[o.dur] || BUDGET[90], items = [], used = new Set();
   const fits = d => drillOrg(d, o.n, o.gk).ok && (o.load !== 'easy' || d.i <= 2);
-  const score = d => focusScore(d, o.focus) + (d.rule ? 2.2 : 0) + (o.load === 'hard' ? d.i * .4 : o.load === 'easy' ? -d.i * .4 : 0) - (avoid && avoid.has(d.id) ? 1.5 : 0) + Math.random();
+  const score = d => focusScore(d, o.focus) + (d.rule ? 2.2 : 0) + (o.load === 'hard' ? d.i * .4 : o.load === 'easy' ? -d.i * .4 : 0) - (avoid && avoid.has(d.id) ? 1.5 : 0) + (favs && favs.has(d.id) ? 1.2 : 0) + Math.random();
   const rank = list => list.map(d => [score(d), d]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
   const pool = p => allDrills().filter(d => d.p === p && fits(d));
   const part = (list, budget) => fitTimes(list.map(d => ({ d: d.id, t: d.t, base: d.t, p: d.p })), budget).forEach(x => { used.add(x.d); items.push({ d: x.d, t: x.t, p: x.p }); });
@@ -2207,12 +2372,12 @@ function suggest(o, avoid) {
 }
 
 /* Blätter für Training und Aufstellung: sie nutzen denselben Dialog wie die Formulare */
-function sportSheet(title, kids, back, keep) {
+function sportSheet(title, kids, back, keep, extra) {
   endForm();
   const form = $('#sheet-form'), y = form.scrollTop; form.dataset.type = 'sport';
   form.replaceChildren(...[h('div', { class: 'sheet-head' },
     back ? h('button', { type: 'button', class: 'icon-btn', id: 'sheet-back', 'aria-label': 'Zurück', onclick: back }, svg('M14.5 6 8.5 12l6 6')) : null,
-    h('h2', { text: title }),
+    h('h2', { text: title }), extra || null,
     h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))), kids].flat(Infinity).filter(Boolean));
   const dlg = $('#sheet'); if (!dlg.open) dlg.showModal();
   form.scrollTop = keep ? y : 0;
@@ -2225,8 +2390,8 @@ const stepBtns = (id, value, label, fn) => h('div', { class: 'stepper' },
   h('button', { type: 'button', class: 'icon-btn', id: id + '-plus', 'aria-label': label + ': einer mehr', onclick: () => fn(1) }, svg('M12 6v12M6 12h12')));
 const fieldBox = (label, input) => h('div', { class: 'field' }, h('label', { for: input.id, text: label }), input);
 function focusSelect(id, val, none) {
-  const s = h('select', { id }, none ? h('option', { value: '', text: none }) : null,
-    FGROUPS.map(g => h('optgroup', { label: g[1] }, FOCI.filter(f => f[2] === g[0]).map(f => h('option', { value: f[0], text: f[1] })))));
+  const ok = fociNow(), s = h('select', { id }, none ? h('option', { value: '', text: none }) : null,
+    FGROUPS.map(g => { const fs = FOCI.filter(f => f[2] === g[0] && ok.has(f[0])); return fs.length ? h('optgroup', { label: g[1] }, fs.map(f => h('option', { value: f[0], text: f[1] }))) : null; }));
   s.value = val || ''; if (s.selectedIndex < 0) s.selectedIndex = 0;
   return s;
 }
@@ -2245,29 +2410,35 @@ async function shareText(title, text, btn, back) {
   }
 }
 const drillBody = (d, o, rule) => h('div', { class: 'drill-body' },
+  sketch(d),
   h('ul', { class: 'org' }, o.lines.map(t => h('li', { text: t }))),
   d.s ? h('p', null, h('b', { text: 'Aufbau: ' }), d.s) : null,
   d.a ? h('p', null, h('b', { text: 'Ablauf: ' }), d.a) : null,
   rule ? h('p', { class: 'rule' }, h('b', { text: 'Tagesregel: ' }), rule) : null,
+  ageTip(d) ? h('p', { class: 'rule age' }, h('b', { text: 'Für die ' + AGES[AGE][1].split(' (')[0] + ': ' }), ageTip(d)) : null,
   d.c && d.c.length ? [h('p', null, h('b', { text: 'Darauf achten' })), h('ul', null, d.c.map(t => h('li', { text: t })))] : null,
   d.v ? h('p', null, h('b', { text: 'Variante: ' }), d.v) : null,
   d.mat ? h('p', { class: 'mat' }, h('b', { text: 'Material: ' }), d.mat) : null);
 const loadDots = d => h('span', { class: 'dots', role: 'img', 'aria-label': 'Belastung: ' + LOADS[d.i - 1][1].toLowerCase(), title: 'Belastung: ' + LOADS[d.i - 1][1].toLowerCase() }, [1, 2, 3].map(n => h('i', { class: n <= d.i ? 'on' : '' })));
-function drillRow(d, N, G, id, fn, short) {
+function drillRow(d, N, G, id, fn, short, fav) {
   const o = drillOrg(d, N, G);
   return h('div', { class: 'row' + (o.ok ? '' : ' off') }, h('button', { type: 'button', class: 'row-main', id, onclick: fn },
     h('span', { class: 'row-title', text: d.n }),
-    h('span', { class: 'meta' }, h('span', { class: 't', text: d.t + ' min' }), short ? null : h('span', { text: phaseName(d.p) }), d.f[0] ? h('span', { text: fName(d.f[0]) }) : null, d.own ? h('span', { text: 'eigene' }) : null),
+    h('span', { class: 'meta' }, h('span', { class: 't', text: d.t + ' min' }), short ? null : h('span', { text: phaseName(d.p) }), d.f[0] ? h('span', { text: fName(d.f[0]) }) : null, d.own ? h('span', { text: 'eigene' }) : null, fav ? h('span', { class: 'fav', text: '★ Favorit' }) : null),
     h('span', { class: 'meta', text: o.lines[0] })), loadDots(d));
 }
 function openDrill(d, a, back) {
+  const home = a || sportArea(); let fav = favsOf(home).includes(d.id);
   const draw = keep => {
+    useAge(home);
     const N = trainN(a), G = trainG(), o = drillOrg(d, N, G);
+    const star = home ? h('button', { type: 'button', class: 'icon-btn pin-btn', id: 'drill-fav', 'aria-pressed': String(fav), 'aria-label': 'Als Favorit merken', title: 'Als Favorit merken', onclick: e => {
+      fav = !fav; e.currentTarget.setAttribute('aria-pressed', String(fav)); const f = favsOf(home); patch('areas', home.id, { favs: fav ? f.filter(x => x !== d.id).concat(d.id) : f.filter(x => x !== d.id) }); } }, svg(STAR)) : null;
     sportSheet(d.n, [
       h('p', { class: 'form-note', id: 'drill-meta', text: [phaseName(d.p), d.f.map(fName).filter(Boolean).join(', '), d.t + ' min', 'Belastung ' + LOADS[d.i - 1][1].toLowerCase()].filter(Boolean).join(' · ') }),
       h('div', { class: 'count-row' }, h('span', { text: 'Spieler' + (G ? ', davon ' + G + ' im Tor' : '') }), stepBtns('dn', N, 'Spieler', k => { setPref('trN', String(Math.min(40, Math.max(2, N + k)))); draw(true); schedule(); })),
       drillBody(d, o, d.rule ? 'richtet sich nach dem Schwerpunkt der Einheit.' : ''),
-      d.own ? h('button', { type: 'button', class: 'link', id: 'drill-edit', text: 'Übung bearbeiten', onclick: () => openForm('drill', d.own) }) : null], back, keep);
+      d.own ? h('button', { type: 'button', class: 'link', id: 'drill-edit', text: 'Übung bearbeiten', onclick: () => openForm('drill', d.own) }) : null], back, keep, star);
   };
   draw();
 }
@@ -2275,13 +2446,14 @@ function openDrill(d, a, back) {
 let sess = null;
 function openPlanner(a) {
   const tr = upcoming(e => e.areaId === a.id && /train/i.test(e.title || ''), 21, 1)[0], date = tr ? tr.d : today(), hint = loadHint(a, date);
-  const last = sessionsOf(a.id).pop();
-  sess = { a, id: '', mode: 'setup', open: -1, more: false, tried: new Set(),
-    data: { date, dur: last && BUDGET[last.dur] ? last.dur : 90, n: trainN(a), gk: trainG(), focus: [hint.focus || nextFocus(a)], load: hint.load, items: [], note: '' } };
+  const last = sessionsOf(a.id).pop(); useAge(a);
+  sess = { a, id: '', mode: 'setup', open: -1, more: false, tried: new Set(), favs: new Set(favsOf(a)),
+    data: { date, dur: last && BUDGET[last.dur] ? last.dur : AGES[AGE][4], n: trainN(a), gk: trainG(), focus: [hint.focus && fociNow().has(hint.focus) ? hint.focus : nextFocus(a)], load: hint.load, items: [], note: '' } };
   drawSess();
 }
 function openSession(a, s) {
-  sess = { a, id: s.id, mode: 'plan', open: -1, more: false, tried: new Set(),
+  useAge(a);
+  sess = { a, id: s.id, mode: 'plan', open: -1, more: false, tried: new Set(), favs: new Set(favsOf(a)),
     data: { date: s.date, dur: BUDGET[s.dur] ? s.dur : 90, n: Math.max(2, Math.round(num(s.n)) || 14), gk: Math.max(0, Math.round(num(s.gk)) || 0), focus: (s.focus || []).slice(), load: s.load || 'mid',
       items: (s.items || []).map(x => ({ d: x.d, t: num(x.t), p: x.p })), note: s.note || '' } };
   drawSess();
@@ -2303,39 +2475,41 @@ function saveSess() {
   closeForm(); toast('Einheit für ' + fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' gespeichert.');
 }
 function drawSess(keep) {
-  const a = sess.a, data = sess.data, map = drillMap();
+  const a = sess.a, data = sess.data, map = drillMap(); useAge(a);
+  const toggleFav = id => { if (sess.favs.has(id)) sess.favs.delete(id); else sess.favs.add(id); patch('areas', a.id, { favs: Array.from(sess.favs) }); };
   if (sess.mode === 'setup') {
     const date = h('input', { type: 'date', id: 'tr-date', value: data.date }), hint = h('p', { class: 'form-note', id: 'tr-hint' });
     const dur = plainSelect('tr-dur', [60, 75, 90, 120].map(x => [x, x + ' Minuten']), data.dur);
     const n = h('input', { type: 'number', id: 'tr-n', inputmode: 'numeric', min: 2, max: 40, step: 1, value: String(data.n) }), gk = h('input', { type: 'number', id: 'tr-gk', inputmode: 'numeric', min: 0, max: 4, step: 1, value: String(data.gk) });
     const f1 = focusSelect('tr-f1', data.focus[0], ''), f2 = focusSelect('tr-f2', data.focus[1], 'Keiner'), load = plainSelect('tr-load', LOADS, data.load), err = h('p', { class: 'form-err', id: 'tr-err', role: 'alert', hidden: true });
     let touched = false;
-    const showHint = () => { const x = loadHint(a, date.value || today()); hint.textContent = x.text; hint.hidden = !x.text; if (!touched) { load.value = x.load; if (x.focus) f1.value = x.focus; } };
+    const showHint = () => { const x = loadHint(a, date.value || today()); hint.textContent = x.text; hint.hidden = !x.text; if (!touched) { load.value = x.load; if (x.focus && fociNow().has(x.focus)) f1.value = x.focus; } };
     [f1, load].forEach(el => el.addEventListener('change', () => { touched = true; }));
     date.addEventListener('change', showHint);
     sportSheet('Einheit planen', [
       h('div', { class: 'two' }, fieldBox('Datum', date), fieldBox('Dauer', dur)), hint,
       h('div', { class: 'two' }, fieldBox('Spieler gesamt', n), fieldBox('Davon Torhüter', gk)),
       fieldBox('Schwerpunkt', f1),
-      h('div', { class: 'two' }, fieldBox('Zweiter Schwerpunkt', f2), fieldBox('Belastung', load)), err,
+      h('div', { class: 'two' }, fieldBox('Zweiter Schwerpunkt', f2), fieldBox('Belastung', load)),
+      AGE_NOTES[AGES[AGE][0]] ? h('p', { class: 'form-note', id: 'tr-age', text: AGE_NOTES[AGES[AGE][0]] }) : null, err,
       h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'tr-go', text: 'Vorschlag erstellen', onclick: () => {
         const N = Math.round(num(n.value)), G = Math.round(num(gk.value));
         const msg = !date.value ? 'Wähle ein Datum.' : N < 2 || N > 40 ? 'Trag ein, wie viele Spieler kommen (2 bis 40).' : G < 0 || G > N ? 'Die Zahl der Torhüter passt nicht zur Spielerzahl.' : '';
         if (msg) { err.textContent = msg; err.hidden = false; return; }
         Object.assign(data, { date: date.value, dur: +dur.value, n: N, gk: G, focus: [f1.value, f2.value !== f1.value ? f2.value : ''].filter(Boolean), load: load.value });
-        data.items = suggest(data, recentDrills(a)); sess.mode = 'plan'; sess.open = -1; drawSess();
+        data.items = suggest(data, recentDrills(a), sess.favs); sess.mode = 'plan'; sess.open = -1; drawSess();
       } }))]);
     showHint();
     return;
   }
   if (sess.mode === 'pick') {
     const used = new Set(data.items.map(x => x.d));
-    const list = allDrills().filter(d => d.p === sess.phase && !used.has(d.id)).map(d => [focusScore(d, data.focus), d]).sort((x, y) => y[0] - x[0] || x[1].n.localeCompare(y[1].n, 'de')).map(x => x[1]);
+    const list = allDrills().filter(d => d.p === sess.phase && !used.has(d.id)).map(d => [focusScore(d, data.focus), d]).sort((x, y) => y[0] - x[0] || sess.favs.has(y[1].id) - sess.favs.has(x[1].id) || x[1].n.localeCompare(y[1].n, 'de')).map(x => x[1]);
     const addItem = d => { let at = -1; data.items.forEach((x, i) => { if (PHASES.findIndex(p => p[0] === x.p) <= PHASES.findIndex(p => p[0] === d.p)) at = i; });
       data.items.splice(at + 1, 0, { d: d.id, t: d.t, p: d.p }); sess.open = at + 1; sess.mode = 'plan'; drawSess(); };
     sportSheet(phaseName(sess.phase) + ': Übung wählen', [
       h('p', { class: 'form-note', text: data.focus.length ? 'Oben steht, was zum Schwerpunkt passt.' : 'Alle Übungen für diesen Teil.' }),
-      h('div', { class: 'day-list', id: 'pick-list' }, list.map(d => drillRow(d, data.n, data.gk, 'pk-' + d.id, () => addItem(d), true)))], () => { sess.mode = 'plan'; drawSess(); });
+      h('div', { class: 'day-list', id: 'pick-list' }, list.map(d => drillRow(d, data.n, data.gk, 'pk-' + d.id, () => addItem(d), true, sess.favs.has(d.id))))], () => { sess.mode = 'plan'; drawSess(); });
     return;
   }
   const total = sessMin(data), rule = DAY_RULES[data.focus[0] || ''] || DAY_RULES[''];
@@ -2346,7 +2520,7 @@ function drawSess(keep) {
     if (data.load === 'easy' && c.some(d => d.i <= 2)) c = c.filter(d => d.i <= 2);
     let fresh = c.filter(d => !sess.tried.has(d.id)); if (!fresh.length) { sess.tried = new Set([it.d]); fresh = c; }
     if (!fresh.length) return;
-    const nd = fresh.map(d => [focusScore(d, data.focus) + Math.random(), d]).sort((x, y) => y[0] - x[0])[0][1];
+    const nd = fresh.map(d => [focusScore(d, data.focus) + (sess.favs.has(d.id) ? 1.2 : 0) + Math.random(), d]).sort((x, y) => y[0] - x[0])[0][1];
     data.items[idx] = { d: nd.id, t: it.t, p: it.p }; sess.open = idx; redraw();
   };
   const item = (it, idx) => {
@@ -2356,7 +2530,7 @@ function drawSess(keep) {
     return h('details', { class: 'drill' + (o.ok ? '' : ' off'), id: 'sd-' + idx, open: sess.open === idx, ontoggle: e => { if (e.target.open) sess.open = idx; else if (sess.open === idx) sess.open = -1; } },
       h('summary', null, h('span', { class: 'row-title', text: d.n }), h('span', { class: 'meta' }, h('span', { class: 't', text: it.t + ' min' }), h('span', { text: o.lines[0] }))),
       drillBody(d, o, d.rule ? rule : ''),
-      h('div', { class: 'actions' }, chipBtn('sw-' + idx, 'Tauschen', () => swap(idx)),
+      h('div', { class: 'actions' }, chipBtn('sw-' + idx, 'Tauschen', () => swap(idx)), chipBtn('sf-' + idx, sess.favs.has(d.id) ? '★ Favorit' : '☆ Merken', () => { toggleFav(d.id); sess.open = idx; redraw(); }, sess.favs.has(d.id)),
         chipBtn('sm-' + idx, '− 5 min', () => { it.t = Math.max(5, it.t - 5); sess.open = idx; redraw(); }), chipBtn('sp-' + idx, '+ 5 min', () => { it.t = Math.min(60, it.t + 5); sess.open = idx; redraw(); }),
         chipBtn('sx-' + idx, 'Entfernen', () => { data.items.splice(idx, 1); sess.open = -1; redraw(); })));
   };
@@ -2373,31 +2547,39 @@ function drawSess(keep) {
         h('button', { type: 'button', class: 'link add', id: 'add-' + ph[0], text: '+ Übung', onclick: () => { sess.mode = 'pick'; sess.phase = ph[0]; drawSess(); } })); }),
     h('details', { class: 'more', open: sess.more, ontoggle: e => { sess.more = e.target.open; } }, h('summary', { text: 'Mehr' }), h('div', { class: 'body' },
       h('div', { class: 'two' }, fieldBox('Datum', date), fieldBox('Torhüter', gk)), fieldBox('Notiz', note),
-      h('button', { type: 'button', class: 'link', id: 'ss-again', text: 'Ganz neuer Vorschlag', onclick: () => { data.items = suggest(data, recentDrills(a)); sess.open = -1; sess.tried = new Set(); drawSess(); } }))),
+      h('button', { type: 'button', class: 'link', id: 'ss-again', text: 'Ganz neuer Vorschlag', onclick: () => { data.items = suggest(data, recentDrills(a), sess.favs); sess.open = -1; sess.tried = new Set(); drawSess(); } }))),
     h('p', { class: 'form-err', id: 'ss-err', role: 'alert', hidden: true }),
     h('div', { class: 'form-foot' },
       sess.id ? twoStep('Löschen', 'Wirklich löschen?', 'link sig', () => { remove('sessions', sess.id); closeForm(); }) : null, share,
       h('button', { type: 'button', class: 'btn', id: 'ss-save', text: 'Speichern', onclick: saveSess }))], null, keep);
 }
 function trainingView(a, color) {
+  useAge(a);
+  if (ui.dFocus && !allDrills().some(x => x.f.includes(ui.dFocus))) ui.dFocus = '';
   const d = today(), all = sessionsOf(a.id), next = all.filter(s => s.date >= d), past = all.filter(s => s.date < d).reverse(), N = trainN(a), G = trainG();
   const row = s => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'se-' + s.id, onclick: () => openSession(a, s) },
     h('span', { class: 'row-title', text: fmt(s.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + sessFocus(s) }),
     h('span', { class: 'meta' }, h('span', { class: 't', text: sessMin(s) + ' min' }), h('span', { text: pl(Math.round(num(s.n)), 'Spieler', 'Spieler') }), h('span', { text: pl((s.items || []).length, 'Übung', 'Übungen') }))));
-  const list = allDrills().filter(x => (!ui.dPhase || x.p === ui.dPhase) && (!ui.dFocus || x.f.includes(ui.dFocus))), more = ui.dMore || 8;
+  const favs = favsOf(a), ageKnown = AGES.some(x => x[0] === a.age), onlyFav = !!ui.dFav && favs.length > 0;
+  const list = allDrills().filter(x => (!ui.dPhase || x.p === ui.dPhase) && (!ui.dFocus || x.f.includes(ui.dFocus)) && (!onlyFav || favs.includes(x.id))), more = ui.dMore || 8;
+  const agePick = plainSelect('age-pick', (ageKnown ? [] : [['', 'Bitte wählen']]).concat(AGES.map(x => [x[0], x[1]])), a.age || '');
+  agePick.setAttribute('aria-label', 'Altersklasse'); agePick.addEventListener('change', () => { if (agePick.value) { ui.agePick = false; patch('areas', a.id, { age: agePick.value }); } });
   const phase = plainSelect('lib-phase', [['', 'Alle Teile']].concat(PHASES), ui.dPhase || ''), focus = focusSelect('lib-focus', ui.dFocus || '', 'Alle Schwerpunkte');
   phase.setAttribute('aria-label', 'Teil der Einheit'); focus.setAttribute('aria-label', 'Schwerpunkt');
   phase.addEventListener('change', () => { ui.dPhase = phase.value; ui.dMore = 8; schedule(); });
   focus.addEventListener('change', () => { ui.dFocus = focus.value; ui.dMore = 8; schedule(); });
   return [
+    !ageKnown || ui.agePick ? panel(color, 'Altersklasse', '', h('p', { class: 'form-note', id: 'age-ask', text: 'Für welchen Jahrgang planst du? Danach richten sich Übungen, Feldgrößen und Hinweise.' }), h('div', { class: 'field' }, agePick)) : null,
     panel(color, 'Trainingseinheiten', next.length || '',
       h('div', { class: 'actions' }, chipBtn('tr-plan', 'Einheit planen', () => openPlanner(a), true)),
       next.length ? next.map(row) : h('p', { class: 'form-note', id: 'tr-empty', text: 'Noch nichts geplant. Du wählst Schwerpunkt, Dauer und Spielerzahl und bekommst einen Vorschlag, den du anpassen kannst.' }),
       past.length ? [h('p', { class: 'sub-title', text: 'Vergangene' }), past.slice(0, 5).map(row)] : null),
     panel(color, 'Übungen', list.length,
+      ageKnown && !ui.agePick ? h('p', { class: 'form-note age-line', id: 'age-line' }, 'Abgestimmt auf ' + AGES[AGE][1] + '. ', h('button', { type: 'button', class: 'link', id: 'age-change', text: 'Ändern', onclick: () => { ui.agePick = true; $('#main').scrollTop = 0; schedule(); } })) : null,
       h('div', { class: 'two lib-filter' }, h('div', { class: 'field' }, phase), h('div', { class: 'field' }, focus)),
+      favs.length ? h('div', { class: 'actions fav-row' }, chipBtn('lib-fav', '★ Nur Favoriten (' + favs.filter(id => allDrills().some(x => x.id === id)).length + ')', () => { ui.dFav = !ui.dFav; ui.dMore = 8; schedule(); }, onlyFav)) : null,
       h('div', { class: 'count-row lib-count' }, h('span', { text: 'Spieler' + (G ? ', davon ' + G + ' im Tor' : '') }), stepBtns('ln', N, 'Spieler', k => { setPref('trN', String(Math.min(40, Math.max(2, N + k)))); schedule(); })),
-      list.length ? list.slice(0, more).map((x, i) => { const r = drillRow(x, N, G, 'dr-' + x.id, () => openDrill(x, a)); if (!i) r.classList.add('first'); return r; }) : h('p', { class: 'form-note', text: 'Dazu gibt es noch keine Übung.' }),
+      list.length ? list.slice(0, more).map((x, i) => { const r = drillRow(x, N, G, 'dr-' + x.id, () => openDrill(x, a), false, favs.includes(x.id)); if (!i) r.classList.add('first'); return r; }) : h('p', { class: 'form-note', text: 'Dazu gibt es noch keine Übung.' }),
       list.length > more ? h('button', { type: 'button', class: 'link', id: 'lib-more', text: 'Mehr zeigen (' + (list.length - more) + ' weitere)', onclick: () => { ui.dMore = more + 12; schedule(); } }) : null,
       h('button', { type: 'button', class: 'link', id: 'drill-new', text: '+ Eigene Übung', onclick: () => openForm('drill', null, { phase: ui.dPhase || 'm', focus: ui.dFocus || 'pass' }) }))
   ];
@@ -2420,7 +2602,7 @@ function slotsOf(size, form) {
 function lineupOf(a) {
   const m = ui.lmatch ? S.matches.find(x => x.id === ui.lmatch && x.areaId === a.id) : null, own = !!(m && m.lineup && Array.isArray(m.lineup.slots));
   const src = (own ? m.lineup : a.lineup) || {}, ok = new Set(squadOf(a).filter(p => !p.out).map(p => p.id));
-  const size = [11, 9, 7].includes(+src.size) ? +src.size : 11, form = FORMATIONS[size][src.form] ? src.form : Object.keys(FORMATIONS[size])[0];
+  const size = [11, 9, 7].includes(+src.size) ? +src.size : AGES[ageIdx(a)][3], form = FORMATIONS[size][src.form] ? src.form : Object.keys(FORMATIONS[size])[0];
   const slots = Array.from({ length: size }, (_, i) => { const id = (src.slots || [])[i]; return id && ok.has(id) ? id : ''; });
   return { m, own, size, form, slots, bench: (src.bench || []).filter((id, i, arr) => ok.has(id) && !slots.includes(id) && arr.indexOf(id) === i) };
 }
@@ -2437,6 +2619,7 @@ function lineupText(a, L) {
   return out.join('\n');
 }
 function openPick(a, target) {
+  useAge(a);
   const L = lineupOf(a), sl = slotsOf(L.size, L.form), bench = target === 'bench';
   const draw = keep => {
     const sq = squadOf(a).filter(p => !p.out).sort((x, y) => bench ? playerSort(x, y) : (y.pos === sl[target].g) - (x.pos === sl[target].g) || playerSort(x, y));
@@ -2524,6 +2707,330 @@ FORMS.player = { name: 'Spieler', fresh_label: 'Spieler hinzufügen', nopin: tru
     patch('areas', a.id, { squad: sq });
   },
   del: item => { const a = S.areas.find(x => x.id === item.areaId); if (a) patch('areas', a.id, { squad: squadOf(a).filter(p => p.id !== item.id) }); } };
+/* ---------- Skizzen: Jede Übung nennt ein Muster und wenige Angaben, daraus entsteht die Zeichnung ---------- */
+const r1 = n => Math.round(n * 10) / 10;
+function Sk() { this.k = []; }
+Sk.prototype.add = function (tag, attrs, cls, text) {
+  const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (cls) e.setAttribute('class', cls); if (text != null) e.textContent = text; this.k.push(e); return this;
+};
+Sk.prototype.pl = function (x, y, t, s) {              // a und b: Teams, n: Neutrale oder drittes Team, t: Trainer oder Zuspieler, k: Torwart
+  t = t || 'a';
+  if (t === 'k') this.add('rect', { x: r1(x - 3), y: r1(y - 3), width: 6, height: 6, rx: 1.3 }, 'sk-p sk-k'); else this.add('circle', { cx: r1(x), cy: r1(y), r: 3.2 }, 'sk-p sk-' + t);
+  if (s != null) this.add('text', { x: r1(x), y: r1(y + 1.5), 'text-anchor': 'middle' }, 'sk-in' + (t === 'a' || t === 'b' ? '' : ' dark'), String(s));
+  return this;
+};
+Sk.prototype.pls = function (t, pts) { pts.forEach(p => this.pl(p[0], p[1], t, p[2])); return this; };
+Sk.prototype.cone = function (x, y, c) { return this.add('path', { d: 'M' + r1(x - 2.2) + ' ' + r1(y + 1.8) + 'L' + r1(x) + ' ' + r1(y - 2.4) + 'L' + r1(x + 2.2) + ' ' + r1(y + 1.8) + 'Z' }, 'sk-cone' + (c ? ' c2' : '')); };
+Sk.prototype.cones = function (pts, c) { pts.forEach(p => this.cone(p[0], p[1], c)); return this; };
+Sk.prototype.ball = function (x, y) { return this.add('circle', { cx: r1(x), cy: r1(y), r: 1.5 }, 'sk-ball'); };
+Sk.prototype.balls = function (pts) { pts.forEach(p => this.ball(p[0] + 3.6, p[1] + 2.6)); return this; };
+Sk.prototype.pole = function (x, y) { return this.add('circle', { cx: r1(x), cy: r1(y), r: 1.1 }, 'sk-pole'); };
+Sk.prototype.ln = function (x1, y1, x2, y2, cls) { return this.add('line', { x1: r1(x1), y1: r1(y1), x2: r1(x2), y2: r1(y2) }, 'sk-ln' + (cls ? ' ' + cls : '')); };
+Sk.prototype.box = function (x, y, w, h, cls) { return this.add('rect', { x: r1(x), y: r1(y), width: r1(w), height: r1(h), rx: 1.5 }, 'sk-box' + (cls ? ' ' + cls : '')); };
+Sk.prototype.field = function (x, y, w, h) { return this.box(x, y, w, h, 'f').cones([[x, y], [x + w, y], [x, y + h], [x + w, y + h]]); };
+Sk.prototype.tx = function (x, y, s) { return this.add('text', { x: r1(x), y: r1(y), 'text-anchor': 'middle' }, 'sk-tx', s); };
+Sk.prototype.goal = function (x, y, dir, big) {        // dir: Seite, nach der das Netz zeigt
+  const w = big ? 13 : 4.5, p = big ? 3.5 : 2.5;
+  const d = dir === 'u' ? 'M' + (x - w) + ' ' + y + 'v' + -p + 'h' + 2 * w + 'v' + p : dir === 'd' ? 'M' + (x - w) + ' ' + y + 'v' + p + 'h' + 2 * w + 'v' + -p
+    : dir === 'l' ? 'M' + x + ' ' + (y - w) + 'h' + -p + 'v' + 2 * w + 'h' + p : 'M' + x + ' ' + (y - w) + 'h' + p + 'v' + 2 * w + 'h' + -p;
+  return this.add('path', { d }, 'sk-goal' + (big ? ' big' : ''));
+};
+Sk.prototype.arr = function (kind, x1, y1, x2, y2, bend, t0, t1) {   // pass: durchgezogen, run: gestrichelt, dri: Welle, toss: hoher Ball, shot: Torschuss
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, a = t0 == null ? 4.2 : t0, b = t1 == null ? 4.8 : t1;
+  const sx = x1 + ux * a, sy = y1 + uy * a, ex = x2 - ux * b, ey = y2 - uy * b, bd = bend || 0, cx = (sx + ex) / 2 - uy * bd, cy = (sy + ey) / 2 + ux * bd;
+  let d;
+  if (kind === 'dri') {
+    const len = Math.hypot(ex - sx, ey - sy), n = Math.max(6, Math.round(len / 1.1)); d = 'M' + r1(sx) + ' ' + r1(sy);
+    for (let i = 1; i <= n; i++) { const q = i / n, bx = (1 - q) * (1 - q) * sx + 2 * (1 - q) * q * cx + q * q * ex, by = (1 - q) * (1 - q) * sy + 2 * (1 - q) * q * cy + q * q * ey, w = q > .86 ? 0 : Math.sin(q * len / 4.4 * 2 * Math.PI) * 1.25;
+      d += 'L' + r1(bx - uy * w) + ' ' + r1(by + ux * w); }
+  } else d = 'M' + r1(sx) + ' ' + r1(sy) + 'Q' + r1(cx) + ' ' + r1(cy) + ' ' + r1(ex) + ' ' + r1(ey);
+  let hx = ex - cx, hy = ey - cy; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+  this.add('path', { d }, 'sk-ar ' + kind);
+  return this.add('path', { d: 'M' + r1(ex + hx * 2.4) + ' ' + r1(ey + hy * 2.4) + 'L' + r1(ex - hy * 1.7) + ' ' + r1(ey + hx * 1.7) + 'L' + r1(ex + hy * 1.7) + ' ' + r1(ey - hx * 1.7) + 'Z' }, 'sk-hd ' + kind);
+};
+Sk.prototype.svg = function (label) {
+  const s = document.createElementNS(NS, 'svg'), layer = e => { const c = e.getAttribute('class') || ''; return /sk-(box|ln|goal)/.test(c) ? 0 : /sk-(ar|hd)/.test(c) ? 1 : /sk-(cone|pole)/.test(c) ? 2 : /sk-p\b/.test(c) ? 3 : /sk-ball/.test(c) ? 4 : 5; };
+  s.setAttribute('viewBox', '0 0 120 80'); s.setAttribute('class', 'sketch'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label);
+  this.k.map((e, i) => [layer(e), i, e]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).forEach(x => s.appendChild(x[2]));
+  return s;
+};
+const TEAM = { 2: [[.24, .3], [.3, .72]], 3: [[.16, .5], [.33, .2], [.36, .8]], 4: [[.14, .5], [.3, .18], [.3, .82], [.42, .5]], 5: [[.12, .5], [.26, .18], [.26, .82], [.4, .36], [.42, .68]], 6: [[.1, .5], [.24, .16], [.24, .84], [.33, .5], [.43, .3], [.44, .72]] };
+const SK = {
+  lanes(g, o) {
+    const v = o.v || 'run', end = o.end || 100;
+    g.ln(22, 10, 22, 70, 'dash').ln(end, 10, end, 70, 'dash').cones([[22, 10], [22, 70], [end, 10], [end, 70]]);
+    [22, 40, 58].forEach((y, i) => {
+      g.pl(14, y).pl(7, y);
+      if (v === 'run') g.arr('run', 22, y, end, y, 0, 2, 3);
+      else if (v === 'dri') g.ball(18, y + 3).arr('dri', 22, y, end, y, 0, 2, 3);
+      else if (v === 'feint') { const s = i % 2 ? 1 : -1; g.ball(18, y + 3).cones([[44, y], [64, y], [84, y]], 1).arr('dri', 22, y, 44, y, 0, 2, 4).arr('dri', 44, y, 64, y, 7 * s, 3, 3).arr('dri', 64, y, 84, y, -7 * s, 3, 3).arr('dri', 84, y, 100, y, 6 * s, 3, 3); }
+      else if (v === 'fly') g.arr('run', 22, y, 46, y, 0, 2, 2).arr('shot', 46, y, 100, y, 0, 2, 3);
+      else if (v === 'zig') { const p = [[22, y], [36, y - 5], [50, y + 5], [64, y - 5], [78, y + 5], [92, y - 5], [100, y + 1]]; g.cones(p.slice(1, 6), 1); for (let j = 0; j < 6; j++) g.arr('run', p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], 0, 2.6, 3); }
+      else if (v === 'hurdle') { [30, 36, 42, 48, 54].forEach(x => g.ln(x, y - 3.5, x, y + 3.5, 'bar')); g.arr('run', 22, y, 58, y, 0, 2, 2).arr('shot', 58, y, 100, y, 0, 2, 3); }
+      else if (v === 'ladder') { g.box(28, y - 3, 24, 6, 'lad'); [32, 36, 40, 44, 48].forEach(x => g.ln(x, y - 3, x, y + 3)); g.arr('run', 22, y, 62, y, 0, 2, 2).pl(88, y, 't').ball(84, y + 3).arr('pass', 88, y, 64, y, -3).arr('pass', 64, y, 88, y, -3, 1); }
+      else if (v === 'slalom') { g.ball(18, y + 3); [36, 46, 56, 66, 76].forEach(x => g.pole(x, y)); g.cone(96, y, 1).arr('dri', 22, y, 96, y, 0, 2, 4).arr('run', 96, y + 5, 22, y + 5, 0, 2, 3); }
+      else if (v === 'shuttle') g.ball(18, y + 3).cones([[46, y - 5], [70, y - 5], [94, y - 5]], 1).arr('dri', 22, y - 1.5, 94, y - 1.5, 0, 2, 2).arr('dri', 94, y + 3.5, 22, y + 3.5, 0, 2, 3);
+      else if (v === 'far') g.arr('shot', 22, y - 2.5, end, y - 2.5, 0, 2, 3).arr('run', end, y + 2.5, 22, y + 2.5, 0, 2, 3);
+    });
+    if (v === 'fly') g.ln(46, 10, 46, 70, 'dash').tx(34, 7, 'Anlauf').tx(73, 7, 'volles Tempo');
+    if (v === 'hurdle') g.tx(42, 7, 'Sprünge').tx(79, 7, 'Antritt');
+    if (v === 'far') g.tx(61, 7, 'hin schnell, zurück locker');
+    if (v === 'shuttle') g.tx(46, 7, '10 m').tx(70, 7, '20 m').tx(94, 7, '30 m');
+    if (v === 'slalom') g.tx(61, 7, 'hin durch die Stangen, zurück mit Tempo');
+    if (o.t) g.tx(61, 7, o.t);
+  },
+  pairs(g, o) {
+    const v = o.v || 'pass', d = o.d || 40, xl = 60 - d / 2, xr = 60 + d / 2;
+    [20, 40, 60].forEach((y, i) => {
+      if (v === 'pass') g.pl(xl, y).pl(xr, y).ball(xl + 4, y + 2.6).arr('pass', xl, y, xr, y, -3).arr('pass', xr, y, xl, y, -3);
+      else if (v === 'toss') g.pl(xl, y).pl(xr, y).ball(xl + 3, y - 4).arr('toss', xl, y, xr, y, -7).arr('pass', xr, y, xl, y, -2);
+      else if (v === 'gate') g.pl(xl, y).pl(xr, y).ball(xl + 3, y - 4).arr('toss', xl, y, xr, y, -7).cones([[xr + 14, y - 4.5], [xr + 14, y + 4.5]], 1).arr('dri', xr, y, xr + 24, y, 0, 4, 1);
+      else if (v === 'sq') g.box(xl - 6, y - 6, 12, 12, 'zone').box(xr - 6, y - 6, 12, 12, 'zone').pl(xl, y).pl(xr, y).ball(xl + 4, y + 2.6).arr('toss', xl, y, xr, y, -6, 7, 7);
+      else if (v === 'jug') { const x = 28 + i * 32, yy = i === 1 ? 52 : 28; g.pl(x - 6, yy).pl(x + 6, yy).ball(x, yy - 8).arr('toss', x - 6, yy, x, yy - 9, -2, 3.5, 1.5).arr('toss', x, yy - 9, x + 6, yy, -2, 1.5, 3.5); }
+      else if (v === 'core') { const x = 28 + i * 32, yy = i === 1 ? 54 : 28; g.pl(x - 6, yy).pl(x + 6, yy).ball(x, yy).arr('pass', x - 6, yy - 5, x + 6, yy - 5, -4, 1, 1).arr('pass', x + 6, yy + 5, x - 6, yy + 5, -4, 1, 1); }
+      else if (v === 'shadow') g.pl(24, y).pl(35, y).ball(27.6, y + 2.6).ball(38.6, y + 2.6).arr('dri', 35, y, 98, y, i % 2 ? 9 : -9, 6);
+      else if (v === 'color') { const tx = i % 2 ? 90 : 30; g.cone(30, y).cone(90, y, 1).pl(55, y).pl(65, y, 'b').arr('run', 55, y - 1, tx, y - 2, 0, 3.6, 3.5).arr('run', 65, y + 1, tx, y + 2, 0, 3.6, 3.5); }
+      else if (v === 'move') { const p = [[18, y - 4], [40, y + 4], [62, y - 4], [84, y + 4], [104, y - 4]]; g.pl(18, y - 4).pl(18, y + 4).ball(21.6, y - 1.4); for (let j = 0; j < 4; j++) g.arr('pass', p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], 0, j ? 1.5 : 4, 2.5); }
+      else if (v === 'kegel') g.pl(18, y).pl(102, y, 'b').ball(22, y + 2.6).ball(98, y + 2.6).cones([[56, y], [64, y]], 1).arr('pass', 18, y, 56, y, 0, 6, 3).arr('pass', 102, y, 64, y, 0, 6, 3);
+    });
+    if (v === 'move') g.ln(108, 10, 108, 70, 'dash');
+  },
+  tri(g) {
+    g.cones([[28, 60], [92, 60], [60, 18]]).pl(21, 64, 'a', 'A').pl(14, 69).pl(99, 64, 'a', 'B').pl(60, 11, 'a', 'C').ball(25, 67)
+      .arr('pass', 21, 64, 99, 64).arr('pass', 99, 64, 60, 11).arr('pass', 60, 11, 21, 64).arr('run', 21, 64, 99, 64, 9, 5, 6);
+  },
+  square(g, o) {
+    const v = o.v || 'follow', b = v === 'long' ? 8 : 0, L = 34 - b, R = 86 + b, T = 18 - b / 2, B = 62 + b / 2;
+    g.cones([[L, T], [R, T], [R, B], [L, B]]);
+    const BL = [L - 6, B + 4], TL = [L - 6, T - 4], TR = [R + 6, T - 4], BR = [R + 6, B + 4];
+    g.pl(BL[0], BL[1], 'a', 'A').pl(BL[0] - 6, BL[1] + 4).pl(TL[0], TL[1], 'a', 'B').pl(TR[0], TR[1], 'a', 'C').pl(BR[0], BR[1], 'a', 'D').ball(BL[0] + 3.6, BL[1] - 3);
+    if (v === 'klatsch') g.arr('pass', BL[0], BL[1], TL[0], TL[1]).arr('run', BL[0], BL[1], 46, 42, 6, 4.2, 1).arr('pass', TL[0], TL[1], 45, 38, 0, 4.2, 1.5).arr('pass', 47, 39, TR[0], TR[1], 0, 1.5).arr('pass', TR[0], TR[1], BR[0], BR[1]);
+    else { g.arr('pass', BL[0], BL[1], TL[0], TL[1]).arr('pass', TL[0], TL[1], TR[0], TR[1]).arr('pass', TR[0], TR[1], BR[0], BR[1]).arr('pass', BR[0], BR[1], BL[0], BL[1]).arr('run', BL[0], BL[1], TL[0], TL[1], 7, 5, 6);
+      if (v === 'long') g.ball(TR[0] - 3.6, TR[1] + 3).arr('run', TR[0], TR[1], BR[0], BR[1], 7, 5, 6); }
+  },
+  rondo(g, o) {
+    const n = o.n || 4, s = o.s || 44, x = 60 - s / 2, y = 40 - s / 2;
+    g.box(x, y, s, s, 'zone').cones([[x, y], [x + s, y], [x, y + s], [x + s, y + s]]);
+    const out = [[x - 5, 40], [60, y - 5], [x + s + 5, 40], [60, y + s + 5], [x + s + 3, y + s + 3]].slice(0, n === 3 ? 3 : n);
+    g.pls('a', out).ball(out[0][0] + 3.6, out[0][1] - 3);
+    if (o.d === 1) g.pl(62, 42, 'b').arr('run', 62, 42, x + 6, 40, 0, 3.6, 3);
+    else g.pl(53, 35, 'b').pl(67, 46, 'b').arr('run', 53, 35, x + 5, 38, 0, 3.6, 3);
+    g.arr('pass', out[0][0], out[0][1], out[1][0], out[1][1]).arr('pass', out[1][0], out[1][1], out[2][0], out[2][1]);
+    if (o.through) g.arr('shot', out[0][0], out[0][1], out[2][0], out[2][1], 0, 4.2, 5);
+  },
+  free(g, o) {
+    const v = o.v || 'dri', P = [[22, 22], [46, 17], [72, 23], [98, 19], [31, 44], [57, 39], [86, 45], [20, 62], [47, 61], [75, 63], [100, 60]], D = [[9, 7], [-8, 9], [9, 8], [-9, 8], [10, -6], [9, 8], [-10, -7], [10, -7], [-9, -8], [9, -7], [-9, -9]];
+    g.field(8, 8, 104, 64);
+    const drib = (list, len) => list.forEach(i => g.pl(P[i][0], P[i][1]).ball(P[i][0] + 3.6, P[i][1] + 2.6).arr('dri', P[i][0], P[i][1], P[i][0] + D[i][0] * (len || 1.4), P[i][1] + D[i][1] * (len || 1.4), 3, 4.2, 0));
+    if (v === 'dri' || v === 'cmd' || v === 'king') { drib([0, 1, 2, 3, 4, 6, 7, 8, 9, 10]); if (v === 'cmd') g.pl(57, 39, 't', 'T'); else drib([5]); if (v === 'king') g.arr('shot', 47, 61, 62, 74, 0, 5, 1).arr('shot', 86, 45, 114, 36, 0, 5, 1); }
+    else if (v === 'catch') { drib([0, 1, 2, 3, 4, 7, 9, 10]); g.pl(58, 40, 'b').pl(84, 54, 'b').arr('run', 58, 40, 36, 44, 0, 3.6, 4).arr('run', 84, 54, 97, 59, 0, 3.6, 3.5); }
+    else if (v === 'tail') { [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(i => g.pl(P[i][0], P[i][1], i % 2 ? 'b' : 'a').arr('run', P[i][0], P[i][1], P[i][0] + D[i][0] * 1.3, P[i][1] + D[i][1] * 1.3, 2, 3.6, 0)); }
+    else if (v === 'flip') { [[18, 18], [38, 30], [62, 16], [88, 30], [104, 44], [70, 48], [44, 52], [26, 66], [90, 64], [58, 66]].forEach((c, i) => g.cone(c[0], c[1], i % 2)); [[28, 22], [78, 22], [54, 40], [34, 60], [98, 54]].forEach((p, i) => g.pl(p[0], p[1], i % 2 ? 'b' : 'a').arr('run', p[0], p[1], p[0] + (i % 2 ? -10 : 10), p[1] + 8, 0, 3.6, 2)); }
+    else if (v === 'wood') { for (let i = 0; i < 18; i++) g.cone(18 + (i % 6) * 17 + (Math.floor(i / 6) % 2) * 8, 18 + Math.floor(i / 6) * 20, 1); [[12, 28], [12, 48], [52, 70], [86, 70]].forEach((p, i) => g.pl(p[0], p[1]).ball(p[0] + 3.6, p[1] - 2.6).arr('dri', p[0], p[1], i < 2 ? 104 : p[0] + 8, i < 2 ? p[1] + (i ? 6 : -4) : 12, 5, 4.2, 2)); }
+    else if (v === 'gates' || v === 'pairgates') {
+      const G = [[30, 24, 0], [64, 18, 1], [94, 30, 0], [44, 44, 1], [78, 50, 0], [24, 58, 1], [60, 64, 0]];
+      G.forEach(c => c[2] ? g.cones([[c[0], c[1] - 4], [c[0], c[1] + 4]], 1) : g.cones([[c[0] - 4, c[1]], [c[0] + 4, c[1]]], 1));
+      if (v === 'gates') [[30, 36], [52, 18], [94, 44], [32, 44], [78, 62], [12, 58], [60, 76]].forEach((p, i) => { const c = G[i]; g.pl(p[0], p[1]).ball(p[0] + 3.4, p[1] - 2.8).arr('dri', p[0], p[1], c[0] + (c[0] - p[0]) * .9, c[1] + (c[1] - p[1]) * .9, 0, 4.2, 0); });
+      else [[30, 14, 30, 36], [52, 18, 76, 18], [94, 20, 94, 42], [32, 44, 56, 44], [78, 40, 78, 62]].forEach(p => g.pl(p[0], p[1]).pl(p[2], p[3]).ball(p[0] + 3.4, p[1] + 2.8).arr('pass', p[0], p[1], p[2], p[3]));
+    }
+    else if (v === 'nums') { const Q = [[24, 24], [62, 18], [96, 30], [80, 58], [46, 62], [22, 50]]; Q.forEach((p, i) => g.pl(p[0], p[1], 'a', i + 1)); g.ball(27.6, 21); for (let i = 0; i < 6; i++) { const a = Q[i], b = Q[(i + 1) % 6]; g.arr('pass', a[0], a[1], b[0], b[1]); } g.cone(42, 8, 1).arr('run', 24, 24, 42, 9, 4, 4, 3); }
+    else if (v === 'still') { [[24, 24], [48, 24], [72, 24], [96, 24], [36, 48], [60, 48], [84, 48]].forEach(p => g.pl(p[0], p[1]).ball(p[0] + 3.6, p[1] + 2.6)); g.pl(60, 66, 't', 'T'); }
+  },
+  game(g, o) {
+    const x = o.x || (o.small ? 26 : 12), y = o.y || (o.small ? 14 : 10), w = o.w || (o.small ? 68 : o.wait ? 84 : 96), h = o.h || (o.small ? 52 : 60), n = o.n || 4, kind = o.g || 'none';
+    const at = (p, flip) => [x + (flip ? 1 - p[0] : p[0]) * w, y + (flip ? 1 - p[1] : p[1]) * h], A = TEAM[n].map(p => at(p)), B = TEAM[n].map(p => at(p, true)), my = y + h / 2;
+    g.field(x, y, w, h);
+    if (o.mid || kind === 'big') g.ln(x + w / 2, y, x + w / 2, y + h, o.net ? 'bar' : '');
+    if (o.net) g.ln(x + w / 2, y, x + w / 2, y + h, 'bar');
+    if (o.z) g.ln(x + w / 3, y, x + w / 3, y + h, 'dash').ln(x + 2 * w / 3, y, x + 2 * w / 3, y + h, 'dash');
+    if (kind === 'big') { g.goal(x, my, 'l', 1).goal(x + w, my, 'r', 1); if (!o.nok) { A[0] = [x + 4, my]; B[0] = [x + w - 4, my]; } }
+    else if (kind === 'mini') g.goal(x, my, 'l').goal(x + w, my, 'r');
+    else if (kind === 'mini4') [.22, .78].forEach(q => g.goal(x, y + h * q, 'l').goal(x + w, y + h * q, 'r'));
+    else if (kind === 'line') g.ln(x + 7, y, x + 7, y + h, 'dash').ln(x + w - 7, y, x + w - 7, y + h, 'dash');
+    A.forEach((p, i) => g.pl(p[0], p[1], kind === 'big' && !o.nok && !i ? 'k' : 'a')); B.forEach((p, i) => g.pl(p[0], p[1], kind === 'big' && !o.nok && !i ? 'k' : 'b'));
+    (o.jp || (o.j ? [[.5, .5]] : [])).forEach(p => { const q = at(p); g.pl(q[0], q[1], 'n'); });
+    if (o.wait) g.pls('n', [[x + w + 12, my - 10], [x + w + 12, my], [x + w + 12, my + 10], [x + w + 19, my - 5]]);
+    const s = A[1], t = A[n - 1], kd = o.hand || o.net ? 'toss' : 'pass';
+    g.ball(s[0] + 3.6, s[1] + 2.6);
+    if (o.net) g.arr('toss', s[0], s[1], B[n - 1][0], B[n - 1][1], -10);
+    else { g.arr(kd, s[0], s[1], t[0], t[1], o.hand ? -6 : 0); if (n > 2) g.arr('run', A[2][0], A[2][1], A[2][0] + 14, A[2][1] - 6, 0, 3.6, 1); }
+    if (o.press) g.arr('run', B[n - 1][0], B[n - 1][1], t[0] + 5, t[1], 0, 3.6, 1).arr('run', B[1][0], B[1][1], B[1][0] - 12, B[1][1] - 6, 0, 3.6, 1);
+    if (o.shot) g.arr('shot', t[0], t[1], x + w, my - 4, 0, 4.2, 1);
+    if (kind === 'line') g.arr('dri', t[0], t[1], x + w - 3, t[1] - 6, 0, 4.2, 1);
+    if (o.t) g.tx(60, y - 2.5, o.t);
+  },
+  league(g) {
+    [8, 64].forEach((x, k) => { g.field(x, 16, 48, 50).goal(x, 41, 'l').goal(x + 48, 41, 'r'); TEAM[3].forEach(p => g.pl(x + p[0] * 48, 16 + p[1] * 50).pl(x + (1 - p[0]) * 48, 16 + (1 - p[1]) * 50, k ? 'n' : 'b')); g.ball(x + 19, 28); });
+    g.tx(32, 12, 'Feld 1').tx(88, 12, 'Feld 2').arr('run', 78, 72, 42, 72, 0, 0, 0).tx(60, 78, 'Sieger steigt auf');
+  },
+  zones3(g) {
+    g.field(10, 12, 100, 56).ln(43, 12, 43, 68, 'dash').ln(77, 12, 77, 68, 'dash');
+    const A = [[18, 24], [34, 30], [18, 56], [34, 52]], C = [[102, 24], [86, 30], [102, 56], [86, 52]];
+    g.pls('a', A).pls('n', C).pls('b', [[52, 22], [68, 30], [52, 58], [68, 50]]).ball(21.6, 26.6)
+      .arr('pass', 18, 24, 34, 30).arr('pass', 34, 30, 34, 52).arr('toss', 34, 52, 86, 52, -12).arr('run', 52, 22, 38, 28, 0, 3.6, 3).arr('run', 52, 58, 38, 54, 0, 3.6, 3);
+  },
+  three(g) {
+    g.field(22, 10, 76, 60); g.pls('a', [[30, 20], [90, 22], [60, 64]]).pls('n', [[28, 58], [92, 56], [60, 15]]).pls('b', [[50, 34], [70, 38], [58, 48]]).ball(33.6, 22.6)
+      .arr('pass', 30, 20, 60, 15).arr('pass', 60, 15, 90, 22).arr('pass', 90, 22, 92, 56).arr('run', 70, 38, 84, 30, 0, 3.6, 2);
+  },
+  duel(g, o) {
+    const v = o.v;
+    if (v === 'mini') g.field(34, 10, 52, 60).goal(60, 10, 'u').goal(60, 70, 'd').pl(60, 60).pl(60, 20, 'b').ball(63.6, 22.6).pls('a', [[24, 66], [17, 71]]).pls('b', [[96, 14], [103, 9]]).arr('pass', 60, 20, 60, 60, 5).arr('run', 60, 20, 58, 38, -3).arr('dri', 60, 60, 66, 16, -12, 4.2, 2);
+    else if (v === 'gates') g.field(30, 12, 60, 58).cones([[38, 12], [48, 12], [72, 12], [82, 12]], 1).pl(60, 60).pl(60, 22, 'b').ball(63.6, 24.6).arr('pass', 60, 22, 60, 60, 9).arr('run', 60, 22, 66, 34, 0, 3.6, 1).arr('dri', 60, 60, 43, 13, 8, 4.2, 1);
+    else if (v === 'line') g.field(42, 8, 36, 64).ln(42, 15, 78, 15, 'dash').ln(42, 65, 78, 65, 'dash').pl(60, 60).pl(60, 20, 'b').ball(63.6, 22.6).arr('pass', 60, 20, 60, 60, 4).arr('run', 60, 20, 60, 36, -3, 3.6, 1).arr('dri', 60, 60, 50, 12, 10, 4.2, 1).pls('a', [[30, 66], [23, 70]]).pls('b', [[90, 12], [97, 8]]);
+    else if (v === 'feeder') g.field(30, 12, 60, 56).pl(60, 62, 't').ball(63.6, 60).pl(60, 40).pl(60, 30, 'b').arr('pass', 60, 62, 60, 40).arr('dri', 60, 40, 32, 34, -6, 4.2, 1).arr('run', 60, 30, 46, 32, 0, 3.6, 1);
+    else if (v === 'liga') { [10, 46, 82].forEach((x, i) => g.field(x, 20, 28, 44).pl(x + 14, 54).pl(x + 14, 30, 'b').ball(x + 17.6, 56.6).arr('dri', x + 14, 54, x + 9, 22, 6, 4.2, 1).tx(x + 14, 14, (i + 1) + '. Liga')); g.arr('run', 52, 72, 32, 72, 0, 0, 0).tx(42, 78, 'Sieger').arr('run', 68, 72, 88, 72, 0, 0, 0).tx(78, 78, 'Verlierer'); }
+    else if (v === 'shield') [14, 50, 86].forEach(x => g.box(x, 30, 20, 20, 'zone').cones([[x, 30], [x + 20, 30], [x, 50], [x + 20, 50]]).pl(x + 8, 40).pl(x + 13.5, 43.5, 'b').ball(x + 5, 36.6));
+    else if (v === '2v2') g.field(30, 10, 60, 60).goal(60, 10, 'u').goal(60, 70, 'd').pls('a', [[46, 56], [74, 54]]).pls('b', [[50, 28], [72, 32]]).ball(49.6, 58.6).arr('pass', 46, 56, 74, 54).arr('run', 50, 28, 50, 44, 0).arr('run', 72, 32, 64, 38, 0, 3.6, 1).pls('a', [[20, 66], [13, 66]]).pls('b', [[100, 14], [107, 14]]);
+    else if (v === 'bridge') { g.field(10, 12, 100, 56).box(48, 12, 24, 56, 'zone').pls('b', [[60, 28], [60, 52]]); [18, 30, 42, 54, 64].forEach((y, i) => g.pl(20, y).ball(23.6, y + 2.6).arr('dri', 20, y, 104, y + (i % 2 ? -4 : 4), i % 2 ? 5 : -5, 4.2, 2)); }
+    else if (v === 'numbers') { g.field(24, 12, 72, 52).goal(24, 38, 'l').goal(96, 38, 'r'); [1, 2, 3].forEach(i => g.pl(10 + i * 0, 20 + i * 12 - 6, 'a', i).pl(110, 20 + i * 12 - 6, 'b', i)); g.pl(60, 72, 't', 'T').ball(60, 40).arr('pass', 60, 72, 60, 42, 0, 4.2, 2).arr('run', 10, 38, 56, 40, 0, 3.6, 2).arr('run', 110, 38, 64, 40, 0, 3.6, 2); }
+  },
+  shot(g, o) {
+    const v = o.v;
+    g.box(8, 8, 104, 66, 'f').box(30, 8, 60, 24, 'pen').goal(60, 8, 'u', 1);
+    if (!o.nok && v !== 'bar' && v !== 'zones') g.pl(60, 12, 'k');
+    const queue = (x, y, t) => g.pls(t || 'a', [[x, y], [x, y + 6.5]]);
+    if (v === 'lay') { queue(60, 64); g.pl(60, 36, 't').ball(63.6, 62).arr('pass', 60, 64, 60, 36).arr('pass', 60, 36, 74, 40, 0, 4.2, 1.5).arr('run', 60, 64, 74, 44, 6, 4.2, 1).arr('shot', 75, 40, 66, 10, 0, 1.5, 1); }
+    else if (v === 'wall') { queue(48, 64); g.pl(82, 40, 'a', 'W').ball(51.6, 62).arr('dri', 48, 64, 52, 50, 0, 4.2, 1).arr('pass', 52, 49, 82, 40, 0, 1.5).arr('pass', 82, 40, 66, 32, 0, 4.2, 1.5).arr('run', 52, 48, 64, 34, -4, 1.5, 1).arr('shot', 65, 31, 55, 10, 0, 1.5, 1); }
+    else if (v === 'feint') { queue(60, 64); g.pole(60, 36).ball(63.6, 62).arr('dri', 60, 64, 60, 40, 0, 4.2, 1).arr('dri', 60, 40, 70, 30, 6, 1, 1).arr('shot', 70, 29, 66, 10, 0, 1.5, 1); }
+    else if (v === 'cross') { g.pl(104, 46).ball(107, 43).arr('dri', 104, 46, 104, 18, 0, 4.2, 2).arr('toss', 104, 16, 62, 22, 8, 2, 2).pls('a', [[52, 60], [68, 60]]).arr('run', 52, 60, 70, 18, 0, 4.2, 2).arr('run', 68, 60, 50, 22, 0, 4.2, 2).pls('a', [[100, 62], [100, 68]]); }
+    else if (v === 'solo') { g.cones([[32, 62], [60, 68], [88, 62]], 1).pls('a', [[32, 67], [60, 73], [88, 67]]).ball(63.6, 71).arr('dri', 60, 73, 60, 30, 0, 6, 1).arr('shot', 60, 29, 53, 10, 0, 1.5, 1).arr('dri', 32, 67, 44, 34, 0, 6, 1).arr('dri', 88, 67, 76, 34, 0, 6, 1); }
+    else if (v === 'volley') { queue(60, 44); g.pl(92, 14, 't').ball(88.6, 12).arr('toss', 92, 14, 63, 38, -8, 4.2, 2).arr('shot', 60, 44, 52, 10, 0, 4.2, 1); }
+    else if (v === 'chase') { g.pl(54, 66).ball(57.6, 64).pl(64, 71, 'b').arr('dri', 54, 66, 58, 32, 0, 4.2, 1).arr('run', 64, 71, 66, 36, 0, 3.6, 1).arr('shot', 58, 31, 66, 10, 0, 1.5, 1).pls('a', [[30, 68], [24, 72]]).pls('b', [[90, 70], [96, 74]]); }
+    else if (v === 'duel') { g.pl(60, 70, 't', 'T').ball(60, 42).pls('a', [[46, 68], [39, 72]]).pls('b', [[74, 68], [81, 72]]).arr('pass', 60, 70, 60, 44, 0, 4.2, 2).arr('run', 46, 68, 57, 44, -4, 3.6, 2).arr('run', 74, 68, 63, 44, 4, 3.6, 2).arr('shot', 59, 40, 54, 10, 0, 2, 1); }
+    else if (v === 'back') { g.pl(60, 62, 't').ball(63.6, 60).pl(60, 40).pl(60, 33, 'b').arr('pass', 60, 62, 60, 40).arr('dri', 60, 40, 72, 28, 10, 4.2, 1).arr('shot', 72, 27, 66, 10, 0, 1.5, 1).pls('a', [[84, 64], [90, 68]]); }
+    else if (v === '2v1') { g.pls('a', [[46, 66], [76, 66]]).ball(49.6, 64).pl(60, 38, 'b').arr('dri', 46, 66, 52, 46, 0, 4.2, 1).arr('pass', 52, 45, 74, 36, 0, 1.5, 1.5).arr('run', 76, 66, 76, 38, 4, 4.2, 1).arr('run', 60, 38, 55, 43, 0, 3.6, 1).arr('shot', 75, 35, 67, 10, 0, 1.5, 1); }
+    else if (v === 'parc') { g.pls('a', [[12, 70], [12, 63]]); g.box(18, 67, 18, 6, 'lad'); [22, 26, 30, 34].forEach(x => g.ln(x, 67, x, 73)); [42, 47, 52].forEach(x => g.ln(x, 66.5, x, 73.5, 'bar')); [59, 65, 71, 77].forEach(x => g.pole(x, 70)); g.arr('run', 12, 70, 82, 70, 0, 3, 1).pl(100, 56, 't').ball(96.4, 54).arr('pass', 100, 56, 84, 48, 0, 4.2, 1.5).arr('run', 82, 69, 82, 50, 3, 1, 1).arr('shot', 82, 47, 67, 10, 0, 1.5, 1); }
+    else if (v === 'carousel') { g.pls('a', [[14, 42], [106, 42]]).pls('a', [[50, 68], [60, 71], [70, 68]]).ball(63.6, 69).arr('pass', 60, 71, 106, 42).arr('dri', 106, 42, 106, 18, 0, 4.2, 2).arr('toss', 106, 16, 66, 22, 8, 2, 2).arr('run', 70, 68, 72, 20, 0, 4.2, 2).arr('run', 50, 68, 48, 22, 0, 4.2, 2).arr('run', 60, 71, 60, 36, 0, 4.2, 2); }
+    else if (v === 'free') { [54, 58, 62, 66].forEach(x => g.box(x - 1.6, 24, 3.2, 7, 'dummy')); g.ball(60, 46).pl(60, 53).cones([[36, 46], [84, 46]], 1).arr('shot', 60, 46, 71, 10, -9, 2, 1).pls('a', [[60, 66], [66, 70]]); }
+    else if (v === 'pen') { g.ball(60, 26).pl(60, 33).arr('shot', 60, 26, 68, 10, 0, 2, 1).pls('a', [[44, 52], [52, 54], [60, 55], [68, 54], [76, 52]]); }
+    else if (v === 'bar') { [30, 45, 60, 75, 90].forEach(x => g.pl(x, 42).ball(x, 37)); g.arr('toss', 45, 37, 54, 6, 0, 2, 1).arr('toss', 75, 37, 66, 6, 0, 2, 1); }
+    else if (v === 'zones') { g.cones([[49, 6], [71, 6]], 1).pls('n', [[49.5, 9], [70.5, 9]]); [40, 60, 80].forEach(x => g.pl(x, 44).ball(x, 39)); g.arr('shot', 40, 39, 49, 10, 0, 2, 2).arr('shot', 80, 39, 71, 10, 0, 2, 2).arr('shot', 60, 39, 68, 7, 0, 2, 1); }
+    else if (v === 'corner') { g.pl(109, 11).ball(111, 8).arr('toss', 109, 11, 66, 20, 10, 3, 2).pls('a', [[52, 34], [62, 38], [72, 34], [84, 30], [60, 54]]).pls('b', [[50, 18], [60, 20], [70, 18], [76, 26], [56, 28]]).arr('run', 52, 34, 52, 22, 0, 3.6, 2).arr('run', 72, 34, 68, 22, 0, 3.6, 2).arr('run', 62, 38, 62, 28, 0, 3.6, 2); }
+    else if (v === 'over') { g.goal(34, 74, 'd').goal(86, 74, 'd').pls('a', [[14, 40], [106, 40], [40, 56], [80, 56], [50, 36], [72, 38]]).pls('b', [[42, 26], [56, 22], [70, 24], [84, 28]]).ball(43.6, 54).arr('pass', 40, 56, 14, 40).arr('pass', 14, 40, 50, 36, 0).arr('run', 106, 40, 98, 20, 0, 3.6, 2).arr('run', 42, 26, 46, 33, 0, 3.6, 1); }
+    else if (v === 'build' || v === 'press') {
+      if (v === 'build') g.cones([[22, 74], [34, 74], [54, 74], [66, 74], [86, 74], [98, 74]], 1); else g.goal(36, 74, 'd').goal(84, 74, 'd');
+      g.pls('a', [[40, 26], [80, 26], [14, 40], [106, 40], [60, 46], [44, 60], [76, 60]]).pls('b', [[52, 36], [70, 34], [60, 58]].concat(v === 'press' ? [[30, 50], [92, 52]] : [])).ball(63.6, 14)
+        .arr('pass', 60, 12, 40, 26, 0, 4.4).arr('pass', 40, 26, 14, 40).arr('run', 52, 36, 44, 30, 0, 3.6, 2).arr(v === 'build' ? 'dri' : 'run', v === 'build' ? 14 : 30, v === 'build' ? 40 : 50, v === 'build' ? 26 : 18, v === 'build' ? 72 : 44, 0, v === 'build' ? 4.2 : 3.6, 2);
+      if (v === 'press') g.arr('run', 70, 34, 56, 28, 0, 3.6, 2).arr('run', 60, 58, 58, 50, 0, 3.6, 1);
+    }
+  },
+  circuit(g) {
+    for (let i = 0; i < 8; i++) { const a = (-90 + i * 45) * Math.PI / 180, b = (-90 + (i + 1) * 45) * Math.PI / 180, x = 60 + 44 * Math.cos(a), y = 40 + 29 * Math.sin(a);
+      g.cone(60 + 36 * Math.cos(a), 40 + 22 * Math.sin(a), 1).pl(x, y, 'a', i + 1).arr('run', x, y, 60 + 44 * Math.cos(b), 40 + 29 * Math.sin(b), -3, 4.4, 5); }
+    g.tx(60, 38, '40 Sekunden üben').tx(60, 45, '20 Sekunden wechseln');
+  },
+  ring(g, o) {
+    for (let i = 0; i < 10; i++) { const a = i * 36 * Math.PI / 180; g.pl(60 + 30 * Math.cos(a), 40 + 26 * Math.sin(a), o.lead && !i ? 't' : 'a'); }
+    if (o.t) g.pl(60, 40, 't', 'T');
+  },
+  spread(g, o) {
+    [[20, 22], [46, 22], [72, 22], [98, 22], [33, 42], [59, 42], [85, 42], [20, 62], [46, 62], [72, 62], [98, 62]].forEach(p => { g.pl(p[0], p[1]); if (o.ball) g.ball(p[0] + 3.6, p[1] + 2.6); });
+  },
+  lap(g, o) {
+    const v = o.v || 'aus', k = v === 'kurs' ? 'dri' : 'run';
+    g.box(10, 10, 100, 60, 'f').ln(60, 10, 60, 70).add('circle', { cx: 60, cy: 40, r: 9 }, 'sk-ln ring').cones([[10, 10], [110, 10], [110, 70], [10, 70]]);
+    g.arr(v === 'fahrt' ? 'shot' : k, 14, 6, 106, 6, 0, 0, 0).arr(k, 114, 14, 114, 66, 0, 0, 0).arr(v === 'fahrt' ? 'shot' : k, 106, 74, 14, 74, 0, 0, 0).arr(k, 6, 66, 6, 14, 0, 0, 0);
+    if (v === 'fahrt') g.arr('toss', 14, 66, 106, 14, 0, 0, 0).tx(60, 16, 'zügig').tx(102, 42, 'locker').tx(46, 54, 'Sprint').pls('a', [[20, 62], [27, 62], [20, 55]]);
+    else if (v === 'kurs') { [28, 36, 44, 52].forEach(x => g.pole(x, 6)); g.cone(84, 74, 1).tx(40, 16, 'Slalom').tx(100, 42, 'Tempo').tx(84, 66, 'Finte').pls('a', [[18, 60], [18, 52]]).ball(21.6, 62.6); }
+    else g.pls('a', [[20, 62], [27, 62], [20, 55], [27, 55]]);
+  },
+  ypsilon(g) {
+    g.cones([[60, 66], [60, 40], [28, 16], [92, 16]]).pl(60, 72, 'a', 'A').pl(53, 76).pl(60, 34, 'a', 'B').pl(22, 13, 'a', 'C').pl(98, 13, 'a', 'C').ball(63.6, 70)
+      .arr('pass', 60, 72, 60, 34, -3).arr('pass', 60, 34, 68, 56, -4, 4.2, 1.5).arr('run', 62, 72, 69, 59, 0, 4, 1).arr('pass', 70, 55, 98, 13, 0, 1.5).arr('dri', 98, 13, 104, 60, -8);
+  },
+  diamond(g) {
+    g.cones([[60, 66], [32, 40], [88, 40], [60, 14]]).pl(60, 72, 'a', 'A').pl(53, 76).pl(26, 40).pl(94, 40, 'a', 'B').pl(60, 8, 'a', 'C').ball(63.6, 70)
+      .arr('pass', 60, 72, 94, 40).arr('run', 60, 72, 70, 34, -6, 4.2, 1).arr('pass', 94, 40, 72, 32, 0, 4.2, 1.5).arr('pass', 70, 30, 60, 8, 0, 1.5).arr('dri', 60, 8, 26, 40, 6, 4.2, 5);
+  },
+  third(g) {
+    g.cones([[54, 8], [70, 8]], 1).pl(28, 66, 'a', 'A').pl(21, 71).pl(60, 38, 'a', 'B').pl(86, 52, 'a', 'C').ball(31.6, 64)
+      .arr('pass', 28, 66, 60, 38).arr('pass', 60, 38, 86, 52).arr('run', 28, 66, 44, 24, -8, 4.2, 1).arr('pass', 86, 52, 46, 22, 0, 4.2, 2).arr('dri', 45, 21, 62, 6, 0, 1.5, 1);
+  },
+  line3(g, o) {
+    [26, 56].forEach((y, i) => { g.pl(18, y).pl(60, y).pl(102, y).ball(21.6, y + 2.6).arr('pass', 18, y, 60, y).arr('pass', 60, y, 102, y, 0).arr('run', 60, y, 66, y - 7, -6, 3.6, 1); if (o.def && i) g.pl(60, y - 7, 'b'); });
+    if (o.def) g.pl(60, 19, 'b');
+  },
+  chain(g) {
+    g.box(8, 8, 104, 66, 'f').box(30, 8, 60, 18, 'pen').goal(60, 8, 'u', 1).pl(60, 12, 'k');
+    [[24, 34], [44, 30], [64, 31], [84, 35]].forEach(p => g.pl(p[0], p[1], 'b').arr('run', p[0], p[1], p[0] - 11, p[1] + 1, 0, 3.6, 1));
+    g.pls('a', [[14, 58], [37, 62], [60, 63], [83, 62], [106, 58]]).ball(17.6, 60.6).arr('pass', 37, 62, 14, 58).arr('pass', 60, 63, 37, 62).tx(60, 46, 'Die Kette schiebt zum Ball');
+  },
+  counter(g) {
+    g.field(12, 14, 96, 54).ln(60, 14, 60, 68).goal(12, 41, 'l', 1).goal(108, 41, 'r', 1).pl(16, 41, 'k').pl(104, 41, 'k').pls('a', [[32, 24], [36, 41], [32, 58]]).ball(39.6, 43.6).pls('b', [[78, 34], [82, 50]])
+      .arr('dri', 36, 41, 64, 41, 0).arr('run', 32, 24, 66, 22, 0).arr('run', 32, 58, 66, 60, 0).arr('pass', 64, 41, 86, 24, 0, 2, 2).tx(60, 9, '3 gegen 2, danach geht es in die andere Richtung').pls('a', [[114, 20], [114, 27]]).pls('b', [[6, 55], [6, 62]]);
+  },
+  throwin(g) {
+    g.box(8, 8, 104, 56, 'f').ln(8, 64, 112, 64, 'bar').pl(60, 71).ball(63, 68).pls('a', [[44, 46], [80, 44]]).pls('b', [[49, 40], [76, 38]])
+      .arr('run', 44, 46, 38, 34, 0, 3.6, 1).arr('run', 38, 33, 36, 56, 4, 1, 1).arr('toss', 60, 71, 38, 58, 4, 4.2, 2).arr('run', 80, 44, 102, 58, 0, 3.6, 1).arr('pass', 36, 58, 56, 60, 0, 3, 2);
+  },
+  shuttle(g) {
+    g.cones([[38, 40], [82, 40]]).pls('a', [[31, 40], [24, 40], [17, 40]]).pls('a', [[89, 40], [96, 40]]).ball(34.6, 37).arr('pass', 31, 40, 89, 40).arr('run', 31, 40, 102, 44, 14, 4.2, 2);
+  },
+  treasure(g) {
+    g.add('circle', { cx: 60, cy: 40, r: 10 }, 'sk-box zone'); [[56, 37], [62, 36], [65, 41], [59, 43], [54, 42], [60, 39.5]].forEach(p => g.ball(p[0], p[1]));
+    [[10, 10, 'a'], [92, 10, 'b'], [10, 56, 'b'], [92, 56, 'a']].forEach((c, i) => { g.box(c[0], c[1], 18, 14, 'zone').pl(c[0] + 6, c[1] + 7, c[2]).pl(c[0] + 13, c[1] + 7, c[2]); });
+    g.arr('run', 23, 17, 54, 36, 0, 3, 3).arr('dri', 66, 44, 96, 62, 0, 2, 3).arr('run', 98, 17, 68, 36, 0, 4, 3).arr('dri', 54, 44, 24, 62, 0, 2, 4);
+  },
+  trainers(g) {
+    g.field(14, 12, 92, 56).goal(14, 40, 'l').goal(106, 40, 'r').pls('a', [[26, 40], [36, 22], [36, 58], [52, 30], [52, 50], [64, 40]]).pls('t', [[82, 30, 'T'], [86, 50, 'T']]).ball(55.6, 32.6).arr('pass', 52, 30, 64, 40, 0).arr('dri', 64, 40, 100, 40, -5, 4.2, 3);
+  }
+};
+const SKMAP = { w01: ['lanes'], w02: ['lanes'], w03: ['pairs'], w04: ['tri'], w05: ['square', { v: 'klatsch' }], w06: ['rondo', { n: 4 }], w07: ['free', { v: 'cmd' }], w08: ['free', { v: 'nums' }], w09: ['free', { v: 'catch' }], w10: ['pairs', { v: 'shadow' }],
+  w11: ['game', { g: 'big', hand: 1, nok: 1, small: 1 }], w12: ['lanes', { v: 'ladder' }], w13: ['free', { v: 'gates' }], w14: ['free', { v: 'pairgates' }], w15: ['ring', { t: 1 }], w16: ['lanes', { end: 58, t: 'Start aus jeder Lage' }], w17: ['line3', {}], w18: ['game', { g: 'line', n: 3, small: 1 }],
+  w19: ['shot', { v: 'lay' }], w20: ['shuttle'], w21: ['spread', { ball: 1 }], w22: ['lanes', { t: 'von Lauf zu Lauf schneller' }], w23: ['lanes', { t: 'Laufen, Kraft und Balance, schnell laufen' }], w24: ['pairs', { v: 'toss', d: 26 }], w25: ['game', { j: 1, press: 1 }],
+  m01: ['game', { g: 'mini4', t: '4 mal 4 Minuten' }], m02: ['lap', { v: 'kurs' }], m03: ['lanes', { v: 'far' }], m04: ['lap', { v: 'fahrt' }], m05: ['square', { v: 'long' }], m06: ['zones3'], m07: ['lanes', { v: 'shuttle' }], m08: ['shot', { v: 'duel' }], m09: ['pairs', { v: 'color' }], m10: ['lanes', { v: 'slalom' }],
+  m11: ['lanes', { v: 'zig' }], m12: ['lanes', { v: 'fly' }], m13: ['circuit'], m14: ['lanes', { v: 'hurdle' }], m15: ['pairs', { v: 'core' }], m16: ['duel', { v: 'shield' }], m17: ['shot', { v: 'parc' }], m18: ['square', {}], m19: ['pairs', { v: 'jug' }], m20: ['ypsilon'],
+  m21: ['diamond'], m22: ['pairs', { v: 'sq', d: 84 }], m23: ['rondo', { n: 5, through: 1 }], m24: ['rondo', { n: 3, d: 1, s: 36 }], m25: ['third'], m26: ['pairs', { v: 'gate', d: 30 }], m27: ['line3', { def: 1 }], m28: ['duel', { v: 'feeder' }], m29: ['duel', { v: 'mini' }], m30: ['shot', { v: 'back' }],
+  m31: ['lanes', { v: 'feint' }], m32: ['duel', { v: 'gates' }], m33: ['shot', { v: '2v1' }], m34: ['shot', { v: 'wall' }], m35: ['shot', { v: 'feint' }], m36: ['shot', { v: 'cross' }], m37: ['shot', { v: 'solo' }], m38: ['game', { g: 'big', n: 3, nok: 1, shot: 1, small: 1 }], m39: ['shot', { v: 'volley' }], m40: ['shot', { v: 'chase' }],
+  m41: ['shot', { v: 'carousel' }], m42: ['game', { g: 'mini', n: 3, hand: 1, small: 1 }], m43: ['duel', { v: 'line' }], m44: ['duel', { v: '2v2' }], m45: ['chain'], m46: ['duel', { v: 'liga' }], m47: ['game', { g: 'mini4', n: 3, press: 1 }], m48: ['game', { press: 1 }], m49: ['counter'], m50: ['shot', { v: 'press' }],
+  m51: ['game', { jp: [[.03, .5], [.97, .5], [.5, .5]] }], m52: ['shot', { v: 'build' }], m53: ['game', { g: 'big', n: 5, z: 1 }], m54: ['three'], m55: ['game', { g: 'mini4', n: 5 }], m56: ['shot', { v: 'corner' }], m57: ['shot', { v: 'free' }], m58: ['throwin'], m59: ['game', { g: 'mini4' }], m60: ['shot', { v: 'over' }],
+  e01: ['game', { g: 'big', n: 6 }], e02: ['game', { g: 'big', n: 6, t: 'mit Tagesregel' }], e03: ['league'], e04: ['shot', { v: 'bar' }], e05: ['shot', { v: 'pen' }], e06: ['free', { v: 'king' }], e07: ['game', { n: 3, net: 1, small: 1 }], e08: ['shot', { v: 'zones' }], e09: ['game', { g: 'mini', n: 5 }], e10: ['game', { g: 'big', wait: 1 }],
+  e11: ['lap', {}], e12: ['ring', { lead: 1 }], e13: ['spread', {}], e14: ['pairs', { v: 'move' }], e15: ['spread', { ball: 1 }],
+  k01: ['free', { v: 'cmd' }], k02: ['free', { v: 'flip' }], k03: ['free', { v: 'cmd' }], k04: ['free', { v: 'tail' }], k05: ['game', { g: 'mini4', n: 3, small: 1 }], k06: ['treasure'], k07: ['free', { v: 'wood' }], k08: ['shot', { v: 'duel' }], k09: ['pairs', { v: 'kegel' }], k10: ['duel', { v: 'bridge' }],
+  k11: ['game', { g: 'line', n: 2, small: 1 }], k12: ['duel', { v: 'numbers' }], k13: ['game', { g: 'mini' }], k14: ['trainers'], k15: ['ring', { lead: 1 }] };
+function sketch(d) {
+  const m = SKMAP[d.id]; if (!m || !SK[m[0]]) return null;
+  const g = new Sk(); SK[m[0]](g, m[1] || {});
+  return h('figure', { class: 'sk-fig' }, g.svg('Skizze: ' + d.n), h('figcaption', { text: 'Durchgezogen: Pass · gestrichelt: Laufweg · Welle: Dribbling' }));
+}
+/* ---------- Geburtstage: kommen jedes Jahr wieder, mit Alter ---------- */
+const bdayOn = (b, y) => { const m = +b.date.slice(5, 7), d = +b.date.slice(8, 10); return y + '-' + pad(m) + '-' + pad(m === 2 && d === 29 && new Date(y, 2, 0).getDate() === 28 ? 28 : d); };   // 29. Februar: sonst am 28.
+const bdayNext = (b, from) => { const y = +from.slice(0, 4), d = bdayOn(b, y); return d < from ? bdayOn(b, y + 1) : d; };
+const bdayAge = (b, d) => b.noYear ? 0 : +d.slice(0, 4) - +b.date.slice(0, 4);
+const bdays = () => S.birthdays.filter(b => /^\d{4}-\d{2}-\d{2}$/.test(b.date || ''));
+function bdayEvents(d) {
+  const y = +d.slice(0, 4), out = [];
+  bdays().forEach(b => { const age = bdayAge(b, d); if (bdayOn(b, y) === d && (b.noYear || age >= 0)) out.push({ id: 'bd-' + b.id, title: b.title + (age > 0 ? ' wird ' + age : ' hat Geburtstag'), start: '', end: '', _time: 'Geburtstag', _c: 'rose', _open: () => openForm('birthday', b) }); });
+  return out;
+}
+const bdayList = () => { const t = today(); return bdays().map(b => { const d = bdayNext(b, t); return { b, d, age: bdayAge(b, d), n: dayDiff(d, t) }; }).sort((x, y) => x.d.localeCompare(y.d) || (x.b.title || '').localeCompare(y.b.title || '', 'de')); };
+const bdayRow = (x, pre) => h('div', { class: 'row' }, h('span', { class: 'ev-dot c-rose' }),
+  h('button', { type: 'button', class: 'row-main', id: pre + x.b.id, onclick: () => openForm('birthday', x.b) },
+    h('span', { class: 'row-title' + (x.n === 0 ? ' strong' : ''), text: x.b.title }),
+    h('span', { class: 'meta' }, h('span', { class: x.n === 0 ? 'sig' : 't', text: inDays(x.d) }), h('span', { text: fmt(x.d, { weekday: 'short', day: 'numeric', month: 'long' }) }), x.b.note ? h('span', { text: x.b.note }) : null)),
+  x.age > 0 ? h('span', { class: 'row-end' }, String(x.age), h('small', { text: x.n === 0 ? 'Jahre alt' : 'wird' })) : null);
+function birthdayView(bar) {
+  const list = bdayList(), next = list[0], groups = [];
+  list.forEach(x => { const k = x.d.slice(0, 7); if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, d: x.d, rows: [] }); groups[groups.length - 1].rows.push(x); });
+  const year = today().slice(0, 4);
+  return [
+    banner('rose', 'Geburtstage', next ? (next.n === 0 ? next.b.title + ' hat heute Geburtstag' : 'Als Nächstes: ' + next.b.title + ' ' + inDays(next.d)) : 'Damit du keinen mehr vergisst'), bar,
+    list.length ? panel('rose', 'Demnächst', list.length,
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'chip on', id: 'bd-add', text: 'Geburtstag eintragen', onclick: () => openForm('birthday') })),
+      groups.map(g => [h('p', { class: 'sub-title', text: fmt(g.d, g.k.slice(0, 4) === year ? { month: 'long' } : { month: 'long', year: 'numeric' }) }), g.rows.map(x => bdayRow(x, 'bd-'))]))
+      : h('section', { class: 'start pc c-rose' }, h('h2', { text: 'Wer hat wann Geburtstag?' }),
+        h('p', { text: 'Trag Name und Geburtsdatum ein. Der Tag steht dann jedes Jahr im Kalender, und Tagwerk rechnet aus, wie alt jemand wird.' }),
+        startRow('Ersten Geburtstag eintragen', 'Mit oder ohne Geburtsjahr', () => openForm('birthday'), 'bd-first', 'rose'))
+  ];
+}
+FORMS.birthday = { col: 'birthdays', name: 'Geburtstag', fresh_label: 'Geburtstag eintragen', nopin: true,
+  blank: () => ({ title: '', date: '', noYear: false, note: '' }),
+  fields: () => [{ k: 'title', label: 'Name', type: 'text' }, { k: 'date', label: 'Geburtsdatum', type: 'date' },
+    { k: 'noYear', label: 'Geburtsjahr unbekannt: Dann zählen nur Tag und Monat', type: 'check' }, { k: 'note', label: 'Notiz, zum Beispiel eine Geschenkidee (optional)', type: 'text' }],
+  out: v => !v.date ? 'Wähle das Geburtsdatum.' : !v.noYear && v.date > today() ? 'Das Geburtsdatum liegt in der Zukunft. Prüfe das Jahr oder setze den Haken bei „Geburtsjahr unbekannt“.'
+    : { title: v.title, date: v.date, noYear: !!v.noYear, note: v.note } };
 function buildField(f, v) {
   if (f.row) return h('div', { class: 'two', id: f.wrap, hidden: f.hidden }, f.row.map(x => buildField(x, v)));
   if (f.chips) return h('div', { class: 'chips', role: 'group', 'aria-label': 'Datum schnell wählen' }, f.opts.map((o, i) =>
@@ -2633,7 +3140,7 @@ $('#sheet-form').addEventListener('submit', e => {
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
 $('#sheet').addEventListener('close', endForm);
 $('#fab').addEventListener('click', () => {
-  const type = { kalender: 'event', routinen: 'routine', ziele: 'goal' }[route()] || 'task';
+  const type = route() === 'kalender' && ui.calMode === 'bday' ? 'birthday' : { kalender: 'event', routinen: 'routine', ziele: 'goal' }[route()] || 'task';
   openForm(type, null, startDefaults(type));
 });
 
@@ -2716,7 +3223,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.ins
 window.addEventListener('appinstalled', () => { ui.installEvt = null; syncInstall(); schedule(); toast('Tagwerk ist installiert.'); });
 
 /* ---------- Sicherung als Datei ---------- */
-const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'], goals: ['Ziel', 'Ziele'], shifts: ['Arbeitszeit', 'Arbeitszeiten'], grades: ['Note', 'Noten'], matches: ['Spiel', 'Spiele'], drills: ['eigene Übung', 'eigene Übungen'], sessions: ['Trainingseinheit', 'Trainingseinheiten'] };
+const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'], goals: ['Ziel', 'Ziele'], shifts: ['Arbeitszeit', 'Arbeitszeiten'], grades: ['Note', 'Noten'], matches: ['Spiel', 'Spiele'], drills: ['eigene Übung', 'eigene Übungen'], sessions: ['Trainingseinheit', 'Trainingseinheiten'], birthdays: ['Geburtstag', 'Geburtstage'] };
 const summary = data => COLS.filter(c => data[c].length).map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ') || 'noch nichts';
 const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 function fromDataURL(url) {
