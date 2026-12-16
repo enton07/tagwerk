@@ -1,10 +1,10 @@
 /* Tagwerk: hält die App auf dem Gerät vor, damit sie ohne Internet startet.
    Bei jeder neuen Fassung VERSION erhöhen, dann holen sich die Geräte die neuen Dateien. */
-const VERSION = 'tagwerk-12';
+const VERSION = 'tagwerk-13';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/michroma-400.woff2', 'fonts/jost-400.woff2', 'fonts/jost-500.woff2', 'fonts/jost-600.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/badge-96.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/status-96.png',
   'icons/n-cal.png', 'icons/n-task.png', 'icons/n-ball.png', 'icons/n-cake.png', 'icons/n-loop.png', 'icons/n-bell.png'
 ];
 
@@ -50,7 +50,7 @@ self.addEventListener('push', event => {
   // Alles ohne eigene Art (auch die Testnachricht) bekommt die Glocke. Das App-Symbol steht auf dem Handy schon links daneben, zweimal wäre doppelt.
   // In der eingeklappten Meldung ist neben Adresse und Uhrzeit nur Platz für rund ein Dutzend Zeichen, deshalb heißt die Testnachricht kurz.
   const title = d.g === 'test' ? 'Alles bereit' : (d.t || 'Tagwerk');
-  event.waitUntil(self.registration.showNotification(title, { body: d.b || '', tag: d.g || undefined, icon: 'icons/n-' + (kind || 'bell') + '.png', badge: 'icons/badge-96.png', vibrate: [90, 50, 90], data: { url: d.u || './' } }));
+  event.waitUntil(self.registration.showNotification(title, { body: d.b || '', tag: d.g || undefined, icon: 'icons/n-' + (kind || 'bell') + '.png', badge: 'icons/status-96.png', vibrate: [90, 50, 90], data: { url: d.u || './' } }));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
