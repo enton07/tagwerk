@@ -79,7 +79,7 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
 <aside class="side">
   <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 14 10l8.5 2-8.5 2-2 8.5-2-8.5-8.5-2L10 10z"/></svg>Tagwerk</div>
   <nav class="tabs" aria-label="Bereiche">
-    <a href="#heute" data-r="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Heute</span></a>
+    <a href="#heute" data-r="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11v7.5a1.5 1.5 0 0 1-1.5 1.5h-3.5v-5.5h-5V20H6a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Start</span></a>
     <a href="#aufgaben" data-r="aufgaben"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg><span>Aufgaben</span><span class="dot" id="dot" title="Aufgaben sind fällig" hidden></span></a>
     <a href="#kalender" data-r="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Kalender</span></a>
     <a href="#routinen" data-r="routinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12.5-3.5L19 9M19 4.5V9h-4.5M19 13a7 7 0 0 1-12.5 3.5L5 15M5 19.5V15h4.5"/></svg><span>Routinen</span></a>
@@ -246,6 +246,21 @@ section,.week,details.panel,.empty,.area-card{position:relative;margin:0 0 14px;
   .day-head{margin-bottom:14px}
 }
 
+/* Startseite: Angepinntes */
+.sec-label{font:400 10px/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:6px 8px 10px}
+.pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media (min-width:760px){.pins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.pins{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pin-card{display:flex;gap:10px;align-items:flex-start;min-width:0;min-height:96px;padding:12px 14px 12px;border-radius:8px 8px 22px 22px;border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--surface));box-shadow:0 2px 0 var(--line)}
+.pin-card .row-main{gap:3px;align-content:start}
+.pin-kind{font:400 9px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pin-card .row-title{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pin-card .meta{display:block;font-size:13.5px;line-height:1.3}
+.pin-hint{font-size:15px}
+.clip{display:inline-flex;align-items:center;gap:3px}
+.clip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin-btn[aria-pressed="true"]{background:var(--sun)!important;color:var(--on)}
+
 /* Kalender: Umschalter und Monat */
 .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
 .cal-bar .seg{flex:none;background:var(--surface);box-shadow:0 2px 0 var(--line)}
@@ -326,6 +341,7 @@ dialog[open]::backdrop{animation:fade .3s}
 .form[data-type="event"]{--c:var(--sky);--c-ink:var(--on)}.form[data-type="routine"]{--c:var(--olive);--c-ink:var(--on)}.form[data-type="project"]{--c:var(--apricot);--c-ink:var(--on)}.form[data-type="note"]{--c:var(--sun);--c-ink:var(--on)}
 .form::before{content:"";height:12px;margin:0 -20px 4px;background:var(--c);transition:background-color .25s}
 .sheet-head{display:flex;align-items:center;gap:10px}
+.form > *{min-width:0}
 .sheet-head h2{flex:1;font:400 17px/1.2 var(--display);margin:0}
 .sheet-head .icon-btn{background:var(--bg);box-shadow:0 3px 0 var(--line)}
 .seg{flex:1;min-width:0;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--bg)}
@@ -360,6 +376,23 @@ dialog[open]::backdrop{animation:fade .3s}
 .form > .link{justify-self:start}
 .form-err{margin:0;color:var(--signal-ink);font-weight:500}
 .form-note{margin:0;color:var(--muted)}
+.file-list{display:grid;gap:8px}
+.file-list:empty{display:none}
+.file{display:flex;align-items:center;gap:8px;min-width:0}
+.file-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 12px;border:2px solid var(--line);border-radius:14px;background:transparent;text-align:left;cursor:pointer;--ps:.98;--bs:1.01}
+.file-open svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.file-open span{flex:1;min-width:0}
+.file-open small{flex:none;font-size:13px;color:var(--muted)}
+.file .icon-btn{width:36px;height:36px;background:var(--bg);box-shadow:0 3px 0 var(--line)}
+.field > .chip{justify-self:start}
+#viewer{width:min(560px,100%)}
+#viewer[open]{display:grid;gap:14px;padding:18px 20px 22px}
+.viewer-head{display:flex;align-items:center;gap:10px}
+.viewer-head h2{flex:1;min-width:0;font:400 15px/1.3 var(--display);margin:0}
+#viewer img{display:block;max-width:100%;max-height:56vh;margin:0 auto;border-radius:14px;object-fit:contain}
+.viewer-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding-bottom:6px}
+.viewer-foot .btn{margin:0;text-decoration:none;text-align:center}
+.viewer-foot .link{margin-right:auto}
 .btn.wide{margin:0;width:100%}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .btn.ghost.press,.btn.ghost:active{transform:scale(.97);box-shadow:inset 0 0 0 2px var(--muted)}
@@ -377,6 +410,7 @@ dialog[open]::backdrop{animation:fade .3s}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:20px;background:var(--ink);color:var(--inv);font-size:15.5px;z-index:5;animation:toast .3s cubic-bezier(.2,.8,.2,1)}
 </style>
 <dialog id="sheet" aria-label="Eintrag"><form class="form" id="sheet-form" novalidate></form></dialog>
+<dialog id="viewer" aria-label="Datei"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
 </div>
@@ -448,7 +482,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 4;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 5;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -486,6 +520,64 @@ function setStatus() {
   note.hidden = !msg; note.textContent = msg;
 }
 window.addEventListener('storage', e => { if (e.key && e.key.indexOf(KEY) === 0) { load(); schedule(); } });
+
+/* ---------- Dateianhänge: liegen in der IndexedDB dieses Geräts, die Einträge merken sich nur Name, Art und Größe ---------- */
+const HAS_FILES = true, FILE_TYPES = ['task', 'event', 'note', 'project'], MAX_FILE = 25 * 1048576, MAX_BACKUP = 80 * 1048576;
+const CLIP = 'M20 11.5 12.6 19a5 5 0 0 1-7.1-7.1l7.8-7.8a3.3 3.3 0 0 1 4.7 4.7l-7.7 7.7a1.7 1.7 0 0 1-2.4-2.4l7-7';
+const FDB = {
+  open() { return this.p || (this.p = new Promise((res, rej) => { const r = indexedDB.open('tagwerk-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('files', mode), rq = fn(t.objectStore('files')); t.oncomplete = () => res(rq.result); t.onerror = t.onabort = () => rej(t.error); }); },
+  put(id, blob) { return this.tx('readwrite', st => st.put({ blob, at: Date.now() }, id)); },
+  async get(id) { const rec = await this.tx('readonly', st => st.get(id)); return rec ? rec.blob : null; },
+  del(id) { return this.tx('readwrite', st => st.delete(id)).catch(() => {}); },
+  all() { return this.tx('readonly', st => st.getAllKeys()).then(keys => this.tx('readonly', st => st.getAll()).then(recs => keys.map((k, i) => ({ id: k, at: recs[i].at || 0 })))); }
+};
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' kB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+const allFiles = () => { const out = []; for (const c of COLS) S[c].forEach(x => (x.files || []).forEach(f => out.push(f))); return out; };
+const filesField = () => [{ k: 'files', label: 'Dateien', type: 'files' }];
+const clipTag = x => (x.files || []).length ? h('span', { class: 'clip', title: pl(x.files.length, 'Datei', 'Dateien') }, svg(CLIP), String(x.files.length)) : null;
+const dropFiles = x => (x.files || []).forEach(f => FDB.del(f.id));
+async function gcFiles() {            // räumt Dateien weg, auf die kein Eintrag mehr zeigt (frühestens nach einem Tag, damit nichts Halbfertiges verschwindet)
+  try { const used = new Set(allFiles().map(f => f.id)), old = Date.now() - 864e5; (await FDB.all()).forEach(r => { if (!used.has(r.id) && r.at < old) FDB.del(r.id); }); } catch (e) { /* ohne Aufräumen geht es auch */ }
+}
+function filesBox() {
+  const list = h('div', { class: 'file-list', id: 'f-files' }), msg = h('p', { class: 'form-err', id: 'files-err', role: 'alert', hidden: true });
+  const draw = () => list.replaceChildren(...current.files.map(m => h('div', { class: 'file' },
+    h('button', { type: 'button', class: 'file-open', id: 'file-' + m.id, onclick: () => openFile(m) }, svg(CLIP), h('span', { class: 'one-line', text: m.name }), h('small', { text: fmtSize(m.size) })),
+    h('button', { type: 'button', class: 'icon-btn', id: 'file-x-' + m.id, 'aria-label': m.name + ' entfernen', onclick: () => { current.files = current.files.filter(x => x.id !== m.id); current.removed.push(m.id); draw(); } }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11')))));
+  const input = h('input', { type: 'file', id: 'files-input', multiple: true, hidden: true, onchange: async e => {
+    const st = current, picked = [...e.target.files]; msg.hidden = true; e.target.value = '';
+    for (const file of picked) {
+      if (file.size > MAX_FILE) { msg.textContent = '„' + file.name + '“ ist größer als 25 MB und wurde nicht angehängt.'; msg.hidden = false; continue; }
+      const id = uid();
+      try { await FDB.put(id, file); } catch (x) { msg.textContent = 'Die Datei ließ sich nicht speichern. Der Speicher dieses Geräts ist voll oder gesperrt.'; msg.hidden = false; break; }
+      if (current !== st) { FDB.del(id); break; }
+      st.files.push({ id, name: file.name || 'Datei', type: file.type || '', size: file.size }); st.added.push(id); draw();
+    }
+  } });
+  draw();
+  return h('div', { class: 'field' }, h('span', { text: 'Dateien' }), list, msg, input, h('button', { type: 'button', class: 'chip', id: 'files-add', text: 'Datei anhängen', onclick: () => input.click() }));
+}
+let viewerUrl = '';
+async function openFile(m) {
+  let blob = null; try { blob = await FDB.get(m.id); } catch (e) { blob = null; }
+  if (!blob) { toast('Diese Datei liegt nicht mehr auf dem Gerät.'); return; }
+  if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+  const file = new File([blob], m.name, { type: m.type || blob.type || 'application/octet-stream' }), v = $('#viewer');
+  viewerUrl = URL.createObjectURL(file);
+  let canShare = false; try { canShare = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+  v.replaceChildren(...[
+    h('div', { class: 'viewer-head' }, h('h2', { class: 'one-line', text: m.name }),
+      h('button', { type: 'button', class: 'icon-btn', id: 'viewer-close', 'aria-label': 'Schließen', onclick: () => v.close() }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
+    /^image\//.test(file.type) ? h('img', { src: viewerUrl, alt: m.name }) : h('p', { class: 'form-note', text: fmtSize(m.size) + (m.type ? ' · ' + m.type : '') }),
+    h('div', { class: 'viewer-foot' },
+      canShare ? h('button', { type: 'button', class: 'link', id: 'viewer-share', text: 'Teilen', onclick: () => { navigator.share({ files: [file], title: m.name }).catch(() => {}); } }) : null,
+      h('a', { class: 'btn ghost', id: 'viewer-open', href: viewerUrl, target: '_blank', rel: 'noopener', text: 'Öffnen' }),
+      h('a', { class: 'btn', id: 'viewer-save', href: viewerUrl, download: m.name, text: 'Herunterladen' }))
+  ].filter(Boolean));
+  if (!v.open) v.showModal();
+}
+$('#viewer').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 /* ---------- Fachlogik ---------- */
 /* Terminserien. Ältere Einträge mit weekly:true gelten weiter als „jede Woche am Wochentag des Datums“. */
@@ -570,7 +662,7 @@ function taskRow(t, opts) {
     t.time && !o.hideDue ? h('span', { class: 't', text: t.time }) : null,
     t.prio ? h('span', { class: 'sig', text: 'wichtig' }) : null,
     t.projectId && !o.hideProj && projName(t.projectId) ? h('span', { text: projName(t.projectId) }) : null,
-    o.hideArea ? null : areaTag(t));
+    o.hideArea ? null : areaTag(t), clipTag(t));
   return h('div', { class: 'row' + (t.done ? ' is-done' : '') },
     h('input', { type: 'checkbox', class: 'check', id: (o.pre || '') + 't-' + t.id, checked: !!t.done, 'aria-label': 'Erledigt: ' + t.title, onchange: toggleTask(t) }),
     h('button', { type: 'button', class: 'row-main', id: (o.pre || '') + 'tb-' + t.id, onclick: () => openForm('task', t) },
@@ -614,7 +706,7 @@ function eventRow(e, d, pre, showDate) {
     h('button', { type: 'button', class: 'row-main', id: pre + 'e-' + d + '-' + e.id, onclick: () => openForm('event', e, null, d) },
       h('span', { class: 'row-title', text: e.title }),
       h('span', { class: 'meta' }, showDate ? h('span', { text: dueLabel(d) }) : null, h('span', { class: 't', text: evTime(e) }),
-        repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e))));
+        repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e), clipTag(e))));
 }
 function startPanel() {
   const d = today(), row = startRow;
@@ -637,6 +729,47 @@ function twoStep(text, ask, cls, fn) {
   return b;
 }
 
+/* ---------- Angepinntes: jede Art von Eintrag kann auf die Startseite ---------- */
+const PIN = 'M9.5 4h5l-.8 5.2 3.3 3V14H7v-1.8l3.3-3zM12 14v6';
+const KIND = { task: ['Aufgabe', 'teal', 'tasks'], event: ['Termin', 'sky', 'events'], routine: ['Routine', 'olive', 'routines'], project: ['Projekt', 'apricot', 'projects'], note: ['Notiz', 'sun', 'notes'], area: ['Bereich', 'teal', 'areas'] };
+function pinned() {
+  const out = [];
+  for (const type in KIND) S[KIND[type][2]].forEach(x => { if (x.pin) out.push({ type, x }); });
+  return out.sort((a, b) => a.x.pin - b.x.pin);
+}
+const inDays = d => { const n = Math.round((parse(d) - parse(today())) / 864e5); return n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen'; };
+let pendingArea = '';
+function goArea(id) { if (route() === 'bereiche') { ui.area = id; $('#main').scrollTop = 0; schedule(); } else { pendingArea = id; location.hash = '#bereiche'; } }
+function pinCard(p) {
+  const x = p.x, d = today(), kind = KIND[p.type];
+  let color = p.type === 'area' ? areaColor({ areaId: x.id }, 'teal') : areaColor(x, kind[1]), info = '', check = null, done = false, open = () => openForm(p.type, x);
+  if (p.type === 'task') {
+    const late = !x.done && x.due && x.due < d; done = !!x.done;
+    info = done ? 'erledigt' : x.due ? (late ? 'überfällig seit ' : 'fällig ') + dueLabel(x.due) + (x.time ? ' ' + x.time : '') : 'ohne Datum';
+    check = h('input', { type: 'checkbox', class: 'check', id: 'pin-t-' + x.id, checked: done, 'aria-label': 'Erledigt: ' + x.title, onchange: toggleTask(x) });
+  } else if (p.type === 'event') {
+    const n = upcoming(e => e.id === x.id, 400, 1)[0];
+    info = n ? inDays(n.d) + ' · ' + fmt(n.d, { weekday: 'short', day: 'numeric', month: 'short' }) + (x.start ? ' ' + x.start : '') : 'vorbei';
+    open = () => openForm('event', x, null, n ? n.d : null);
+  } else if (p.type === 'routine') {
+    const st = x.steps || [], m = marks(x, d);
+    if (sched(x, d)) {
+      done = rDone(x, d); info = done ? 'heute erledigt' : st.length ? st.filter(q => m.includes(q.id)).length + ' von ' + pl(st.length, 'Schritt', 'Schritten') : 'heute offen';
+      check = h('input', { type: 'checkbox', class: 'check', id: 'pin-r-' + x.id, checked: done, 'aria-label': 'Routine erledigt: ' + x.title, onchange: e => setRoutine(x, d, e.target.checked) });
+    } else info = 'heute nicht geplant';
+  } else if (p.type === 'project') {
+    const ts = S.tasks.filter(t => t.projectId === x.id); info = ts.length ? ts.filter(t => t.done).length + ' von ' + ts.length + ' erledigt' : 'noch keine Aufgaben';
+  } else if (p.type === 'note') info = x.body && x.body !== x.title ? x.body.replace(/\s+/g, ' ').slice(0, 80) : '';
+  else {
+    const f = inArea(x.id), n = S.tasks.filter(t => !t.done && f(t)).length, nx = upcoming(f, 30, 1)[0];
+    info = [n ? pl(n, 'Aufgabe offen', 'Aufgaben offen') : '', nx ? inDays(nx.d) + ': ' + nx.e.title : ''].filter(Boolean).join(' · ') || 'noch leer';
+    open = () => goArea(x.id);
+  }
+  return h('div', { class: 'pin-card c-' + color + (done ? ' is-done' : '') }, check,
+    h('button', { type: 'button', class: 'row-main', id: 'pin-' + p.type + '-' + x.id, onclick: open },
+      h('span', { class: 'pin-kind', text: kind[0] }), h('span', { class: 'row-title', text: x.title }), info ? h('span', { class: 'meta', text: info }) : null));
+}
+
 /* ---------- Ansichten ---------- */
 function viewHeute() {
   const d = today(), now = nowHM();
@@ -654,7 +787,7 @@ function viewHeute() {
     if (!placed && it.time && it.time > now) { rows.push(nowRow()); placed = true; }
     if (it.e) {
       const e = it.e, past = (e.end || e.start || '99') < now;
-      const meta = h('span', { class: 'meta' }, e.end ? h('span', { class: 't', text: 'bis ' + e.end }) : null, repLabel(e) ? h('span', { text: repLabel(e) }) : null, areaTag(e));
+      const meta = h('span', { class: 'meta' }, e.end ? h('span', { class: 't', text: 'bis ' + e.end }) : null, repLabel(e) ? h('span', { text: repLabel(e) }) : null, areaTag(e), clipTag(e));
       rows.push(h('div', { class: 'tl-row ev c-' + areaColor(e, 'sky') + (past ? ' past' : '') },
         h('span', { class: 'tl-time', text: e.start || 'Tag' }), h('span', { class: 'tl-dot' }),
         h('div', { class: 'tl-body' }, h('button', { type: 'button', class: 'row-main', id: 'h-eb-' + e.id, onclick: () => openForm('event', e, null, d) },
@@ -687,6 +820,11 @@ function viewHeute() {
   const right = [list.length ? panel('teal', 'Aufgaben', list.filter(t => !t.done).length, list.map(t => taskRow(t, { pre: 'h-', hideDue: t.due === d }))) : null,
     rs.length ? panel('olive', 'Routinen', rd + '/' + rs.length, rs.map(r => routineBlock(r, d, 'h-'))) : null].filter(Boolean);
   ui.wide = !!(left && right.length);
+  const pins = pinned();
+  if (pins.length) out.push(h('h2', { class: 'sec-label', text: 'Angepinnt' }), h('div', { class: 'pins' }, pins.map(pinCard)));
+  else if (!COLS.every(c => !S[c].length) && pref('pinHint', 'on') !== 'off') out.push(h('p', { class: 'empty pin-hint' },
+    'Tipp: Öffne einen Eintrag und tippe oben auf die Pinnnadel. Dann liegt er hier auf deiner Startseite. ',
+    h('button', { type: 'button', class: 'link', id: 'pin-hint-off', text: 'Verstanden', onclick: () => { setPref('pinHint', 'off'); schedule(); } })));
   if (COLS.every(c => !S[c].length)) out.push(startPanel());
   else if (!left && !right.length) out.push(empty('Heute ist frei. Mit dem Plus planst du etwas ein.'));
   else if (ui.wide) out.push(h('div', { class: 'cols' }, h('div', null, left), h('div', null, right)));
@@ -819,7 +957,7 @@ const noteRow = n => h('div', { class: 'row' },
   h('button', { type: 'button', class: 'row-main', id: 'n-' + n.id, onclick: () => openForm('note', n) },
     h('span', { class: 'row-title', text: n.title }),
     n.body && n.body !== n.title ? h('span', { class: 'meta one-line', style: 'display:block', text: n.body.replace(/\s+/g, ' ').slice(0, 160) }) : null,
-    n.projectId && projName(n.projectId) ? h('span', { class: 'meta', text: projName(n.projectId) }) : null));
+    n.projectId && projName(n.projectId) || clipTag(n) ? h('span', { class: 'meta' }, n.projectId && projName(n.projectId) ? h('span', { text: projName(n.projectId) }) : null, clipTag(n)) : null));
 const inArea = id => x => id === 'none' ? !areaOf(x) : x.areaId === id;
 
 function viewBereiche() {
@@ -878,7 +1016,7 @@ const FORMS = {
     fields: v => [{ k: 'title', label: 'Was ist zu tun?', type: 'text' },
       { row: [{ k: 'due', label: 'Fällig am', type: 'date' }, { k: 'time', label: 'Uhrzeit', type: 'time' }] },
       { chips: 'due', opts: [['Heute', () => today()], ['Morgen', () => addDays(today(), 1)], ['Nächste Woche', () => addDays(weekStart(today()), 7)]] }]
-      .concat(areaField(), [{ more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }]),
+      .concat(areaField(), filesField(), [{ more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }]),
     out: v => ({ title: v.title, due: v.due, time: v.time, prio: v.important ? 1 : 0, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), note: v.note }),
     fresh: { done: false, doneAt: 0 } },
   event: { col: 'events', name: 'Termin', blank: () => ({ title: '', date: today(), start: '', end: '', repeat: 'none', days: [], until: '', areaId: '', note: '' }),
@@ -892,7 +1030,7 @@ const FORMS = {
         } },
       { k: 'days', label: 'An diesen Wochentagen', type: 'days', value: isWeekly(rep) ? repDays(v) : [], wrap: 'wrap-days', hidden: !isWeekly(rep) },
       { k: 'until', label: 'Endet am (optional)', type: 'date', wrap: 'wrap-until', hidden: rep === 'none' }]
-      .concat(areaField(), [{ more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }]); },
+      .concat(areaField(), filesField(), [{ more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }]); },
     out: v => {
       if (!v.date) return 'Wähle ein Datum für den Termin.';
       if (v.start && v.end && v.end < v.start) return 'Das Ende liegt vor dem Beginn. Passe die Uhrzeiten an.';
@@ -917,10 +1055,10 @@ const FORMS = {
     }, fresh: { log: {} } },
   project: { col: 'projects', name: 'Projekt', blank: () => ({ title: '', note: '', closed: false, areaId: '' }),
     fields: (v, item) => [{ k: 'title', label: 'Name des Projekts', type: 'text' }, { k: 'note', label: 'Ziel (optional)', type: 'textarea' }]
-      .concat(areaField(), item ? [{ k: 'closed', label: 'Abgeschlossen', type: 'check' }] : []),
+      .concat(areaField(), filesField(), item ? [{ k: 'closed', label: 'Abgeschlossen', type: 'check' }] : []),
     out: v => ({ title: v.title, note: v.note, closed: !!v.closed, areaId: v.areaId || '' }) },
   note: { col: 'notes', name: 'Notiz', blank: () => ({ title: '', body: '', projectId: '', areaId: '' }),
-    fields: () => [{ k: 'title', label: 'Titel (optional)', type: 'text', optional: true }, { k: 'body', label: 'Text', type: 'textarea', rows: 8 }].concat(areaField(), projField()),
+    fields: () => [{ k: 'title', label: 'Titel (optional)', type: 'text', optional: true }, { k: 'body', label: 'Text', type: 'textarea', rows: 8 }].concat(areaField(), projField(), filesField()),
     out: v => {
       const title = v.title || v.body.split('\n')[0].slice(0, 60).trim();
       return title ? { title, body: v.body, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), updated: Date.now() } : 'Schreib einen Titel oder etwas Text.';
@@ -934,6 +1072,7 @@ function buildField(f, v) {
   if (f.chips) return h('div', { class: 'chips', role: 'group', 'aria-label': 'Datum schnell wählen' }, f.opts.map((o, i) =>
     h('button', { type: 'button', class: 'chip', id: 'chip-' + f.chips + '-' + i, text: o[0], onclick: () => { document.getElementById('f-' + f.chips).value = o[1](); } })));
   if (f.more) return h('details', { class: 'more', open: f.open }, h('summary', { text: 'Mehr' }), h('div', { class: 'body' }, f.more.map(x => buildField(x, v))));
+  if (f.type === 'files') return filesBox();
   const id = 'f-' + f.k, val = f.value != null ? f.value : v[f.k];
   if (f.type === 'check') return h('label', { class: 'inline' }, h('input', { type: 'checkbox', class: 'check sq', id, checked: !!val }), h('span', { text: f.label }));
   if (f.type === 'days') return h('div', { class: 'field', role: 'group', 'aria-label': f.label, id: f.wrap, hidden: f.hidden }, h('span', { text: f.label }),
@@ -956,7 +1095,7 @@ function buildField(f, v) {
 function readField(f, out) {
   if (f.row) return f.row.forEach(x => readField(x, out));
   if (f.more) return f.more.forEach(x => readField(x, out));
-  if (f.chips) return;
+  if (f.chips || f.type === 'files') return;
   const id = 'f-' + f.k;
   if (f.type === 'check') out[f.k] = document.getElementById(id).checked;
   else if (f.type === 'days') out[f.k] = WD.map((_, i) => i).filter(i => document.getElementById(id + '-' + i).checked);
@@ -981,40 +1120,57 @@ function openForm(type, item, defaults, occ) {
   const def = FORMS[type], v = Object.assign(def.blank(), defaults || {}, item || {});
   const fields = def.fields(v, item), form = $('#sheet-form'), err = h('p', { class: 'form-err', id: 'form-err', role: 'alert', hidden: true });
   const series = type === 'event' && !!item && repOf(item) !== 'none';
-  current = { type, item, fields, err, v };
+  const prev = current && !current.item && !item && !current.saved ? current : null;          // Wechsel der Art im selben neuen Eintrag: Pin und Dateien bleiben
+  current = { type, item, fields, err, v, pin: prev ? prev.pin : (item && item.pin) || 0, files: prev ? prev.files : (v.files || []).slice(), added: prev ? prev.added : [], removed: prev ? prev.removed : [] };
   form.dataset.type = type;
+  const togglePin = btn => {
+    const on = !current.pin; current.pin = on ? Date.now() : 0; btn.setAttribute('aria-pressed', String(on));
+    if (on) setPref('pinHint', 'off');
+    if (item) { patch(def.col, item.id, { pin: current.pin }); toast(on ? 'Angepinnt. Du findest es auf der Startseite.' : 'Nicht mehr angepinnt.'); }
+  };
   const switchTo = t => { const el = document.getElementById('f-title'); openForm(t, null, Object.assign(startDefaults(t), { title: el ? el.value : '' })); };
   form.replaceChildren(...[
     h('div', { class: 'sheet-head' },
-      item || type === 'area' ? h('h2', { text: item ? def.name : 'Neuer Bereich' })
-           : h('div', { class: 'seg', role: 'group', 'aria-label': 'Was möchtest du anlegen?' }, TYPES.map(t =>
-               h('button', { type: 'button', id: 'type-' + t[0], 'aria-pressed': String(t[0] === type), text: t[1], onclick: () => { if (t[0] !== type) switchTo(t[0]); } }))),
+      h('h2', { text: item ? def.name : type === 'area' ? 'Neuer Bereich' : 'Neuer Eintrag' }),
+      h('button', { type: 'button', class: 'icon-btn pin-btn', id: 'form-pin', 'aria-pressed': String(!!current.pin), 'aria-label': 'Auf der Startseite anpinnen', title: 'Auf der Startseite anpinnen', onclick: e => togglePin(e.currentTarget) }, svg(PIN)),
       h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
+    !item && type !== 'area' ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Was möchtest du anlegen?' }, TYPES.map(t =>
+      h('button', { type: 'button', id: 'type-' + t[0], 'aria-pressed': String(t[0] === type), text: t[1], onclick: () => { if (t[0] !== type) switchTo(t[0]); } }))) : null,
     series ? h('p', { class: 'form-note', id: 'form-series', text: 'Dieser Termin wiederholt sich. Änderungen gelten für die ganze Serie.' }) : null,
     fields.map(f => buildField(f, v)), err,
     series && occ ? h('button', { type: 'button', class: 'link', id: 'form-skip', text: 'Nur am ' + fmt(occ, { day: 'numeric', month: 'numeric' }) + ' ausfallen lassen', onclick: () => {
       patch('events', item.id, { skip: (item.skip || []).concat(occ) }); closeForm(); toast('Der Termin am ' + fmt(occ, { day: 'numeric', month: 'long' }) + ' fällt aus. Die Serie bleibt bestehen.'); } }) : null,
     h('div', { class: 'form-foot' },
-      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { remove(def.col, item.id); if (type === 'area') ui.area = ''; closeForm(); }) : null,
+      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { dropFiles(item); remove(def.col, item.id); if (type === 'area') ui.area = ''; closeForm(); }) : null,
       h('button', { type: 'submit', class: 'btn', id: 'form-save', text: 'Speichern' }))
   ].flat(Infinity).filter(Boolean));
   const dlg = $('#sheet');
   if (!dlg.open) dlg.showModal();
-  if (!item) { const first = form.querySelector('input[type="text"],textarea'); if (first) first.focus(); }
+  // Nur mit Maus und Tastatur springt die Schreibmarke gleich ins erste Feld. Auf dem Handy bliebe sonst bei jedem Plus die Tastatur offen.
+  if (!item && matchMedia('(hover: hover) and (pointer: fine)').matches) { const first = form.querySelector('input[type="text"],textarea'); if (first) first.focus(); }
+  else if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && form.contains(document.activeElement)) document.activeElement.blur();
 }
-function closeForm() { const dlg = $('#sheet'); if (dlg.open) dlg.close(); current = null; }
+function endForm() {                 // beim Abbrechen verschwinden Dateien wieder, die nur für diesen Entwurf gespeichert wurden
+  if (current && !current.saved && HAS_FILES) current.added.forEach(id => FDB.del(id));
+  current = null;
+}
+function closeForm() { const dlg = $('#sheet'); endForm(); if (dlg.open) dlg.close(); }
 $('#sheet-form').addEventListener('submit', e => {
   e.preventDefault(); if (!current) return;
   const def = FORMS[current.type], v = Object.assign({}, current.v); current.fields.forEach(f => readField(f, v));
   const titleField = current.fields.find(f => f.k === 'title');
   const data = (!v.title && titleField && !titleField.optional) ? 'Gib einen Titel ein.' : def.out(v, current.item);
   if (typeof data === 'string') { current.err.textContent = data; current.err.hidden = false; return; }
+  const keeps = FILE_TYPES.includes(current.type);
+  if (keeps) data.files = current.files.slice();
   if (current.item) patch(def.col, current.item.id, data);
-  else if (!add(def.col, Object.assign({}, def.fresh || {}, data))) return;
+  else if (!add(def.col, Object.assign({}, def.fresh || {}, data, { pin: current.pin }))) return;
+  if (HAS_FILES) (keeps ? current.removed : current.removed.concat(current.added)).forEach(id => FDB.del(id));
+  current.saved = true;
   closeForm();
 });
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
-$('#sheet').addEventListener('close', () => { current = null; });
+$('#sheet').addEventListener('close', endForm);
 $('#fab').addEventListener('click', () => {
   const type = { kalender: 'event', routinen: 'routine' }[route()] || 'task';
   openForm(type, null, startDefaults(type));
@@ -1100,16 +1256,26 @@ window.addEventListener('appinstalled', () => { ui.installEvt = null; syncInstal
 /* ---------- Sicherung als Datei ---------- */
 const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'] };
 const summary = data => COLS.map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ');
-function exportBackup() {
-  const blob = new Blob([JSON.stringify({ app: 'tagwerk', version: 1, exported: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
+const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+function fromDataURL(url) {
+  const i = url.indexOf(','), bin = atob(url.slice(i + 1)), bytes = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+  return new Blob([bytes], { type: (url.slice(5, i).split(';')[0]) || 'application/octet-stream' });
+}
+const filesTotal = () => allFiles().reduce((n, f) => n + (f.size || 0), 0);
+async function exportBackup() {
+  const list = allFiles(), tooBig = filesTotal() > MAX_BACKUP, files = {};
+  if (!tooBig) for (const f of list) { try { const blob = await FDB.get(f.id); if (blob) files[f.id] = await toDataURL(blob); } catch (e) { /* diese Datei fehlt dann in der Sicherung */ } }
+  const blob = new Blob([JSON.stringify({ app: 'tagwerk', version: 2, exported: new Date().toISOString(), data: S, files }, null, 1)], { type: 'application/json' });
   const url = URL.createObjectURL(blob), a = h('a', { href: url, download: 'tagwerk-sicherung-' + today() + '.json' });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-  toast('Sicherung gespeichert. Sie liegt bei deinen Downloads.');
+  toast(tooBig ? 'Sicherung gespeichert, aber ohne Anhänge: Zusammen sind sie größer als 80 MB.' : 'Sicherung gespeichert. Sie liegt bei deinen Downloads.');
 }
 function openBackup() {
   current = null;
   const form = $('#sheet-form'); form.dataset.type = 'note';
-  const info = h('p', { class: 'form-note', id: 'backup-info', text: 'Eine Sicherungsdatei schützt deine Einträge, falls du das Gerät wechselst oder die App-Daten löschst. Jetzt gespeichert: ' + summary(S) + '.' });
+  const info = h('p', { class: 'form-note', id: 'backup-info', text: 'Eine Sicherungsdatei schützt deine Einträge, falls du das Gerät wechselst oder die App-Daten löschst. Jetzt gespeichert: ' + summary(S) + '.'
+      + (allFiles().length ? ' Dazu ' + pl(allFiles().length, 'Anhang', 'Anhänge') + ' (' + fmtSize(filesTotal()) + ')' + (filesTotal() > MAX_BACKUP ? ', die für die Sicherung zu groß sind.' : ', die mitgesichert werden.') : '') });
   const err = h('p', { class: 'form-err', id: 'backup-err', role: 'alert', hidden: true });
   const apply = h('button', { type: 'button', class: 'btn wide', id: 'backup-apply', hidden: true, text: 'Jetzt einspielen' });
   const file = h('input', { type: 'file', id: 'backup-file', accept: 'application/json,.json', hidden: true, onchange: e => {
@@ -1123,7 +1289,16 @@ function openBackup() {
       const data = {}; for (const c of COLS) data[c] = clean(obj.data[c]);
       info.textContent = 'Die Datei enthält ' + summary(data) + '. Beim Einspielen ersetzt sie alle Einträge, die jetzt auf diesem Gerät liegen.';
       apply.hidden = false;
-      apply.onclick = () => { for (const c of COLS) { S[c] = data[c]; save(c); } ui.frac = -1; closeForm(); schedule(); toast('Sicherung eingespielt.'); };
+      const blobs = obj.files && typeof obj.files === 'object' ? obj.files : {};
+      apply.onclick = async () => {
+        apply.textContent = 'Wird eingespielt …';
+        for (const c of COLS) data[c].forEach(x => { if (Array.isArray(x.files)) x.files = x.files.filter(f => f && typeof f.id === 'string'); });
+        for (const c of COLS) for (const x of data[c]) for (const f of (x.files || [])) {
+          if (typeof blobs[f.id] === 'string' && blobs[f.id].indexOf('data:') === 0) { try { await FDB.put(f.id, fromDataURL(blobs[f.id])); } catch (e) { /* Datei fehlt dann */ } }
+        }
+        for (const c of COLS) { S[c] = data[c]; save(c); }
+        ui.frac = -1; closeForm(); schedule(); toast('Sicherung eingespielt.');
+      };
     };
     rd.readAsText(f); e.target.value = '';
   } });
@@ -1131,7 +1306,7 @@ function openBackup() {
     h('div', { class: 'sheet-head' }, h('h2', { text: 'Sicherung' }),
       h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
     info, err, file,
-    h('button', { type: 'button', class: 'btn wide', id: 'backup-save', text: 'Sicherung herunterladen', onclick: exportBackup }),
+    h('button', { type: 'button', class: 'btn wide', id: 'backup-save', text: 'Sicherung herunterladen', onclick: e => { const b = e.currentTarget; b.textContent = 'Sicherung wird erstellt …'; exportBackup().finally(() => { b.textContent = 'Sicherung herunterladen'; }); } }),
     h('button', { type: 'button', class: 'btn wide ghost', id: 'backup-load', text: 'Sicherung einspielen …', onclick: () => file.click() }),
     apply);
   const dlg = $('#sheet'); if (!dlg.open) dlg.showModal();
@@ -1142,13 +1317,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; ui.area = ''; render(); });
+window.addEventListener('hashchange', () => { $('#main').scrollTop = 0; ui.area = pendingArea; pendingArea = ''; render(); });
 document.querySelector('.tabs a[data-r="bereiche"]').addEventListener('click', () => { if (route() === 'bereiche' && ui.area) { ui.area = ''; $('#main').scrollTop = 0; schedule(); } });
 setInterval(() => { if (route() === 'heute' || route() === 'kalender') schedule(); }, 60000);
 load();
 setStatus();
 syncInstall();
 render();
+setTimeout(gcFiles, 4000);
 })();
 </script>
 </body>
