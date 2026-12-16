@@ -48,7 +48,8 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
 .row-main,.cal,.start-row,.step,.inline{--ps:.975;--bs:1.012}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
-.btn,.fab,.tabs a,.chip,.seg button,.icon-btn,.install{position:relative;overflow:hidden}
+.btn,.fab,.chip,.seg button,.icon-btn,.install{position:relative;overflow:hidden}
+.tabs a{position:relative;transition:transform .12s cubic-bezier(.3,.7,.4,1)}
 
 .app{height:100%;display:flex;flex-direction:column}
 .side{order:2;padding:0 12px 12px}
@@ -398,6 +399,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
+const APP_VERSION = 3;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const COLS = ['tasks', 'events', 'routines', 'projects', 'notes'];
 const KEY = 'tagwerk.v1.';
 const S = { tasks: [], events: [], routines: [], projects: [], notes: [] };
@@ -590,7 +592,7 @@ function viewHeute() {
   else out.push(left || right);
   if (ui.installEvt && !ui.installHidden) out.splice(1, 0, installPanel());
   out.push(h('p', { class: 'foot' }, 'Deine Einträge liegen nur auf diesem Gerät. ',
-    h('button', { type: 'button', class: 'link', id: 'open-backup', text: 'Daten sichern', onclick: openBackup })));
+    h('button', { type: 'button', class: 'link', id: 'open-backup', text: 'Daten sichern', onclick: openBackup }), h('span', { id: 'app-version', text: ' · Version ' + APP_VERSION })));
   return out;
 }
 
@@ -837,7 +839,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Drücken: nachgeben, kurz halten, zurückfedern; Welle auf den Knöpfen ---------- */
-const PRESSABLE = 'button,.tabs a,.check,.step,.inline', RIPPLE = '.btn,.fab,.tabs a,.chip,.seg button,.icon-btn,.install';
+const PRESSABLE = 'button,.tabs a,.check,.step,.inline', RIPPLE = '.btn,.fab,.chip,.seg button,.icon-btn,.install';
 let pressed = null, pressAt = 0;
 function ripple(el, e) {
   const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, i = document.createElement('i');
