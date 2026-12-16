@@ -57,7 +57,9 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
 .brand svg{width:18px;height:18px;fill:var(--sun)}
 .tabs{display:flex;gap:2px;padding:6px;border-radius:28px;background:var(--dock);box-shadow:0 8px 24px rgba(10,20,32,.25)}
 .tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border-radius:22px;font-size:11.5px;font-weight:500;color:var(--dock-muted);text-decoration:none}
-.tabs a[data-r="heute"]{--c:var(--sun);--c-ink:var(--on)}.tabs a[data-r="aufgaben"]{--c:var(--teal);--c-ink:var(--teal-ink)}.tabs a[data-r="kalender"]{--c:var(--sky);--c-ink:var(--on)}.tabs a[data-r="routinen"]{--c:var(--olive);--c-ink:var(--on)}.tabs a[data-r="bereiche"]{--c:var(--apricot);--c-ink:var(--on)}
+.tabs a[data-r="heute"]{--c:var(--sun);--c-ink:var(--on)}.tabs a[data-r="aufgaben"]{--c:var(--teal);--c-ink:var(--teal-ink)}.tabs a[data-r="kalender"]{--c:var(--sky);--c-ink:var(--on)}.tabs a[data-r="routinen"]{--c:var(--olive);--c-ink:var(--on)}.tabs a[data-r="bereiche"]{--c:var(--apricot);--c-ink:var(--on)}.tabs a[data-r="ziele"]{--c:var(--plum);--c-ink:var(--plum-ink)}
+@media (max-width:899px){.tabs{gap:0;padding:6px 4px}.tabs a{font-size:10.5px;padding-inline:0}}
+@media (max-width:370px){.tabs a{font-size:9.5px}}
 .tabs a:hover{color:var(--dock-ink)}
 .tabs a[aria-current="page"]{background:var(--c);color:var(--c-ink);font-weight:600}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -83,6 +85,7 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
     <a href="#aufgaben" data-r="aufgaben"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg><span>Aufgaben</span><span class="dot" id="dot" title="Aufgaben sind fällig" hidden></span></a>
     <a href="#kalender" data-r="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Kalender</span></a>
     <a href="#routinen" data-r="routinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12.5-3.5L19 9M19 4.5V9h-4.5M19 13a7 7 0 0 1-12.5 3.5L5 15M5 19.5V15h4.5"/></svg><span>Routinen</span></a>
+    <a href="#ziele" data-r="ziele"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r=".9"/></svg><span>Ziele</span></a>
     <a href="#bereiche" data-r="bereiche"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/></svg><span>Bereiche</span></a>
   </nav>
   <button class="install" id="install" type="button" hidden>App installieren</button>
@@ -199,6 +202,7 @@ section,.week,details.panel,.empty,.area-card{position:relative;margin:0 0 14px;
 
 /* Routinen */
 .steps{display:grid;gap:10px;padding:0 0 14px 36px}
+.goal + .steps{padding-left:44px}
 .step{display:flex;gap:10px;align-items:flex-start;cursor:pointer;transform-origin:left center}
 .step span{overflow-wrap:anywhere}
 .step input:checked + span{color:var(--muted);text-decoration:line-through}
@@ -245,6 +249,32 @@ section,.week,details.panel,.empty,.area-card{position:relative;margin:0 0 14px;
   .day:first-child{border-left:0}
   .day-head{margin-bottom:14px}
 }
+
+/* Kennzahlen, Ziele, Zusätze der Bereiche */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{min-width:0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 20%,var(--surface))}
+.tile b{display:block;font:600 23px/1.2 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile span{display:block;margin-top:3px;font-size:13.5px;line-height:1.3;color:var(--muted)}
+.tiles.top .tile{background:color-mix(in srgb,var(--c) 26%,var(--surface));box-shadow:0 2px 0 var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.actions .chip.on{background:var(--c);border-color:var(--c);color:var(--c-ink)}
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 4px;border-top:2px solid var(--line);font-weight:600}
+.sub-head .icon-btn{width:34px;height:34px;background:var(--bg);box-shadow:0 3px 0 var(--line)}
+.sub-head + .row{border-top:0}
+.sub-title{margin:14px 0 2px;font-weight:600}
+.sub-title + .row{border-top:0}
+.row-end{flex:none;align-self:center;padding-left:8px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.row-end small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.stepper{flex:none;display:flex;gap:6px;align-self:center}
+.stepper .icon-btn{width:36px;height:36px;background:var(--bg);box-shadow:0 3px 0 var(--line)}
+.goal .bar{display:block;margin:6px 0 4px}
+.goal-num{flex:none;min-width:32px;text-align:center;font:600 13.5px/24px var(--body);font-variant-numeric:tabular-nums}
+.row + .link,.steps + .link{display:block;margin:-6px 0 8px 34px}
+.week-card{display:grid;gap:8px;width:100%;margin:0 0 14px;padding:14px 18px 15px;border:0;border-radius:22px;background:var(--surface);box-shadow:0 2px 0 var(--line);text-align:left;cursor:pointer;color:inherit;--ps:.98;--bs:1.01}
+.week-stats{display:flex;flex-wrap:wrap;gap:4px 18px}
+.week-stats span{font-size:14.5px;color:var(--muted)}
+.week-stats b{margin-right:5px;font:600 17px/1.3 var(--body);color:var(--ink)}
 
 /* Startseite: Angepinntes */
 .sec-label{font:400 10px/1.3 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:6px 8px 10px}
@@ -315,6 +345,10 @@ details > summary{cursor:pointer;color:var(--muted);font-weight:500}
 
 .fab{position:fixed;right:20px;bottom:98px;width:62px;height:62px;border-radius:50%;border:0;background:var(--tang);color:#fbf5e6;display:grid;place-content:center;cursor:pointer;box-shadow:0 6px 0 var(--tang-deep),0 14px 24px rgba(10,20,32,.28);z-index:3}
 .fab.press,.fab:active{transform:translateY(5px) scale(.96);box-shadow:0 1px 0 var(--tang-deep),0 5px 10px rgba(10,20,32,.24)}
+.fab2{position:fixed;right:28px;bottom:174px;width:46px;height:46px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);display:grid;place-content:center;cursor:pointer;box-shadow:0 4px 0 var(--line),0 8px 18px rgba(10,20,32,.2);z-index:3}
+.fab2.press,.fab2:active{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 var(--line),0 4px 8px rgba(10,20,32,.18)}
+.fab2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (min-width:900px){.fab2{right:48px;bottom:118px}}
 .fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;transition:transform .4s cubic-bezier(.3,.7,.4,1.5)}
 @media (hover:hover){.fab:hover svg{transform:rotate(90deg)}}
 .fab.press svg{transform:rotate(180deg)}
@@ -326,6 +360,7 @@ details > summary{cursor:pointer;color:var(--muted);font-weight:500}
     <div id="view"><div class="sk hero"></div><div class="sk"></div><div class="sk"></div></div>
   </div>
 </main>
+<button class="fab2" id="search-btn" type="button" aria-label="Suchen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
 <button class="fab" id="fab" type="button" aria-label="Neu anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <style>
@@ -338,7 +373,7 @@ dialog[open]{animation:sheet .34s cubic-bezier(.2,.9,.25,1.15)}
 dialog[open]::backdrop{animation:fade .3s}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:32px 32px 0 0}}
 .form{display:grid;gap:16px;padding:0 20px 24px;min-height:0;overflow-y:auto;overscroll-behavior:contain;--c:var(--teal);--c-ink:var(--teal-ink)}
-.form[data-type="event"]{--c:var(--sky);--c-ink:var(--on)}.form[data-type="routine"]{--c:var(--olive);--c-ink:var(--on)}.form[data-type="project"]{--c:var(--apricot);--c-ink:var(--on)}.form[data-type="note"]{--c:var(--sun);--c-ink:var(--on)}
+.form[data-type="event"]{--c:var(--sky);--c-ink:var(--on)}.form[data-type="routine"]{--c:var(--olive);--c-ink:var(--on)}.form[data-type="project"]{--c:var(--apricot);--c-ink:var(--on)}.form[data-type="note"]{--c:var(--sun);--c-ink:var(--on)}.form[data-type="goal"]{--c:var(--plum);--c-ink:var(--plum-ink)}
 .form::before{content:"";height:12px;margin:0 -20px 4px;background:var(--c);transition:background-color .25s}
 .sheet-head{display:flex;align-items:center;gap:10px}
 .form > *{min-width:0}
@@ -349,7 +384,7 @@ dialog[open]::backdrop{animation:fade .3s}
 .seg button[aria-pressed="true"]{background:var(--c);color:var(--c-ink);font-weight:600}
 .field{display:grid;gap:6px;min-width:0}
 .field > label,.field > span{font-size:14.5px;font-weight:500;color:var(--muted)}
-.field input[type="text"],.field input[type="date"],.field input[type="time"],.field select,.field textarea{width:100%;min-width:0;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:transparent;transition:border-color .2s,box-shadow .2s}
+.field input[type="text"],.field input[type="date"],.field input[type="time"],.field input[type="number"],.field input[type="search"],.field select,.field textarea{width:100%;min-width:0;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:transparent;transition:border-color .2s,box-shadow .2s}
 .field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
 .field textarea{resize:vertical;min-height:84px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -482,15 +517,15 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 5;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 6;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
-const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas'];
+const COLS = ['tasks', 'events', 'routines', 'projects', 'notes', 'areas', 'goals', 'shifts', 'grades', 'matches'];
 const KEY = 'tagwerk.v1.';
-const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [] };
+const S = { tasks: [], events: [], routines: [], projects: [], notes: [], areas: [], goals: [], shifts: [], grades: [], matches: [] };
 let storageOk = true, askedPersist = false;
-const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: pref('calMode', 'week') === 'month' ? 'month' : 'week', month: today().slice(0, 8) + '01', area: '', installEvt: null, installHidden: false };
+const ui = { week: weekStart(today()), doneOpen: false, closedOpen: false, frac: -1, pop: '', wide: false, lastRoute: '', calMode: pref('calMode', 'week') === 'month' ? 'month' : 'week', month: today().slice(0, 8) + '01', area: '', rev: weekStart(today()), hMonth: today().slice(0, 8) + '01', installEvt: null, installHidden: false };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function merge(target, src) {
@@ -604,7 +639,7 @@ function repLabel(e) {
 const addMonths = (s, n) => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
 const evTime = e => e.start ? e.start + (e.end ? '–' + e.end : '') : 'ganztägig';
 function dayItems(d) {
-  return { evs: S.events.filter(e => occurs(e, d)).sort((a, b) => (a.start || '').localeCompare(b.start || '')),
+  return { evs: S.events.filter(e => occurs(e, d)).concat(extraEvents(d)).sort((a, b) => (a.start || '').localeCompare(b.start || '')),
     ts: S.tasks.filter(t => t.due === d).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || taskSort(a, b)) };
 }
 function upcoming(match, days, max, once) {
@@ -615,6 +650,117 @@ function upcoming(match, days, max, once) {
       .sort((a, b) => (a.start || '').localeCompare(b.start || '')).forEach(e => { seen.add(e.id); out.push({ e, d }); });
   }
   return out.slice(0, max);
+}
+
+/* Zahlen und Zeiten */
+const CAN_DOWNLOAD = true;
+const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmtN = (n, digits) => (Math.round(n * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: digits == null ? 2 : digits });
+const fmtH = x => fmtN(x) + ' h';
+const mins = t => { const p = String(t || '').split(':'); return p.length === 2 ? +p[0] * 60 + +p[1] : 0; };
+const thisWeek = () => weekStart(today());
+
+/* Unterpunkte: Unteraufgaben an Aufgaben, Zwischenschritte an Zielen */
+const subsField = (v, label) => ({ k: 'subsText', label: label || 'Unteraufgaben, eine pro Zeile (optional)', type: 'textarea', value: (v.subs || []).map(x => x.text).join('\n') });
+function readSubs(text, item) {
+  const old = (item && item.subs) || [], used = new Set();
+  return String(text || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40).map(t => {
+    const o = old.find(x => x.text === t && !used.has(x.id));
+    if (o) { used.add(o.id); return { id: o.id, text: t, done: !!o.done }; }
+    return { id: uid(), text: t, done: false };
+  });
+}
+function subsList(col, x, pre) {
+  const subs = x.subs || [];
+  return subs.length ? h('div', { class: 'steps' }, subs.map(q => h('label', { class: 'step' },
+    h('input', { type: 'checkbox', class: 'check sq', id: pre + 'u-' + x.id + '-' + q.id, checked: !!q.done,
+      onchange: e => patch(col, x.id, { subs: (x.subs || []).map(y => y.id === q.id ? Object.assign({}, y, { done: e.target.checked }) : y) }) }),
+    h('span', { text: q.text })))) : null;
+}
+
+/* Ziele: für eine Woche, bis Jahresende oder bis zu einem Datum */
+const goalDue = g => g.scope === 'week' ? addDays(g.week || thisWeek(), 6) : g.due || (new Date().getFullYear() + '-12-31');
+function goalFrac(g) {
+  const tg = num(g.target), subs = g.subs || [];
+  if (g.done) return 1;
+  if (tg > 0) return Math.min(1, num(g.progress) / tg);
+  return subs.length ? subs.filter(q => q.done).length / subs.length : 0;
+}
+function goalLeft(g) {
+  const d = goalDue(g), n = Math.round((parse(d) - parse(today())) / 864e5);
+  if (g.done) return 'erreicht';
+  if (n < 0) return 'Zeitraum vorbei';
+  if (n === 0) return 'endet heute';
+  return 'noch ' + pl(n, 'Tag', 'Tage') + (g.scope === 'year' ? ' bis Jahresende' : g.scope === 'date' ? ' bis ' + fmt(d, { day: 'numeric', month: 'short' }) : '');
+}
+function setGoalProgress(g, val) {
+  const tg = num(g.target), p = Math.max(0, val), done = tg > 0 && p >= tg;
+  patch('goals', g.id, { progress: p, done, doneAt: done ? (g.doneAt || Date.now()) : 0 });
+}
+
+/* Zusätze der Bereiche. Ohne eigene Wahl rät Tagwerk den Zusatz am Namen: Arbeit, Uni, Fußball. */
+const MODS = [['', 'Keiner'], ['hours', 'Stundenkonto'], ['grades', 'Noten und ECTS'], ['matches', 'Spiele und Ergebnisse']];
+function modOf(a) {
+  if (!a) return '';
+  if (MODS.some(m => m[0] === a.mod)) return a.mod;
+  const t = (a.title || '').toLowerCase();
+  return /arbeit|job|büro|firma|werkstudent|minijob/.test(t) ? 'hours' : /uni|studium|hochschule|schule/.test(t) ? 'grades' : /fußball|fussball|verein|mannschaft|handball|basketball|sport/.test(t) ? 'matches' : '';
+}
+const SHIFT_KINDS = [['work', 'Arbeit'], ['vacation', 'Urlaub'], ['sick', 'Krank'], ['holiday', 'Feiertag']];
+const shiftKind = x => SHIFT_KINDS.some(k => k[0] === x.kind) ? x.kind : 'work';
+const kindName = x => SHIFT_KINDS.find(k => k[0] === shiftKind(x))[1];
+function shiftHours(x) {
+  if (shiftKind(x) !== 'work') return num(x.hours);
+  if (!x.start || !x.end) return 0;
+  let m = mins(x.end) - mins(x.start); if (m < 0) m += 1440;
+  return Math.max(0, m - num(x.pause)) / 60;
+}
+const sumH = list => list.reduce((n, x) => n + shiftHours(x), 0);
+const shiftsOf = id => S.shifts.filter(x => x.areaId === id);
+function hoursStats(a) {
+  const all = shiftsOf(a.id), tw = thisWeek(), m = today().slice(0, 7), weekly = num(a.weekly);
+  const week = sumH(all.filter(x => x.date >= tw && x.date <= addDays(tw, 6))), month = sumH(all.filter(x => (x.date || '').slice(0, 7) === m));
+  let balance = num(a.carry), counted = false;
+  const dates = all.map(x => x.date).filter(Boolean).sort();
+  if (weekly > 0 && dates.length) {                // Überstunden: jede abgeschlossene Woche seit dem ersten Eintrag zählt Ist minus Soll
+    for (let w = weekStart(dates[0]); w < tw; w = addDays(w, 7)) { counted = true; balance += sumH(all.filter(x => x.date >= w && x.date <= addDays(w, 6))) - weekly; }
+  }
+  return { week, month, weekly, balance, showBalance: weekly > 0 && (counted || num(a.carry) !== 0), wage: num(a.wage) };
+}
+function gradeStats(id) {
+  const all = S.grades.filter(g => g.areaId === id), graded = all.filter(g => g.grade !== '' && g.grade != null && num(g.grade) <= 4);
+  const w = graded.reduce((n, g) => n + num(g.ects), 0);
+  const avg = !graded.length ? 0 : w > 0 ? graded.reduce((n, g) => n + num(g.grade) * num(g.ects), 0) / w : graded.reduce((n, g) => n + num(g.grade), 0) / graded.length;
+  const passed = g => g.passed || (g.grade !== '' && g.grade != null && num(g.grade) <= 4);
+  return { all, avg, graded: graded.length, ects: all.filter(passed).reduce((n, g) => n + num(g.ects), 0), open: all.filter(g => !passed(g) && (g.grade === '' || g.grade == null)).length, passed };
+}
+const played = m => m.gf !== '' && m.gf != null && m.ga !== '' && m.ga != null;
+function matchStats(id) {
+  const all = S.matches.filter(m => m.areaId === id), done = all.filter(played), d = today();
+  return { all, done, w: done.filter(m => num(m.gf) > num(m.ga)).length, dr: done.filter(m => num(m.gf) === num(m.ga)).length, l: done.filter(m => num(m.gf) < num(m.ga)).length,
+    gf: done.reduce((n, m) => n + num(m.gf), 0), ga: done.reduce((n, m) => n + num(m.ga), 0), goals: all.reduce((n, m) => n + num(m.myGoals), 0), assists: all.reduce((n, m) => n + num(m.myAssists), 0),
+    next: all.filter(m => !played(m) && m.date >= d).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || ''))),
+    missing: all.filter(m => !played(m) && m.date < d) };
+}
+const matchTitle = m => 'Spiel ' + (m.home === 'away' ? 'bei ' : 'gegen ') + m.title;
+/* Arbeitszeiten und Spiele erscheinen auch im Kalender und im Tagesplan */
+function extraEvents(d) {
+  const out = [];
+  S.shifts.forEach(x => { if (x.date === d) { const a = areaOf(x), work = shiftKind(x) === 'work';
+    out.push({ id: 's-' + x.id, title: work ? (a ? a.title : 'Arbeit') : kindName(x), start: work ? x.start : '', end: work ? x.end : '', areaId: x.areaId, _open: () => openForm('shift', x) }); } });
+  S.matches.forEach(m => { if (m.date === d) out.push({ id: 'm-' + m.id, title: matchTitle(m) + (played(m) ? ' ' + m.gf + ':' + m.ga : ''), start: m.time || '', end: '', areaId: m.areaId, _open: () => openForm('match', m) }); });
+  return out;
+}
+const openEvent = (e, d) => e._open ? e._open() : openForm('event', e, null, d);
+function weekStats(ws) {
+  const we = addDays(ws, 6), d = today(), t0 = parse(ws).getTime(), t1 = parse(addDays(ws, 7)).getTime(), per = [];
+  let rs = 0, rd = 0, evN = 0;
+  S.routines.forEach(r => { let n = 0, k = 0;
+    for (let i = 0; i < 7; i++) { const x = addDays(ws, i); if (x > d) break; if (sched(r, x)) { n++; if (rDone(r, x)) k++; } }
+    if (n) per.push({ r, n, k }); rs += n; rd += k; });
+  for (let i = 0; i < 7; i++) evN += dayItems(addDays(ws, i)).evs.length;
+  return { doneT: S.tasks.filter(t => t.done && t.doneAt >= t0 && t.doneAt < t1), dueOpen: S.tasks.filter(t => !t.done && t.due >= ws && t.due <= we).sort(taskSort),
+    rs, rd, per, evN, hours: sumH(S.shifts.filter(x => x.date >= ws && x.date <= we)), goals: S.goals.filter(g => g.scope === 'week' && g.week === ws) };
 }
 
 /* Bereiche: eigene Lebensbereiche mit Farbe, denen sich alles zuordnen lässt */
@@ -656,18 +802,35 @@ const toggleTask = t => e => patch('tasks', t.id, { done: e.target.checked, done
 
 /* ---------- Bausteine ---------- */
 function taskRow(t, opts) {
-  const o = opts || {}, late = !t.done && t.due && t.due < today();
+  const o = opts || {}, late = !t.done && t.due && t.due < today(), subs = t.subs || [];
   const meta = h('span', { class: 'meta' },
     t.due && !o.hideDue ? h('span', { class: late ? 'sig' : '', text: (late ? 'überfällig seit ' : '') + dueLabel(t.due) }) : null,
     t.time && !o.hideDue ? h('span', { class: 't', text: t.time }) : null,
     t.prio ? h('span', { class: 'sig', text: 'wichtig' }) : null,
+    subs.length ? h('span', { text: subs.filter(q => q.done).length + ' von ' + subs.length }) : null,
     t.projectId && !o.hideProj && projName(t.projectId) ? h('span', { text: projName(t.projectId) }) : null,
     o.hideArea ? null : areaTag(t), clipTag(t));
-  return h('div', { class: 'row' + (t.done ? ' is-done' : '') },
+  const row = h('div', { class: 'row' + (t.done ? ' is-done' : '') },
     h('input', { type: 'checkbox', class: 'check', id: (o.pre || '') + 't-' + t.id, checked: !!t.done, 'aria-label': 'Erledigt: ' + t.title, onchange: toggleTask(t) }),
     h('button', { type: 'button', class: 'row-main', id: (o.pre || '') + 'tb-' + t.id, onclick: () => openForm('task', t) },
       h('span', { class: 'row-title', text: t.title }), meta.childNodes.length ? meta : null));
+  return subs.length && !o.noSubs && !t.done ? [row, subsList('tasks', t, o.pre || '')] : row;
 }
+function goalRow(g, pre, opts) {
+  const o = opts || {}, tg = num(g.target), frac = goalFrac(g), pr = num(g.progress);
+  const row = h('div', { class: 'row goal' + (g.done ? ' is-done' : '') },
+    tg > 0 ? h('span', { class: 'goal-num', text: Math.round(frac * 100) + '%' })
+      : h('input', { type: 'checkbox', class: 'check', id: pre + 'g-' + g.id, checked: !!g.done, 'aria-label': 'Erreicht: ' + g.title, onchange: e => patch('goals', g.id, { done: e.target.checked, doneAt: e.target.checked ? Date.now() : 0 }) }),
+    h('button', { type: 'button', class: 'row-main', id: pre + 'gb-' + g.id, onclick: () => openForm('goal', g) },
+      h('span', { class: 'row-title', text: g.title }),
+      tg > 0 || (g.subs || []).length ? h('span', { class: 'bar', role: 'img', 'aria-label': Math.round(frac * 100) + ' Prozent' }, h('i', { style: 'width:' + Math.round(frac * 100) + '%' })) : null,
+      h('span', { class: 'meta' }, tg > 0 ? h('span', { class: 't', text: fmtN(pr) + ' von ' + fmtN(tg) + (g.unit ? ' ' + g.unit : '') }) : null, h('span', { text: goalLeft(g) }), o.hideArea ? null : areaTag(g))),
+    tg > 0 ? h('div', { class: 'stepper' },
+      h('button', { type: 'button', class: 'icon-btn', id: pre + 'gm-' + g.id, 'aria-label': 'Einen zurück bei: ' + g.title, onclick: () => setGoalProgress(g, pr - 1) }, svg('M6 12h12')),
+      h('button', { type: 'button', class: 'icon-btn', id: pre + 'gp-' + g.id, 'aria-label': 'Einen weiter bei: ' + g.title, onclick: () => setGoalProgress(g, pr + 1) }, svg('M12 6v12M6 12h12'))) : null);
+  return (g.subs || []).length && !g.done && !o.noSubs ? [row, subsList('goals', g, pre)] : row;
+}
+const tile = (value, text) => h('div', { class: 'tile' }, h('b', { text: String(value) }), h('span', { text }));
 function routineBlock(r, d, pre, extra) {
   const st = r.steps || [], on = sched(r, d), m = marks(r, d), done = on && rDone(r, d), n = st.filter(s => m.includes(s.id)).length;
   return h('div', { class: 'routine' + (done ? ' is-done' : '') },
@@ -703,7 +866,7 @@ const startRow = (title, sub, fn, id, color) => h('button', { type: 'button', cl
   h('span', { class: 'plus c-' + color }, svg('M12 5v14M5 12h14')), h('span', null, h('b', { text: title }), h('small', { text: sub })));
 function eventRow(e, d, pre, showDate) {
   return h('div', { class: 'row' }, h('span', { class: 'ev-dot c-' + areaColor(e, 'sky') }),
-    h('button', { type: 'button', class: 'row-main', id: pre + 'e-' + d + '-' + e.id, onclick: () => openForm('event', e, null, d) },
+    h('button', { type: 'button', class: 'row-main', id: pre + 'e-' + d + '-' + e.id, onclick: () => openEvent(e, d) },
       h('span', { class: 'row-title', text: e.title }),
       h('span', { class: 'meta' }, showDate ? h('span', { text: dueLabel(d) }) : null, h('span', { class: 't', text: evTime(e) }),
         repLabel(e) ? h('span', { text: repLabel(e) }) : null, showDate ? null : areaTag(e), clipTag(e))));
@@ -731,7 +894,7 @@ function twoStep(text, ask, cls, fn) {
 
 /* ---------- Angepinntes: jede Art von Eintrag kann auf die Startseite ---------- */
 const PIN = 'M9.5 4h5l-.8 5.2 3.3 3V14H7v-1.8l3.3-3zM12 14v6';
-const KIND = { task: ['Aufgabe', 'teal', 'tasks'], event: ['Termin', 'sky', 'events'], routine: ['Routine', 'olive', 'routines'], project: ['Projekt', 'apricot', 'projects'], note: ['Notiz', 'sun', 'notes'], area: ['Bereich', 'teal', 'areas'] };
+const KIND = { task: ['Aufgabe', 'teal', 'tasks'], event: ['Termin', 'sky', 'events'], routine: ['Routine', 'olive', 'routines'], project: ['Projekt', 'apricot', 'projects'], note: ['Notiz', 'sun', 'notes'], goal: ['Ziel', 'plum', 'goals'], area: ['Bereich', 'teal', 'areas'] };
 function pinned() {
   const out = [];
   for (const type in KIND) S[KIND[type][2]].forEach(x => { if (x.pin) out.push({ type, x }); });
@@ -760,7 +923,10 @@ function pinCard(p) {
   } else if (p.type === 'project') {
     const ts = S.tasks.filter(t => t.projectId === x.id); info = ts.length ? ts.filter(t => t.done).length + ' von ' + ts.length + ' erledigt' : 'noch keine Aufgaben';
   } else if (p.type === 'note') info = x.body && x.body !== x.title ? x.body.replace(/\s+/g, ' ').slice(0, 80) : '';
-  else {
+  else if (p.type === 'goal') {
+    done = !!x.done; info = (num(x.target) > 0 ? fmtN(num(x.progress)) + ' von ' + fmtN(num(x.target)) + (x.unit ? ' ' + x.unit : '') + ' · ' : (x.subs || []).length ? x.subs.filter(q => q.done).length + ' von ' + x.subs.length + ' · ' : '') + goalLeft(x);
+    if (!(num(x.target) > 0)) check = h('input', { type: 'checkbox', class: 'check', id: 'pin-g-' + x.id, checked: done, 'aria-label': 'Erreicht: ' + x.title, onchange: e => patch('goals', x.id, { done: e.target.checked, doneAt: e.target.checked ? Date.now() : 0 }) });
+  } else {
     const f = inArea(x.id), n = S.tasks.filter(t => !t.done && f(t)).length, nx = upcoming(f, 30, 1)[0];
     info = [n ? pl(n, 'Aufgabe offen', 'Aufgaben offen') : '', nx ? inDays(nx.d) + ': ' + nx.e.title : ''].filter(Boolean).join(' · ') || 'noch leer';
     open = () => goArea(x.id);
@@ -773,7 +939,7 @@ function pinCard(p) {
 /* ---------- Ansichten ---------- */
 function viewHeute() {
   const d = today(), now = nowHM();
-  const evs = S.events.filter(e => occurs(e, d));
+  const evs = dayItems(d).evs;
   const mine = S.tasks.filter(t => t.due === d);
   const late = S.tasks.filter(t => !t.done && t.due && t.due < d).sort(taskSort);
   const untimed = mine.filter(t => !t.time).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || taskSort(a, b));
@@ -790,7 +956,7 @@ function viewHeute() {
       const meta = h('span', { class: 'meta' }, e.end ? h('span', { class: 't', text: 'bis ' + e.end }) : null, repLabel(e) ? h('span', { text: repLabel(e) }) : null, areaTag(e), clipTag(e));
       rows.push(h('div', { class: 'tl-row ev c-' + areaColor(e, 'sky') + (past ? ' past' : '') },
         h('span', { class: 'tl-time', text: e.start || 'Tag' }), h('span', { class: 'tl-dot' }),
-        h('div', { class: 'tl-body' }, h('button', { type: 'button', class: 'row-main', id: 'h-eb-' + e.id, onclick: () => openForm('event', e, null, d) },
+        h('div', { class: 'tl-body' }, h('button', { type: 'button', class: 'row-main', id: 'h-eb-' + e.id, onclick: () => openEvent(e, d) },
           h('span', { class: 'row-title', text: e.title }), meta.childNodes.length ? meta : null))));
     } else {
       const t = it.t;
@@ -825,6 +991,13 @@ function viewHeute() {
   else if (!COLS.every(c => !S[c].length) && pref('pinHint', 'on') !== 'off') out.push(h('p', { class: 'empty pin-hint' },
     'Tipp: Öffne einen Eintrag und tippe oben auf die Pinnnadel. Dann liegt er hier auf deiner Startseite. ',
     h('button', { type: 'button', class: 'link', id: 'pin-hint-off', text: 'Verstanden', onclick: () => { setPref('pinHint', 'off'); schedule(); } })));
+  if (!COLS.every(c => !S[c].length)) {
+    const ws = weekStats(thisWeek()), stat = (v, t) => h('span', null, h('b', { text: String(v) }), t);
+    out.push(h('button', { type: 'button', class: 'week-card', id: 'week-card', onclick: () => { ui.rev = thisWeek(); location.hash = '#woche'; } },
+      h('span', { class: 'pin-kind', text: 'Wochenüberblick · KW ' + isoWeek(today()) }),
+      h('span', { class: 'week-stats' }, stat(ws.doneT.length, 'erledigt'), stat(ws.rs ? Math.round(ws.rd / ws.rs * 100) + ' %' : '–', 'Routinen'), stat(ws.evN, 'Termine'),
+        ws.hours ? stat(fmtN(ws.hours) + ' h', 'Arbeit') : null, ws.goals.length ? stat(ws.goals.filter(g => g.done).length + '/' + ws.goals.length, 'Wochenziele') : null)));
+  }
   if (COLS.every(c => !S[c].length)) out.push(startPanel());
   else if (!left && !right.length) out.push(empty('Heute ist frei. Mit dem Plus planst du etwas ein.'));
   else if (ui.wide) out.push(h('div', { class: 'cols' }, h('div', null, left), h('div', null, right)));
@@ -851,7 +1024,7 @@ function viewAufgaben() {
     !groups.length && !done.length ? empty('Mit dem Plus legst du deine erste Aufgabe an.') : null,
     done.length ? h('details', { class: 'panel', open: ui.doneOpen, ontoggle: e => { ui.doneOpen = e.target.open; } },
       h('summary', { text: 'Erledigt (' + done.length + ')' }),
-      done.slice(0, 60).map((t, i) => { const r = taskRow(t, { pre: 'a-' }); if (!i) r.classList.add('first'); return r; }),
+      done.slice(0, 60).map((t, i) => { const r = taskRow(t, { pre: 'a-', noSubs: true }); if (!i) r.classList.add('first'); return r; }),
       twoStep('Erledigte löschen', 'Wirklich alle ' + done.length + ' löschen?', 'link sig', () => done.forEach(t => remove('tasks', t.id)))) : null
   ];
 }
@@ -900,7 +1073,7 @@ function viewKalender() {
       return h('div', { class: 'day' + (d === d0 ? ' is-today' : '') },
         h('div', { class: 'day-head' }, h('b', { text: WD[i] }), fmt(d, { day: 'numeric', month: 'numeric' })),
         h('div', { class: 'day-items' },
-          it.evs.map(e => h('button', { type: 'button', class: 'cal ev c-' + areaColor(e, 'sky'), id: 'k-e-' + d + '-' + e.id, onclick: () => openForm('event', e, null, d) },
+          it.evs.map(e => h('button', { type: 'button', class: 'cal ev c-' + areaColor(e, 'sky'), id: 'k-e-' + d + '-' + e.id, onclick: () => openEvent(e, d) },
             h('span', { class: 't', text: evTime(e) }), e.title)),
           it.ts.map(t => h('button', { type: 'button', class: 'cal task' + (t.done ? ' is-done' : '') + (areaOf(t) ? ' c-' + areaColor(t, 'teal') : ''), id: 'k-t-' + t.id, onclick: () => openForm('task', t) },
             t.time ? h('span', { class: 't', text: t.time }) : null, t.title))));
@@ -949,7 +1122,7 @@ function projectCard(p, i) {
     p.note ? h('p', { class: 'text', text: p.note }) : null,
     ts.length ? [h('div', { class: 'bar', role: 'img', 'aria-label': dn + ' von ' + ts.length + ' Aufgaben erledigt' }, h('i', { style: 'width:' + Math.round(dn / ts.length * 100) + '%' })),
       h('div', { class: 'meta' }, h('span', { text: dn + ' von ' + ts.length + ' erledigt' }))] : null,
-    open.slice(0, 6).map(t => taskRow(t, { pre: 'p-', hideProj: true, hideArea: true })),
+    open.slice(0, 6).map(t => taskRow(t, { pre: 'p-', hideProj: true, hideArea: true, noSubs: true })),
     open.length > 6 ? h('p', { class: 'meta', text: 'und ' + (open.length - 6) + ' weitere unter Aufgaben' }) : null,
     p.closed ? null : h('button', { type: 'button', class: 'link', id: 'p-task-' + p.id, text: '+ Aufgabe', onclick: () => openForm('task', null, { projectId: p.id, areaId: p.areaId || '' }) }));
 }
@@ -966,18 +1139,19 @@ function viewBereiche() {
   const areas = S.areas.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
   const card = (id, title, color) => {
     const f = inArea(id), open = S.tasks.filter(t => !t.done && f(t)).length, proj = S.projects.filter(p => !p.closed && f(p)).length, notes = S.notes.filter(f).length, next = upcoming(f, 30, 1)[0];
-    const parts = [open ? pl(open, 'Aufgabe offen', 'Aufgaben offen') : '', proj ? pl(proj, 'Projekt', 'Projekte') : '', notes ? pl(notes, 'Notiz', 'Notizen') : ''].filter(Boolean);
+    const extra = id === 'none' ? '' : modSummary(S.areas.find(x => x.id === id));
+    const parts = [extra, open ? pl(open, 'Aufgabe offen', 'Aufgaben offen') : '', proj ? pl(proj, 'Projekt', 'Projekte') : '', notes ? pl(notes, 'Notiz', 'Notizen') : ''].filter(Boolean);
     return h('button', { type: 'button', class: 'area-card pc c-' + color, id: 'area-' + id, onclick: () => { ui.area = id; $('#main').scrollTop = 0; schedule(); } },
       h('span', { class: 'row-title strong', text: title }), h('span', { class: 'meta', text: parts.join(' · ') || 'Noch leer' }),
       next ? h('span', { class: 'meta', text: 'Als Nächstes: ' + dueLabel(next.d) + (next.e.start ? ' ' + next.e.start : '') + ' · ' + next.e.title }) : null);
   };
-  const loose = ['tasks', 'events', 'routines', 'projects', 'notes'].some(c => S[c].some(x => !areaOf(x)));
+  const loose = ['tasks', 'events', 'routines', 'projects', 'notes', 'goals'].some(c => S[c].some(x => !areaOf(x)));
   return [
     banner('apricot', 'Bereiche', areas.length ? pl(areas.length, 'Bereich', 'Bereiche') : 'Uni, Sport, Arbeit: alles getrennt'),
     areas.length ? areas.map(a => card(a.id, a.title, areaColor({ areaId: a.id }, 'teal'))) : h('section', { class: 'start pc c-apricot' },
       h('h2', { text: 'Trenne, was getrennt gehört.' }),
       h('p', { text: 'Ein Bereich bündelt Termine, Aufgaben, Projekte und Notizen zu einem Teil deines Lebens. Beim Anlegen wählst du dann einfach den Bereich aus.' }),
-      startRow('Uni, Fußball und Arbeit anlegen', 'Drei Bereiche mit eigenen Farben, Namen jederzeit änderbar', () => { [['Uni', 'sky'], ['Fußball', 'olive'], ['Arbeit', 'plum']].forEach(x => add('areas', { title: x[0], color: x[1] })); }, 'area-preset', 'apricot'),
+      startRow('Uni, Fußball und Arbeit anlegen', 'Mit Noten, Spielen und Stundenkonto, alles später änderbar', () => { [['Uni', 'sky', 'grades'], ['Fußball', 'olive', 'matches'], ['Arbeit', 'plum', 'hours']].forEach(x => add('areas', { title: x[0], color: x[1], mod: x[2] })); }, 'area-preset', 'apricot'),
       startRow('Eigenen Bereich anlegen', 'Name und Farbe frei wählen', () => openForm('area'), 'area-custom', 'teal')),
     loose ? card('none', 'Allgemein', 'sun') : null,
     areas.length ? h('p', { class: 'foot' }, h('button', { type: 'button', class: 'link', id: 'area-new', text: '+ Bereich anlegen', onclick: () => openForm('area') })) : null
@@ -987,13 +1161,15 @@ function areaDetail(id) {
   const a = id === 'none' ? null : S.areas.find(x => x.id === id), color = a ? areaColor({ areaId: id }, 'teal') : 'sun', f = inArea(id), d = today();
   const next = upcoming(f, 60, 6, true), tasks = S.tasks.filter(t => !t.done && f(t)).sort(taskSort), rs = S.routines.filter(f);
   const projs = S.projects.filter(p => !p.closed && f(p)), closed = S.projects.filter(p => p.closed && f(p)), notes = S.notes.filter(f).sort((x, y) => (y.updated || 0) - (x.updated || 0));
-  const parts = [next.length ? 'Als Nächstes: ' + dueLabel(next[0].d) + (next[0].e.start ? ' ' + next[0].e.start : '') : '', tasks.length ? pl(tasks.length, 'Aufgabe offen', 'Aufgaben offen') : ''].filter(Boolean);
+  const parts = [a ? modSummary(a) : '', next.length ? 'Als Nächstes: ' + dueLabel(next[0].d) + (next[0].e.start ? ' ' + next[0].e.start : '') : '', tasks.length ? pl(tasks.length, 'Aufgabe offen', 'Aufgaben offen') : ''].filter(Boolean);
   const out = [
     h('button', { type: 'button', class: 'link back', id: 'area-back', onclick: () => { ui.area = ''; $('#main').scrollTop = 0; schedule(); } }, svg('M14.5 6 8.5 12l6 6'), 'Alle Bereiche'),
     banner(color, a ? a.title : 'Allgemein', parts.join(' · ') || (a ? 'Noch leer' : 'Alles ohne Bereich'),
       a ? h('div', { class: 'nav' }, h('button', { type: 'button', class: 'icon-btn', id: 'area-edit', 'aria-label': 'Bereich bearbeiten', onclick: () => openForm('area', a) }, svg('M5 19h3.5L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5'))) : null),
+    a ? modulePanel(a, color) : null,
     next.length ? panel(color, 'Nächste Termine', next.length, next.map(x => eventRow(x.e, x.d, 'b-', true))) : null,
     tasks.length ? panel(color, 'Aufgaben', tasks.length, tasks.map(t => taskRow(t, { pre: 'b-', hideArea: true }))) : null,
+    S.goals.some(g => f(g) && !g.done) ? panel(color, 'Ziele', S.goals.filter(g => f(g) && !g.done).length, S.goals.filter(g => f(g) && !g.done).map(g => goalRow(g, 'b-', { hideArea: true }))) : null,
     rs.length ? panel(color, 'Routinen', '', rs.map(r => routineBlock(r, d, 'b-'))) : null,
     projs.length ? panel(color, 'Projekte', projs.length, projs.map(projectCard)) : null,
     notes.length ? panel(color, 'Notizen', notes.length, notes.map(noteRow)) : null,
@@ -1004,6 +1180,166 @@ function areaDetail(id) {
   return out;
 }
 
+function viewZiele() {
+  const tw = thisWeek(), y = String(new Date().getFullYear()), d = today();
+  const gs = S.goals.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.created || 0) - (b.created || 0));
+  const week = gs.filter(g => g.scope === 'week' && g.week === tw), year = gs.filter(g => g.scope === 'year' && goalDue(g).slice(0, 4) === y), dated = gs.filter(g => g.scope === 'date' && goalDue(g) >= d);
+  const shown = new Set(week.concat(year, dated).map(g => g.id)), rest = gs.filter(g => !shown.has(g.id)), old = rest.filter(g => !g.done), reached = rest.filter(g => g.done);
+  const cnt = list => list.filter(g => g.done).length + '/' + list.length, rows = list => list.map(g => goalRow(g, 'z-'));
+  const left = Math.round((parse(y + '-12-31') - parse(d)) / 864e5);
+  return [
+    banner('plum', 'Ziele', S.goals.length ? [week.length ? 'Woche ' + cnt(week) : '', year.length ? 'Jahr ' + cnt(year) : ''].filter(Boolean).join(' · ') || 'Noch ' + pl(left, 'Tag', 'Tage') + ' bis Jahresende' : 'Für die Woche oder bis Jahresende'),
+    !S.goals.length ? h('section', { class: 'start pc c-plum' },
+      h('h2', { text: 'Was soll am Ende stehen?' }),
+      h('p', { text: 'Halte fest, was du erreichen willst. Ein Ziel kann ein einfacher Haken sein, eine Zahl wie „3 Lerneinheiten“ oder eine Liste von Zwischenschritten.' }),
+      startRow('Ziel für diese Woche', 'Zählt bis Sonntag, nächste Woche fängst du neu an', () => openForm('goal', null, { scope: 'week' }), 'goal-week', 'plum'),
+      startRow('Ziel bis Jahresende', 'Noch ' + pl(left, 'Tag', 'Tage') + ' bis zum 31. Dezember', () => openForm('goal', null, { scope: 'year' }), 'goal-year', 'sun')) : null,
+    week.length ? panel('plum', 'Diese Woche', cnt(week), rows(week)) : S.goals.length ? h('p', { class: 'empty' }, 'Für diese Woche hast du noch kein Ziel. ',
+      h('button', { type: 'button', class: 'link', id: 'goal-week', text: 'Wochenziel setzen', onclick: () => openForm('goal', null, { scope: 'week' }) })) : null,
+    year.length ? panel('sun', 'Bis Jahresende', cnt(year), rows(year)) : null,
+    dated.length ? panel('sky', 'Mit Datum', cnt(dated), rows(dated)) : null,
+    old.length ? panel('alarm', 'Noch offen von früher', old.length, old.map(g => [goalRow(g, 'z-', { noSubs: true }),
+      h('button', { type: 'button', class: 'link', id: 'z-move-' + g.id, text: 'Auf diese Woche übernehmen', onclick: () => patch('goals', g.id, { scope: 'week', week: tw, due: '' }) })])) : null,
+    reached.length ? h('details', { class: 'panel', open: ui.doneOpen, ontoggle: e => { ui.doneOpen = e.target.open; } },
+      h('summary', { text: 'Erreicht (' + reached.length + ')' }), reached.map((g, i) => { const r = goalRow(g, 'z-', { noSubs: true }); if (!i) r.classList.add('first'); return r; })) : null
+  ];
+}
+
+function viewWoche() {
+  const ws = ui.rev, we = addDays(ws, 6), st = weekStats(ws), cur = ws === thisWeek();
+  const nav = h('div', { class: 'nav' },
+    h('button', { type: 'button', class: 'icon-btn', id: 'w-prev', 'aria-label': 'Vorherige Woche', onclick: () => { ui.rev = addDays(ws, -7); schedule(); } }, svg('M14.5 6 8.5 12l6 6')),
+    h('button', { type: 'button', class: 'icon-btn', id: 'w-next', 'aria-label': 'Nächste Woche', onclick: () => { ui.rev = addDays(ws, 7); schedule(); } }, svg('m9.5 6 6 6-6 6')));
+  const areaLine = (a, f) => {
+    let ev = 0; for (let i = 0; i < 7; i++) ev += dayItems(addDays(ws, i)).evs.filter(f).length;
+    const dn = st.doneT.filter(f).length, op = st.dueOpen.filter(f).length;
+    return ev || dn || op ? h('div', { class: 'row' }, h('span', { class: 'ev-dot c-' + (a ? areaColor({ areaId: a.id }, 'teal') : 'sun') }),
+      h('div', { class: 'row-main' }, h('span', { class: 'row-title', text: a ? a.title : 'Allgemein' }),
+        h('span', { class: 'meta', text: [ev ? pl(ev, 'Termin', 'Termine') : '', dn ? dn + ' erledigt' : '', op ? op + ' noch offen' : ''].filter(Boolean).join(' · ') }))) : null;
+  };
+  const areas = S.areas.map(a => areaLine(a, inArea(a.id))).concat(areaLine(null, inArea('none'))).filter(Boolean);
+  return [
+    h('button', { type: 'button', class: 'link back', id: 'w-back', onclick: () => { location.hash = '#heute'; } }, svg('M14.5 6 8.5 12l6 6'), 'Start'),
+    banner('sun', 'Woche ' + isoWeek(ws), fmt(ws, { day: 'numeric', month: 'short' }) + ' – ' + fmt(we, { day: 'numeric', month: 'short', year: 'numeric' }) + (cur ? ' · läuft noch' : ''), nav),
+    h('div', { class: 'tiles top c-sun' }, tile(st.doneT.length, st.doneT.length === 1 ? 'Aufgabe erledigt' : 'Aufgaben erledigt'), tile(st.rs ? Math.round(st.rd / st.rs * 100) + ' %' : '–', 'Routinen geschafft'),
+      tile(st.evN, st.evN === 1 ? 'Termin' : 'Termine'), tile(st.hours ? fmtN(st.hours) + ' h' : st.dueOpen.length, st.hours ? 'gearbeitet' : 'noch offen')),
+    st.goals.length ? panel('plum', 'Wochenziele', st.goals.filter(g => g.done).length + '/' + st.goals.length, st.goals.map(g => goalRow(g, 'w-', { noSubs: true }))) : null,
+    st.per.length ? panel('olive', 'Routinen', st.rd + '/' + st.rs, st.per.map(x => h('div', { class: 'row goal' }, h('span', { class: 'goal-num', text: x.k + '/' + x.n }),
+      h('div', { class: 'row-main' }, h('span', { class: 'row-title', text: x.r.title }), h('span', { class: 'bar', role: 'img', 'aria-label': x.k + ' von ' + x.n }, h('i', { style: 'width:' + Math.round(x.k / x.n * 100) + '%' })))))) : null,
+    st.dueOpen.length ? panel('alarm', 'Noch offen', st.dueOpen.length, st.dueOpen.map(t => taskRow(t, { pre: 'w-', noSubs: true }))) : null,
+    st.doneT.length ? panel('teal', 'Erledigt', st.doneT.length, st.doneT.slice(0, 20).map(t => taskRow(t, { pre: 'wd-', noSubs: true, hideDue: true }))) : null,
+    areas.length ? panel('apricot', 'Nach Bereich', '', areas) : null,
+    !st.doneT.length && !st.per.length && !st.evN && !st.goals.length && !st.dueOpen.length ? empty('In dieser Woche ist nichts eingetragen.') : null
+  ];
+}
+
+/* Zusätze auf der Bereichsseite */
+function hoursPanel(a, color) {
+  const st = hoursStats(a), m0 = ui.hMonth, monthName = fmt(today(), { month: 'long' });
+  const list = shiftsOf(a.id).filter(x => (x.date || '').slice(0, 7) === m0.slice(0, 7)).sort((x, y) => ((y.date || '') + (y.start || '')).localeCompare((x.date || '') + (x.start || '')));
+  const row = x => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'sh-' + x.id, onclick: () => openForm('shift', x) },
+    h('span', { class: 'row-title', text: fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }) + (shiftKind(x) === 'work' ? '' : ' · ' + kindName(x)) }),
+    h('span', { class: 'meta' }, shiftKind(x) === 'work' ? h('span', { class: 't', text: x.start + '–' + x.end }) : null, num(x.pause) ? h('span', { text: 'Pause ' + num(x.pause) + ' min' }) : null, x.note ? h('span', { text: x.note }) : null)),
+    h('span', { class: 'row-end', text: fmtH(shiftHours(x)) }));
+  return panel(color, 'Stundenkonto', '',
+    h('div', { class: 'tiles' }, tile(fmtN(st.week) + ' h', st.weekly ? 'von ' + fmtN(st.weekly) + ' h diese Woche' : 'diese Woche'), tile(fmtN(st.month) + ' h', 'im ' + monthName),
+      st.showBalance ? tile((st.balance > 0 ? '+' : '') + fmtN(st.balance) + ' h', 'Überstunden bis letzte Woche') : null, st.wage ? tile(fmtN(st.month * st.wage, 0) + ' €', 'verdient im ' + monthName) : null),
+    st.weekly ? h('div', { class: 'bar', role: 'img', 'aria-label': fmtN(st.week, 1) + ' von ' + fmtN(st.weekly) + ' Stunden diese Woche' }, h('i', { style: 'width:' + Math.min(100, Math.round(st.week / st.weekly * 100)) + '%' })) : null,
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'chip' + (a.clock ? ' on' : ''), id: 'h-clock', text: a.clock ? 'Ausstempeln (läuft seit ' + a.clock.slice(11, 16) + ')' : 'Einstempeln', onclick: () => clockToggle(a) }),
+      h('button', { type: 'button', class: 'chip', id: 'h-add', text: 'Zeit eintragen', onclick: () => openForm('shift', null, { areaId: a.id, date: today() }) })),
+    h('div', { class: 'sub-head' },
+      h('button', { type: 'button', class: 'icon-btn', id: 'h-prev', 'aria-label': 'Vorheriger Monat', onclick: () => { ui.hMonth = addMonths(m0, -1); schedule(); } }, svg('M14.5 6 8.5 12l6 6')),
+      h('span', { id: 'h-month', text: fmt(m0, { month: 'long', year: 'numeric' }) + ' · ' + fmtH(sumH(list)) }),
+      h('button', { type: 'button', class: 'icon-btn', id: 'h-next', 'aria-label': 'Nächster Monat', onclick: () => { ui.hMonth = addMonths(m0, 1); schedule(); } }, svg('m9.5 6 6 6-6 6'))),
+    list.length ? list.map(row) : h('p', { class: 'form-note', style: 'padding:8px 0', text: 'In diesem Monat ist noch nichts eingetragen.' }),
+    CAN_DOWNLOAD && list.length ? h('button', { type: 'button', class: 'link', id: 'h-csv', text: 'Monat als Tabelle herunterladen (CSV)', onclick: () => shiftsCsv(a, m0, list) }) : null);
+}
+function clockToggle(a) {
+  const d = today(), now = nowHM();
+  if (!a.clock) { patch('areas', a.id, { clock: d + 'T' + now }); toast('Eingestempelt um ' + now + '.'); return; }
+  const cd = a.clock.slice(0, 10), cs = a.clock.slice(11, 16), end = cd === d ? now : '23:59';
+  add('shifts', { areaId: a.id, kind: 'work', date: cd, start: cs, end, pause: 0, hours: '', note: '' });
+  patch('areas', a.id, { clock: '' });
+  toast('Eingetragen: ' + cs + '–' + end + '. Eine Pause kannst du im Eintrag ergänzen.');
+}
+function shiftsCsv(a, m0, list) {
+  const rows = [['Datum', 'Art', 'Von', 'Bis', 'Pause (min)', 'Stunden', 'Notiz']].concat(list.slice().reverse().map(x => [x.date, kindName(x), x.start || '', x.end || '', num(x.pause) || '', fmtN(shiftHours(x)), x.note || '']));
+  const text = '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' })), link = h('a', { href: url, download: 'stunden-' + m0.slice(0, 7) + '.csv' });
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Tabelle gespeichert. Sie liegt bei deinen Downloads.');
+}
+function gradesPanel(a, color) {
+  const st = gradeStats(a.id), goal = num(a.ectsGoal), sems = [];
+  st.all.slice().sort((x, y) => (y.created || 0) - (x.created || 0)).forEach(g => { const k = g.semester || 'Ohne Semester'; let grp = sems.find(x => x.k === k); if (!grp) sems.push(grp = { k, list: [] }); grp.list.push(g); });
+  const row = g => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'gr-' + g.id, onclick: () => openForm('grade', g) },
+    h('span', { class: 'row-title', text: g.title }), h('span', { class: 'meta', text: [num(g.ects) ? fmtN(num(g.ects)) + ' ECTS' : '', st.passed(g) ? '' : g.grade !== '' && g.grade != null ? 'nicht bestanden' : 'Prüfung offen'].filter(Boolean).join(' · ') })),
+    h('span', { class: 'row-end', text: g.grade !== '' && g.grade != null ? num(g.grade).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : g.passed ? 'best.' : '–' }));
+  return panel(color, 'Noten und ECTS', '',
+    h('div', { class: 'tiles' }, tile(st.graded ? st.avg.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–', 'Schnitt, nach ECTS gewichtet'),
+      tile(fmtN(st.ects) + (goal ? ' / ' + fmtN(goal) : ''), goal ? 'ECTS erreicht' : 'ECTS erreicht'), st.open ? tile(st.open, st.open === 1 ? 'Prüfung offen' : 'Prüfungen offen') : null),
+    goal ? h('div', { class: 'bar', role: 'img', 'aria-label': fmtN(st.ects) + ' von ' + fmtN(goal) + ' ECTS' }, h('i', { style: 'width:' + Math.min(100, Math.round(st.ects / goal * 100)) + '%' })) : null,
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'chip', id: 'g-add', text: 'Note eintragen', onclick: () => openForm('grade', null, { areaId: a.id }) })),
+    sems.map(grp => [h('p', { class: 'sub-title', text: grp.k }), grp.list.map(row)]));
+}
+function matchesPanel(a, color) {
+  const st = matchStats(a.id);
+  const row = m => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'ma-' + m.id, onclick: () => openForm('match', m) },
+    h('span', { class: 'row-title', text: (m.home === 'away' ? 'bei ' : 'gegen ') + m.title }),
+    h('span', { class: 'meta' }, h('span', { text: fmt(m.date, { weekday: 'short', day: 'numeric', month: 'short' }) + (m.time && !played(m) ? ' ' + m.time : '') }),
+      num(m.myGoals) ? h('span', { text: pl(num(m.myGoals), 'eigenes Tor', 'eigene Tore') }) : null, num(m.myAssists) ? h('span', { text: pl(num(m.myAssists), 'Vorlage', 'Vorlagen') }) : null)),
+    played(m) ? h('span', { class: 'row-end' }, m.gf + ':' + m.ga, h('small', { text: num(m.gf) > num(m.ga) ? 'Sieg' : num(m.gf) < num(m.ga) ? 'Niederlage' : 'Remis' })) : m.date < today() ? h('span', { class: 'row-end' }, h('small', { text: 'Ergebnis fehlt' })) : null);
+  return panel(color, 'Spiele und Ergebnisse', '',
+    h('div', { class: 'tiles' }, tile(st.w + '-' + st.dr + '-' + st.l, 'Siege, Remis, Niederlagen'), tile(st.gf + ':' + st.ga, 'Tore'), tile(st.goals, st.goals === 1 ? 'eigenes Tor' : 'eigene Tore'), tile(st.assists, st.assists === 1 ? 'Vorlage' : 'Vorlagen')),
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'chip', id: 'm-add', text: 'Spiel eintragen', onclick: () => openForm('match', null, { areaId: a.id }) })),
+    st.next.length || st.missing.length ? [h('p', { class: 'sub-title', text: 'Anstehend' }), st.missing.concat(st.next).slice(0, 6).map(row)] : null,
+    st.done.length ? [h('p', { class: 'sub-title', text: 'Ergebnisse' }), st.done.slice().sort((x, y) => y.date.localeCompare(x.date)).slice(0, 12).map(row)] : null);
+}
+function modSummary(a) {
+  const mod = modOf(a);
+  if (mod === 'hours') { const st = hoursStats(a); return fmtN(st.week) + (st.weekly ? ' von ' + fmtN(st.weekly) : '') + ' h diese Woche'; }
+  if (mod === 'grades') { const st = gradeStats(a.id); return st.graded ? 'Schnitt ' + st.avg.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' · ' + fmtN(st.ects) + ' ECTS' : ''; }
+  if (mod === 'matches') { const st = matchStats(a.id); return st.done.length ? 'Bilanz ' + st.w + '-' + st.dr + '-' + st.l : ''; }
+  return '';
+}
+const modulePanel = (a, color) => ({ hours: hoursPanel, grades: gradesPanel, matches: matchesPanel }[modOf(a)] || (() => null))(a, color);
+
+/* Suche über alles, auch über Dateinamen */
+function searchResults(q) {
+  const hit = (...xs) => xs.some(x => x && String(x).toLowerCase().includes(q)), out = [], names = x => (x.files || []).map(f => f.name).join(' ');
+  const push = (kindName, title, sub, color, id, fn) => out.push(h('div', { class: 'row' }, h('span', { class: 'ev-dot c-' + color }),
+    h('button', { type: 'button', class: 'row-main', id: 'q-' + id, onclick: fn }, h('span', { class: 'pin-kind', text: kindName }), h('span', { class: 'row-title', text: title }),
+      sub ? h('span', { class: 'meta one-line', style: 'display:block', text: sub }) : null)));
+  S.tasks.forEach(t => { if (hit(t.title, t.note, names(t), (t.subs || []).map(x => x.text).join(' '))) push('Aufgabe', t.title, t.done ? 'erledigt' : t.due ? 'fällig ' + dueLabel(t.due) : 'ohne Datum', areaColor(t, 'teal'), 't-' + t.id, () => openForm('task', t)); });
+  S.events.forEach(e => { if (hit(e.title, e.note, names(e))) push('Termin', e.title, repLabel(e) || (e.date ? fmt(e.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''), areaColor(e, 'sky'), 'e-' + e.id, () => openForm('event', e)); });
+  S.notes.forEach(n => { if (hit(n.title, n.body, names(n))) push('Notiz', n.title, (n.body || '').replace(/\s+/g, ' ').slice(0, 90), areaColor(n, 'sun'), 'n-' + n.id, () => openForm('note', n)); });
+  S.projects.forEach(p => { if (hit(p.title, p.note, names(p))) push('Projekt', p.title, p.closed ? 'abgeschlossen' : p.note || '', areaColor(p, 'apricot'), 'p-' + p.id, () => openForm('project', p)); });
+  S.goals.forEach(g => { if (hit(g.title, g.note, (g.subs || []).map(x => x.text).join(' '))) push('Ziel', g.title, goalLeft(g), areaColor(g, 'plum'), 'g-' + g.id, () => openForm('goal', g)); });
+  S.routines.forEach(r => { if (hit(r.title, (r.steps || []).map(x => x.text).join(' '))) push('Routine', r.title, (r.days || []).length === 7 ? 'täglich' : (r.days || []).slice().sort().map(i => WD[i]).join(' '), areaColor(r, 'olive'), 'r-' + r.id, () => openForm('routine', r)); });
+  S.areas.forEach(a => { if (hit(a.title)) push('Bereich', a.title, '', areaColor({ areaId: a.id }, 'teal'), 'a-' + a.id, () => { closeForm(); goArea(a.id); }); });
+  S.grades.forEach(g => { if (hit(g.title, g.semester)) push('Note', g.title, g.semester || '', areaColor(g, 'sky'), 'gr-' + g.id, () => openForm('grade', g)); });
+  S.matches.forEach(m => { if (hit(m.title, m.note)) push('Spiel', matchTitle(m), fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (played(m) ? ' · ' + m.gf + ':' + m.ga : ''), areaColor(m, 'olive'), 'm-' + m.id, () => openForm('match', m)); });
+  S.shifts.forEach(x => { if (hit(x.note)) push('Arbeitszeit', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }), x.note, areaColor(x, 'plum'), 's-' + x.id, () => openForm('shift', x)); });
+  return out;
+}
+function openSearch() {
+  endForm();
+  const form = $('#sheet-form'); form.dataset.type = 'note';
+  const input = h('input', { type: 'search', id: 'search-in', placeholder: 'Aufgaben, Termine, Notizen, Dateien …', 'aria-label': 'Suchen', autocomplete: 'off', enterkeyhint: 'search' });
+  const out = h('div', { class: 'day-list', id: 'search-out' });
+  const run = () => {
+    const q = input.value.trim().toLowerCase(), res = q.length < 2 ? [] : searchResults(q);
+    out.replaceChildren(...(q.length < 2 ? [h('p', { class: 'form-note', text: 'Tippe mindestens zwei Buchstaben.' })] : res.length ? res.slice(0, 40) : [h('p', { class: 'form-note', id: 'search-none', text: 'Nichts gefunden für „' + input.value.trim() + '“.' })]));
+  };
+  input.addEventListener('input', run);
+  form.replaceChildren(h('div', { class: 'sheet-head' }, h('h2', { text: 'Suche' }),
+    h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))), h('div', { class: 'field' }, input), out);
+  const dlg = $('#sheet'); if (!dlg.open) dlg.showModal();
+  run(); input.focus();
+}
+$('#search-btn').addEventListener('click', openSearch);
+
 /* ---------- Formulare ---------- */
 const projOpts = () => [['', 'Kein Projekt']].concat(S.projects.filter(p => !p.closed).map(p => [p.id, p.title]));
 const projField = () => S.projects.some(p => !p.closed) ? [{ k: 'projectId', label: 'Projekt', type: 'select', opts: projOpts() }] : [];
@@ -1012,12 +1348,12 @@ const projArea = id => { const p = S.projects.find(x => x.id === id); return (p 
 const nextColor = () => (AREA_COLORS.find(c => !S.areas.some(a => a.color === c[0])) || AREA_COLORS[0])[0];
 const TYPES = [['task', 'Aufgabe'], ['event', 'Termin'], ['routine', 'Routine'], ['project', 'Projekt'], ['note', 'Notiz']];
 const FORMS = {
-  task: { col: 'tasks', name: 'Aufgabe', blank: () => ({ title: '', due: '', time: '', prio: 0, projectId: '', areaId: '', note: '' }),
+  task: { col: 'tasks', name: 'Aufgabe', blank: () => ({ title: '', due: '', time: '', prio: 0, projectId: '', areaId: '', note: '', subs: [] }),
     fields: v => [{ k: 'title', label: 'Was ist zu tun?', type: 'text' },
       { row: [{ k: 'due', label: 'Fällig am', type: 'date' }, { k: 'time', label: 'Uhrzeit', type: 'time' }] },
       { chips: 'due', opts: [['Heute', () => today()], ['Morgen', () => addDays(today(), 1)], ['Nächste Woche', () => addDays(weekStart(today()), 7)]] }]
-      .concat(areaField(), filesField(), [{ more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }]),
-    out: v => ({ title: v.title, due: v.due, time: v.time, prio: v.important ? 1 : 0, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), note: v.note }),
+      .concat(areaField(), [subsField(v)], filesField(), [{ more: [{ k: 'important', label: 'Wichtig', type: 'check', value: !!v.prio }].concat(projField(), [{ k: 'note', label: 'Notiz', type: 'textarea' }]), open: !!(v.prio || v.note) }]),
+    out: (v, item) => ({ title: v.title, due: v.due, time: v.time, prio: v.important ? 1 : 0, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), note: v.note, subs: readSubs(v.subsText, item) }),
     fresh: { done: false, doneAt: 0 } },
   event: { col: 'events', name: 'Termin', blank: () => ({ title: '', date: today(), start: '', end: '', repeat: 'none', days: [], until: '', areaId: '', note: '' }),
     fields: v => { const rep = repOf(v); return [{ k: 'title', label: 'Titel', type: 'text' }, { k: 'date', label: 'Datum (bei Serien: Beginn)', type: 'date' },
@@ -1063,12 +1399,62 @@ const FORMS = {
       const title = v.title || v.body.split('\n')[0].slice(0, 60).trim();
       return title ? { title, body: v.body, projectId: v.projectId || '', areaId: v.areaId || projArea(v.projectId), updated: Date.now() } : 'Schreib einen Titel oder etwas Text.';
     } },
-  area: { col: 'areas', name: 'Bereich', blank: () => ({ title: '', color: nextColor() }),
-    fields: () => [{ k: 'title', label: 'Name des Bereichs', type: 'text' }, { k: 'color', label: 'Farbe', type: 'color' }],
-    out: v => ({ title: v.title, color: v.color }) }
+  area: { col: 'areas', name: 'Bereich', fresh_label: 'Neuer Bereich', blank: () => ({ title: '', color: nextColor(), weekly: '', wage: '', carry: '', ectsGoal: '' }),
+    fields: v => { const m = modOf(v); return [{ k: 'title', label: 'Name des Bereichs', type: 'text' }, { k: 'color', label: 'Farbe', type: 'color' },
+      { k: 'mod', label: 'Zusatz für diesen Bereich', type: 'select', opts: MODS, value: m, toggles: { 'wrap-h1': x => x === 'hours', 'wrap-h2': x => x === 'hours', 'wrap-g1': x => x === 'grades' } },
+      { row: [{ k: 'weekly', label: 'Soll-Stunden pro Woche', type: 'number', placeholder: 'z. B. 20' }, { k: 'wage', label: 'Stundenlohn in € (optional)', type: 'number' }], wrap: 'wrap-h1', hidden: m !== 'hours' },
+      { k: 'carry', label: 'Überstunden, die du schon mitbringst (optional)', type: 'number', min: -9999, wrap: 'wrap-h2', hidden: m !== 'hours' },
+      { k: 'ectsGoal', label: 'ECTS für den Abschluss (optional)', type: 'number', placeholder: 'z. B. 180', wrap: 'wrap-g1', hidden: m !== 'grades' }]; },
+    out: v => ({ title: v.title, color: v.color, mod: v.mod, weekly: num(v.weekly) || '', wage: num(v.wage) || '', carry: num(v.carry) || '', ectsGoal: num(v.ectsGoal) || '' }) },
+  goal: { col: 'goals', name: 'Ziel', fresh_label: 'Neues Ziel', blank: () => ({ title: '', scope: 'week', week: '', due: '', target: '', unit: '', areaId: '', note: '', subs: [] }),
+    fields: (v, item) => [{ k: 'title', label: 'Was willst du erreichen?', type: 'text' },
+      { k: 'scope', label: 'Bis wann?', type: 'select', toggles: { 'wrap-due': x => x === 'date' },
+        opts: [['week', item && item.scope === 'week' && item.week && item.week !== thisWeek() ? 'Woche ab ' + fmt(item.week, { day: 'numeric', month: 'numeric' }) : 'Diese Woche'], ['year', 'Bis Jahresende'], ['date', 'Bis zu einem Datum']] },
+      { k: 'due', label: 'Datum', type: 'date', wrap: 'wrap-due', hidden: v.scope !== 'date' },
+      { row: [{ k: 'target', label: 'Zielwert (optional)', type: 'number', placeholder: 'z. B. 3' }, { k: 'unit', label: 'Einheit', type: 'text', placeholder: 'z. B. Läufe' }] },
+      subsField(v, 'Zwischenschritte, einer pro Zeile (optional)')].concat(areaField(), [{ more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }]),
+    out: (v, item) => {
+      if (v.scope === 'date' && !v.due) return 'Wähle ein Datum für das Ziel.';
+      const tg = num(v.target), keepYear = item && item.scope === 'year' && item.due ? item.due.slice(0, 4) : String(new Date().getFullYear());
+      return { title: v.title, scope: v.scope, week: v.scope === 'week' ? (item && item.scope === 'week' && item.week ? item.week : thisWeek()) : '',
+        due: v.scope === 'date' ? v.due : v.scope === 'year' ? keepYear + '-12-31' : '', target: tg > 0 ? tg : '', unit: v.unit, areaId: v.areaId || '', note: v.note, subs: readSubs(v.subsText, item) };
+    }, fresh: { progress: 0, done: false, doneAt: 0 } },
+  shift: { col: 'shifts', name: 'Arbeitszeit', fresh_label: 'Zeit eintragen', nopin: true, blank: () => ({ areaId: '', kind: 'work', date: today(), start: '', end: '', pause: '', hours: '', note: '' }),
+    fields: v => { const k = shiftKind(v), acc = S.areas.filter(a => modOf(a) === 'hours'), a = S.areas.find(x => x.id === v.areaId), day = a && num(a.weekly) ? num(a.weekly) / 5 : '';
+      return [{ k: 'kind', label: 'Art', type: 'select', opts: SHIFT_KINDS, value: k, toggles: { 'wrap-times': x => x === 'work', 'wrap-pause': x => x === 'work', 'wrap-off': x => x !== 'work' },
+          onpick: x => { const el = document.getElementById('f-hours'); if (x !== 'work' && el && !el.value && day) el.value = String(day); } },
+        { k: 'date', label: 'Datum', type: 'date' },
+        { row: [{ k: 'start', label: 'Von', type: 'time' }, { k: 'end', label: 'Bis', type: 'time' }], wrap: 'wrap-times', hidden: k !== 'work' },
+        { k: 'pause', label: 'Pause in Minuten', type: 'number', placeholder: '0', wrap: 'wrap-pause', hidden: k !== 'work' },
+        { k: 'hours', label: 'Angerechnete Stunden', type: 'number', wrap: 'wrap-off', hidden: k === 'work' }]
+        .concat(acc.length > 1 ? [{ k: 'areaId', label: 'Stundenkonto', type: 'select', opts: acc.map(x => [x.id, x.title]) }] : [], [{ k: 'note', label: 'Notiz (optional)', type: 'text' }]); },
+    out: v => {
+      if (!v.date) return 'Wähle ein Datum.';
+      if (v.kind === 'work') {
+        if (!v.start || !v.end) return 'Trag Beginn und Ende ein.';
+        if (shiftHours({ kind: 'work', start: v.start, end: v.end, pause: v.pause }) <= 0) return 'Die Pause ist so lang wie die Arbeitszeit oder länger. Prüfe die Angaben.';
+      } else if (num(v.hours) <= 0) return 'Trag ein, wie viele Stunden angerechnet werden.';
+      const work = v.kind === 'work';
+      return { areaId: v.areaId || '', kind: v.kind, date: v.date, start: work ? v.start : '', end: work ? v.end : '', pause: work ? num(v.pause) : 0, hours: work ? '' : num(v.hours), note: v.note };
+    } },
+  grade: { col: 'grades', name: 'Note', fresh_label: 'Note eintragen', nopin: true, blank: () => ({ areaId: '', title: '', grade: '', ects: '', semester: '', passed: false }),
+    fields: () => [{ k: 'title', label: 'Modul oder Fach', type: 'text' },
+      { row: [{ k: 'grade', label: 'Note (leer: noch offen)', type: 'number', step: '0.1', placeholder: 'z. B. 1,7' }, { k: 'ects', label: 'ECTS', type: 'number', placeholder: 'z. B. 6' }] },
+      { k: 'semester', label: 'Semester (optional)', type: 'text', placeholder: 'z. B. WiSe 26/27' }, { k: 'passed', label: 'Bestanden ohne Note', type: 'check' }],
+    out: v => { const g = num(v.grade); return v.grade !== '' && (g < 1 || g > 5) ? 'Die Note muss zwischen 1,0 und 5,0 liegen.'
+      : { areaId: v.areaId || '', title: v.title, grade: v.grade === '' ? '' : g, ects: num(v.ects), semester: v.semester, passed: !!v.passed }; } },
+  match: { col: 'matches', name: 'Spiel', fresh_label: 'Spiel eintragen', nopin: true, blank: () => ({ areaId: '', title: '', date: today(), time: '', home: 'home', gf: '', ga: '', myGoals: '', myAssists: '', note: '' }),
+    fields: v => [{ k: 'title', label: 'Gegner', type: 'text' }, { row: [{ k: 'date', label: 'Datum', type: 'date' }, { k: 'time', label: 'Anstoß', type: 'time' }] },
+      { k: 'home', label: 'Ort', type: 'select', opts: [['home', 'Heimspiel'], ['away', 'Auswärtsspiel']] },
+      { row: [{ k: 'gf', label: 'Tore wir', type: 'number', step: '1' }, { k: 'ga', label: 'Tore Gegner', type: 'number', step: '1' }] },
+      { row: [{ k: 'myGoals', label: 'Meine Tore', type: 'number', step: '1' }, { k: 'myAssists', label: 'Meine Vorlagen', type: 'number', step: '1' }] },
+      { more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }],
+    out: v => { const n = x => x === '' ? '' : Math.max(0, Math.round(num(x)));
+      return !v.date ? 'Wähle ein Datum für das Spiel.' : (v.gf === '') !== (v.ga === '') ? 'Trag beide Torzahlen ein oder lass beide leer.'
+        : { areaId: v.areaId || '', title: v.title, date: v.date, time: v.time, home: v.home, gf: n(v.gf), ga: n(v.ga), myGoals: n(v.myGoals), myAssists: n(v.myAssists), note: v.note }; } }
 };
 function buildField(f, v) {
-  if (f.row) return h('div', { class: 'two' }, f.row.map(x => buildField(x, v)));
+  if (f.row) return h('div', { class: 'two', id: f.wrap, hidden: f.hidden }, f.row.map(x => buildField(x, v)));
   if (f.chips) return h('div', { class: 'chips', role: 'group', 'aria-label': 'Datum schnell wählen' }, f.opts.map((o, i) =>
     h('button', { type: 'button', class: 'chip', id: 'chip-' + f.chips + '-' + i, text: o[0], onclick: () => { document.getElementById('f-' + f.chips).value = o[1](); } })));
   if (f.more) return h('details', { class: 'more', open: f.open }, h('summary', { text: 'Mehr' }), h('div', { class: 'body' }, f.more.map(x => buildField(x, v))));
@@ -1089,7 +1475,8 @@ function buildField(f, v) {
       if (f.onpick) f.onpick(input.value);
     });
   } else if (f.type === 'textarea') input = h('textarea', { id, rows: f.rows || 3, maxlength: 20000, value: val || '' });
-  else input = h('input', { id, type: f.type, value: val || '', maxlength: f.type === 'text' ? 200 : null });
+  else if (f.type === 'number') input = h('input', { id, type: 'number', inputmode: 'decimal', step: f.step || 'any', min: f.min != null ? f.min : 0, value: val === 0 || val ? String(val) : '', placeholder: f.placeholder });
+  else input = h('input', { id, type: f.type, value: val || '', maxlength: f.type === 'text' ? 200 : null, placeholder: f.placeholder });
   return h('div', { class: 'field', id: f.wrap, hidden: f.hidden }, h('label', { for: id, text: f.label }), input);
 }
 function readField(f, out) {
@@ -1131,17 +1518,19 @@ function openForm(type, item, defaults, occ) {
   const switchTo = t => { const el = document.getElementById('f-title'); openForm(t, null, Object.assign(startDefaults(t), { title: el ? el.value : '' })); };
   form.replaceChildren(...[
     h('div', { class: 'sheet-head' },
-      h('h2', { text: item ? def.name : type === 'area' ? 'Neuer Bereich' : 'Neuer Eintrag' }),
-      h('button', { type: 'button', class: 'icon-btn pin-btn', id: 'form-pin', 'aria-pressed': String(!!current.pin), 'aria-label': 'Auf der Startseite anpinnen', title: 'Auf der Startseite anpinnen', onclick: e => togglePin(e.currentTarget) }, svg(PIN)),
+      h('h2', { text: item ? def.name : def.fresh_label || 'Neuer Eintrag' }),
+      def.nopin ? null : h('button', { type: 'button', class: 'icon-btn pin-btn', id: 'form-pin', 'aria-pressed': String(!!current.pin), 'aria-label': 'Auf der Startseite anpinnen', title: 'Auf der Startseite anpinnen', onclick: e => togglePin(e.currentTarget) }, svg(PIN)),
       h('button', { type: 'button', class: 'icon-btn', id: 'form-close', 'aria-label': 'Schließen', onclick: closeForm }, svg('M6.5 6.5l11 11M17.5 6.5l-11 11'))),
-    !item && type !== 'area' ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Was möchtest du anlegen?' }, TYPES.map(t =>
+    !item && TYPES.some(t => t[0] === type) ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Was möchtest du anlegen?' }, TYPES.map(t =>
       h('button', { type: 'button', id: 'type-' + t[0], 'aria-pressed': String(t[0] === type), text: t[1], onclick: () => { if (t[0] !== type) switchTo(t[0]); } }))) : null,
     series ? h('p', { class: 'form-note', id: 'form-series', text: 'Dieser Termin wiederholt sich. Änderungen gelten für die ganze Serie.' }) : null,
     fields.map(f => buildField(f, v)), err,
     series && occ ? h('button', { type: 'button', class: 'link', id: 'form-skip', text: 'Nur am ' + fmt(occ, { day: 'numeric', month: 'numeric' }) + ' ausfallen lassen', onclick: () => {
       patch('events', item.id, { skip: (item.skip || []).concat(occ) }); closeForm(); toast('Der Termin am ' + fmt(occ, { day: 'numeric', month: 'long' }) + ' fällt aus. Die Serie bleibt bestehen.'); } }) : null,
     h('div', { class: 'form-foot' },
-      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { dropFiles(item); remove(def.col, item.id); if (type === 'area') ui.area = ''; closeForm(); }) : null,
+      item ? twoStep(series ? 'Serie löschen' : 'Löschen', 'Wirklich löschen?', 'link sig', () => { dropFiles(item); remove(def.col, item.id);
+        if (type === 'area') { ui.area = ''; ['shifts', 'grades', 'matches'].forEach(c => S[c].filter(x => x.areaId === item.id).forEach(x => remove(c, x.id))); }
+        closeForm(); }) : null,
       h('button', { type: 'submit', class: 'btn', id: 'form-save', text: 'Speichern' }))
   ].flat(Infinity).filter(Boolean));
   const dlg = $('#sheet');
@@ -1172,7 +1561,7 @@ $('#sheet-form').addEventListener('submit', e => {
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
 $('#sheet').addEventListener('close', endForm);
 $('#fab').addEventListener('click', () => {
-  const type = { kalender: 'event', routinen: 'routine' }[route()] || 'task';
+  const type = { kalender: 'event', routinen: 'routine', ziele: 'goal' }[route()] || 'task';
   openForm(type, null, startDefaults(type));
 });
 
@@ -1180,14 +1569,15 @@ $('#fab').addEventListener('click', () => {
 let toastTimer = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
 
-const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, bereiche: viewBereiche };
+const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, ziele: viewZiele, bereiche: viewBereiche, woche: viewWoche };
 const route = () => { const r = location.hash.slice(1); return r === 'projekte' ? 'bereiche' : VIEWS[r] ? r : 'heute'; };   // „projekte“ hieß der Bereich früher
 let queued = false;
 function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
 let enterTimer = 0;
 function render() {
   const r = route(), view = $('#view');
-  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.r === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const tab = r === 'woche' ? 'heute' : r;      // der Wochenüberblick gehört zur Startseite
+  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.r === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#dot').hidden = !S.tasks.some(t => !t.done && t.due && t.due <= today());
   const focusId = view.contains(document.activeElement) ? document.activeElement.id : '';
   const nodes = VIEWS[r]().flat(Infinity).filter(Boolean);
@@ -1203,10 +1593,10 @@ function render() {
 }
 $('#view').addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('check') && e.target.checked) ui.pop = e.target.id; });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey || $('#sheet').open) return;
+  if ((e.key !== 'n' && e.key !== '/') || e.ctrlKey || e.metaKey || e.altKey || $('#sheet').open) return;
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox') return;
-  e.preventDefault(); $('#fab').click();
+  e.preventDefault(); if (e.key === '/') openSearch(); else $('#fab').click();
 });
 
 /* ---------- Drücken: nachgeben, kurz halten, zurückfedern; Welle auf den Knöpfen ---------- */
@@ -1254,8 +1644,8 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ui.ins
 window.addEventListener('appinstalled', () => { ui.installEvt = null; syncInstall(); schedule(); toast('Tagwerk ist installiert.'); });
 
 /* ---------- Sicherung als Datei ---------- */
-const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'] };
-const summary = data => COLS.map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ');
+const NAMES = { tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], routines: ['Routine', 'Routinen'], projects: ['Projekt', 'Projekte'], notes: ['Notiz', 'Notizen'], areas: ['Bereich', 'Bereiche'], goals: ['Ziel', 'Ziele'], shifts: ['Arbeitszeit', 'Arbeitszeiten'], grades: ['Note', 'Noten'], matches: ['Spiel', 'Spiele'] };
+const summary = data => COLS.filter(c => data[c].length).map(c => pl(data[c].length, NAMES[c][0], NAMES[c][1])).join(', ') || 'noch nichts';
 const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 function fromDataURL(url) {
   const i = url.indexOf(','), bin = atob(url.slice(i + 1)), bytes = new Uint8Array(bin.length);
