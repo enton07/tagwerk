@@ -206,7 +206,6 @@ button:active,.tabs a:active,.press{transform:scale(var(--ps,.92))}
     <a href="#aufgaben" data-r="aufgaben"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg><span>Aufgaben</span><span class="dot" id="dot" title="Aufgaben sind fällig" hidden></span></a>
     <a href="#kalender" data-r="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Kalender</span></a>
     <a href="#routinen" data-r="routinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12.5-3.5L19 9M19 4.5V9h-4.5M19 13a7 7 0 0 1-12.5 3.5L5 15M5 19.5V15h4.5"/></svg><span>Routinen</span></a>
-    <a href="#ziele" data-r="ziele"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r=".9"/></svg><span>Ziele</span></a>
     <a href="#bereiche" data-r="bereiche"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/></svg><span>Bereiche</span></a>
   </nav>
   <button class="install" id="install" type="button" hidden>App installieren</button>
@@ -609,10 +608,14 @@ details.panel > summary,details.more > summary{padding-block:10px;margin-block:-
 .strip span{font-size:10px}
 .pin-kind{font-size:10px}
 .m-head span{font-size:10.5px}
-@media (max-width:370px){.tabs a{font-size:10px}}
+/* fünf statt sechs Punkte in der Leiste: Platz für größere Beschriftung */
+@media (max-width:899px){.tabs a{font-size:11.5px}}
+@media (max-width:370px){.tabs a{font-size:11px}}
+.goal-next{font-size:14.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
 .chip .star{width:15px;height:15px;margin:-2px 5px -2px -2px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .chip .star.full{fill:currentColor}
 .meta .star{width:13px;height:13px;margin-right:3px;vertical-align:-1.5px;fill:currentColor;stroke:none}
+@media (min-width:900px){.tabs a{min-height:44px}}
 </style><!-- /polish -->
 <script>
 (() => {
@@ -682,7 +685,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 15;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 16;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -1182,9 +1185,9 @@ function viewHeute() {
     out.push(h('button', { type: 'button', class: 'week-card', id: 'week-card', onclick: () => { ui.rev = thisWeek(); location.hash = '#woche'; } },
       h('span', { class: 'pin-kind', text: 'Wochenüberblick · KW ' + isoWeek(today()) }),
       h('span', { class: 'week-stats' }, stat(ws.doneT.length, 'erledigt'), stat(ws.rs ? Math.round(ws.rd / ws.rs * 100) + ' %' : '–', 'Routinen'), stat(ws.evN, 'Termine'),
-        ws.hours ? stat(fmtN(ws.hours) + ' h', 'Arbeit') : null, ws.goals.length ? stat(ws.goals.filter(g => g.done).length + '/' + ws.goals.length, 'Wochenziele') : null)));
+        ws.hours ? stat(fmtN(ws.hours) + ' h', 'Arbeit') : null)), goalCard());
   }
-  if (COLS.every(c => !S[c].length)) out.push(startPanel());
+  if (COLS.every(c => !S[c].length)) out.push(startPanel(), goalCard());
   else if (!left && !right.length) out.push(empty('Heute ist frei. Mit dem Plus planst du etwas ein.'));
   else if (ui.wide) out.push(h('div', { class: 'cols' }, h('div', null, left), h('div', null, right)));
   else out.push(left || right);
@@ -1193,6 +1196,16 @@ function viewHeute() {
     h('button', { type: 'button', class: 'link', id: 'open-backup', text: 'Daten sichern', onclick: openBackup }), ' · ',
     h('button', { type: 'button', class: 'link', id: 'open-push', text: 'Benachrichtigungen', onclick: openPush }), h('span', { id: 'app-version', text: ' · Version ' + APP_VERSION })));
   return out;
+}
+
+function goalCard() {
+  const y = String(new Date().getFullYear()), week = S.goals.filter(g => g.scope === 'week' && g.week === thisWeek()), year = S.goals.filter(g => g.scope === 'year' && goalDue(g).slice(0, 4) === y);
+  const open = week.filter(g => !g.done), cnt = list => list.filter(g => g.done).length + '/' + list.length, stat = (v, t) => h('span', null, h('b', { text: String(v) }), t);
+  return h('button', { type: 'button', class: 'week-card goal-card', id: 'goal-card', onclick: () => { location.hash = '#ziele'; } },
+    h('span', { class: 'pin-kind', text: 'Ziele' }),
+    S.goals.length ? h('span', { class: 'week-stats' }, stat(week.length ? cnt(week) : '–', 'diese Woche'), year.length ? stat(cnt(year), 'dieses Jahr') : null)
+      : h('span', { class: 'goal-next', text: 'Noch keine Ziele. Tippe, um eines für die Woche oder das Jahr festzulegen.' }),
+    open.length ? h('span', { class: 'goal-next', text: 'Offen: ' + open.slice(0, 2).map(g => g.title).join(', ') + (open.length > 2 ? ' und ' + pl(open.length - 2, 'weiteres', 'weitere') : '') }) : null);
 }
 
 function viewAufgaben() {
@@ -1384,6 +1397,7 @@ function viewZiele() {
   const cnt = list => list.filter(g => g.done).length + '/' + list.length, rows = list => list.map(g => goalRow(g, 'z-'));
   const left = Math.round((parse(y + '-12-31') - parse(d)) / 864e5);
   return [
+    h('button', { type: 'button', class: 'link back', id: 'z-back', onclick: () => { location.hash = '#heute'; } }, svg('M14.5 6 8.5 12l6 6'), 'Start'),
     banner('plum', 'Ziele', S.goals.length ? [week.length ? 'Woche ' + cnt(week) : '', year.length ? 'Jahr ' + cnt(year) : ''].filter(Boolean).join(' · ') || 'Noch ' + pl(left, 'Tag', 'Tage') + ' bis Jahresende' : 'Für die Woche oder bis Jahresende'),
     !S.goals.length ? h('section', { class: 'start pc c-plum' },
       h('h2', { text: 'Was soll am Ende stehen?' }),
@@ -3524,7 +3538,7 @@ function schedule() { if (queued) return; queued = true; requestAnimationFrame((
 let enterTimer = 0;
 function render() {
   const r = route(), view = $('#view');
-  const tab = r === 'woche' ? 'heute' : r;      // der Wochenüberblick gehört zur Startseite
+  const tab = r === 'woche' || r === 'ziele' ? 'heute' : r;      // Wochenüberblick und Ziele gehören zur Startseite
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.r === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#dot').hidden = !S.tasks.some(t => !t.done && t.due && t.due <= today());
   const focusId = view.contains(document.activeElement) ? document.activeElement.id : '';
