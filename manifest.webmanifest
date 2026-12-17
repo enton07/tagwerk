@@ -8,8 +8,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#efe4cb",
-  "theme_color": "#efe4cb",
+  "background_color": "#e9dfc8",
+  "theme_color": "#e9dfc8",
   "categories": ["productivity", "lifestyle"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

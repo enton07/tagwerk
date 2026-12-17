@@ -14,9 +14,6 @@ Ein persönlicher Planer für Aufgaben, Termine, Routinen, Projekte und Notizen,
 | `index.html` | Die ganze App: Gestaltung und Logik in einer Datei |
 | `sw.js` | Hält die App für den Offline-Betrieb vor. Bei jeder Änderung `VERSION` erhöhen |
 | `manifest.webmanifest` | Name, Symbole und Farben für die Installation |
-| `fonts/` | Schriften Michroma und Jost (SIL Open Font License, Lizenztexte liegen bei) |
+| `fonts/` | Schriften Shippori Mincho und IBM Plex Sans, dazu Michroma und Jost aus der früheren Gestaltung (alle SIL Open Font License, Lizenztexte liegen bei) |
+| `img/` | Die Blätter im Holzschnitt-Stil für Startseite, Seitenköpfe und Bereiche |
 | `icons/` | App-Symbole |
-
-## Benachrichtigungen
-
-Pünktliche Erinnerungen kommen über einen kleinen Push-Server im eigenen Cloudflare-Konto. Die Anleitung steht in `push.html`, der Code des Servers in `push/worker.js`. Der Server speichert nur Titel und Uhrzeit der Erinnerungen und die Anmeldung des Geräts.

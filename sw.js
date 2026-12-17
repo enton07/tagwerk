@@ -1,15 +1,25 @@
 /* Tagwerk: hält die App auf dem Gerät vor, damit sie ohne Internet startet.
    Bei jeder neuen Fassung VERSION erhöhen, dann holen sich die Geräte die neuen Dateien. */
-const VERSION = 'tagwerk-16';
+const VERSION = 'tagwerk-17';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/michroma-400.woff2', 'fonts/jost-400.woff2', 'fonts/jost-500.woff2', 'fonts/jost-600.woff2',
+  'fonts/shippori-mincho-500.woff2', 'fonts/shippori-mincho-700.woff2', 'fonts/shippori-mincho-800.woff2', 'fonts/ibm-plex-sans-400.woff2', 'fonts/ibm-plex-sans-500.woff2', 'fonts/ibm-plex-sans-600.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png', 'icons/status-96.png',
   'icons/n-cal.png', 'icons/n-task.png', 'icons/n-ball.png', 'icons/n-cake.png', 'icons/n-loop.png', 'icons/n-bell.png'
 ];
 
+// Die Blätter (Bilder) ändern sich selten und sind groß. Sie wandern aus der vorigen Fassung herüber, statt bei jeder neuen Fassung neu geladen zu werden.
+// Fehlt eines, startet die App trotzdem: Sie zeichnet dann ein eigenes Blatt und holt das Bild beim nächsten Aufruf nach.
+const ART = ['hero-morning', 'hero-day', 'hero-evening', 'hero-night', 'area-uni', 'area-fb', 'area-ar', 'page-aufgaben', 'page-kalender', 'page-routinen', 'page-ziele'].map(n => 'img/' + n + '.jpg');
+async function keepArt(cache) {
+  for (const url of ART) {
+    try { const old = await caches.match(url); if (old) await cache.put(url, old); else await cache.add(url); } catch (e) { /* kommt beim nächsten Aufruf */ }
+  }
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' }))).then(() => keepArt(cache))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
