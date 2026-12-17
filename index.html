@@ -570,6 +570,50 @@ dialog[open]::backdrop{animation:fade .3s}
 <div class="toast" id="toast" role="status" hidden></div>
 
 </div>
+<style id="polish">
+/* Feinschliff nach der Prüfung gegen die Regeln von ui-ux-pro-max (Tippflächen, Kontrast, Fokus, kleine Schrift).
+   Das Aussehen bleibt, wie es ist: Sichtbar wird nichts größer, treffbar sind aber mindestens 44 px. */
+button,a,input,select,textarea,label,summary{touch-action:manipulation}
+button,summary,select,label.step,label.inline{cursor:pointer}
+button:disabled{cursor:default}
+.ripple-box{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.chip,.seg button,.icon-btn{overflow:visible}
+.link,.row-main,.cal,.check{position:relative}
+.chip::after,.seg button::after,.icon-btn::after,.link::after,.row-main::after,.cal::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.row > .check::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.cal.task{padding:8px 0}
+.steps{gap:0;padding-bottom:6px;margin-top:-6px}
+.step{padding:10px 0}
+.steps.hub-steps{padding:0 0 4px 2px}
+.inline{padding:10px 0;margin:-10px 0}
+details.panel > summary,details.more > summary{padding-block:10px;margin-block:-10px}
+.ms-min input{height:44px}
+.stepper{gap:8px}
+.sub-head{padding-bottom:6px}
+.days label::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+/* Kontrast: Text auf getönten Flächen und im Kopf erreicht 4,5:1 */
+.screen.at-day{--h:#10636a;--h2:#1c7c80}
+.screen.at-morning{--h:#9a4420;--h2:#b4582a}
+.screen p{opacity:.96}
+.dial span{inset:15px;border-radius:50%;background:rgba(8,20,32,.3)}
+.banner p{opacity:.96}
+.banner.c-teal p,.banner.c-plum p,.banner.c-alarm p{opacity:1}
+.cal.ev .t{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.tile span{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.m-cell.out .m-num{opacity:.72}
+/* Fokusrahmen bleibt auf farbigen Flächen sichtbar */
+.banner :focus-visible{outline-color:var(--c-ink)}
+.screen :focus-visible{outline-color:var(--hk)}
+.tabs a:focus-visible{outline-color:var(--dock-ink)}
+/* Die kleinsten Beschriftungen etwas größer */
+.strip span{font-size:10px}
+.pin-kind{font-size:10px}
+.m-head span{font-size:10.5px}
+@media (max-width:370px){.tabs a{font-size:10px}}
+.chip .star{width:15px;height:15px;margin:-2px 5px -2px -2px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.chip .star.full{fill:currentColor}
+.meta .star{width:13px;height:13px;margin-right:3px;vertical-align:-1.5px;fill:currentColor;stroke:none}
+</style><!-- /polish -->
 <script>
 (() => {
 'use strict';
@@ -638,7 +682,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 14;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 15;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -2410,7 +2454,7 @@ function suggest(o, avoid, favs) {
 
 /* Blätter für Training und Aufstellung: sie nutzen denselben Dialog wie die Formulare */
 function sportSheet(title, kids, back, keep, extra) {
-  endForm();
+  endForm(); dirty = !!keep;
   const form = $('#sheet-form'), y = form.scrollTop; form.dataset.type = 'sport';
   form.replaceChildren(...[h('div', { class: 'sheet-head' },
     back ? h('button', { type: 'button', class: 'icon-btn', id: 'sheet-back', 'aria-label': 'Zurück', onclick: back }, svg('M14.5 6 8.5 12l6 6')) : null,
@@ -2421,6 +2465,8 @@ function sportSheet(title, kids, back, keep, extra) {
   if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && form.contains(document.activeElement) && !keep) document.activeElement.blur();
 }
 const chipBtn = (id, text, fn, on) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), id, text, onclick: fn });
+const starIcon = full => { const s = svg(STAR); s.setAttribute('class', 'star' + (full ? ' full' : '')); return s; };
+function starChip(id, text, fn, on, full) { const b = chipBtn(id, '', fn, on); b.append(starIcon(full), text); return b; }
 const stepBtns = (id, value, label, fn) => h('div', { class: 'stepper' },
   h('button', { type: 'button', class: 'icon-btn', id: id + '-minus', 'aria-label': label + ': einer weniger', onclick: () => fn(-1) }, svg('M6 12h12')),
   h('b', { id, text: String(value) }),
@@ -2461,7 +2507,7 @@ function drillRow(d, N, G, id, fn, short, fav) {
   const o = drillOrg(d, N, G);
   return h('div', { class: 'row' + (o.ok ? '' : ' off') }, h('button', { type: 'button', class: 'row-main', id, onclick: fn },
     h('span', { class: 'row-title', text: d.n }),
-    h('span', { class: 'meta' }, h('span', { class: 't', text: d.t + ' min' }), short ? null : h('span', { text: phaseName(d.p) }), d.f[0] ? h('span', { text: fName(d.f[0]) }) : null, d.own ? h('span', { text: 'eigene' }) : null, fav ? h('span', { class: 'fav', text: '★ Favorit' }) : null),
+    h('span', { class: 'meta' }, h('span', { class: 't', text: d.t + ' min' }), short ? null : h('span', { text: phaseName(d.p) }), d.f[0] ? h('span', { text: fName(d.f[0]) }) : null, d.own ? h('span', { text: 'eigene' }) : null, fav ? h('span', { class: 'fav' }, starIcon(true), 'Favorit') : null),
     h('span', { class: 'meta', text: o.lines[0] })), loadDots(d));
 }
 function openDrill(d, a, back) {
@@ -2575,7 +2621,7 @@ function drawSess(keep) {
     return h('details', { class: 'drill' + (o.ok ? '' : ' off'), id: 'sd-' + idx, open: sess.open === idx, ontoggle: e => { if (e.target.open) sess.open = idx; else if (sess.open === idx) sess.open = -1; } },
       h('summary', null, h('span', { class: 'row-title', text: d.n }), h('span', { class: 'meta' }, h('span', { class: 't', text: it.t + ' min' }), h('span', { text: o.lines[0] }))),
       drillBody(d, o, d.rule ? rule : ''),
-      h('div', { class: 'actions' }, chipBtn('sw-' + idx, 'Tauschen', () => swap(idx)), chipBtn('sf-' + idx, sess.favs.has(d.id) ? '★ Favorit' : '☆ Merken', () => { toggleFav(d.id); sess.open = idx; redraw(); }, sess.favs.has(d.id)),
+      h('div', { class: 'actions' }, chipBtn('sw-' + idx, 'Tauschen', () => swap(idx)), starChip('sf-' + idx, sess.favs.has(d.id) ? 'Favorit' : 'Merken', () => { toggleFav(d.id); sess.open = idx; redraw(); }, sess.favs.has(d.id), sess.favs.has(d.id)),
         chipBtn('sm-' + idx, '− 5 min', () => { it.t = Math.max(5, it.t - 5); sess.open = idx; redraw(); }), chipBtn('sp-' + idx, '+ 5 min', () => { it.t = Math.min(60, it.t + 5); sess.open = idx; redraw(); }),
         chipBtn('sx-' + idx, 'Entfernen', () => { data.items.splice(idx, 1); sess.open = -1; redraw(); })));
   };
@@ -2625,7 +2671,7 @@ function trainingView(a, color) {
     panel(color, 'Übungen', list.length,
       ageKnown && !ui.agePick ? h('p', { class: 'form-note age-line', id: 'age-line' }, 'Abgestimmt auf ' + AGES[AGE][1] + '. ', h('button', { type: 'button', class: 'link', id: 'age-change', text: 'Ändern', onclick: () => { ui.agePick = true; $('#main').scrollTop = 0; schedule(); } })) : null,
       h('div', { class: 'two lib-filter' }, h('div', { class: 'field' }, phase), h('div', { class: 'field' }, focus)),
-      favs.length ? h('div', { class: 'actions fav-row' }, chipBtn('lib-fav', '★ Nur Favoriten (' + favs.filter(id => allDrills().some(x => x.id === id)).length + ')', () => { ui.dFav = !ui.dFav; ui.dMore = 8; schedule(); }, onlyFav)) : null,
+      favs.length ? h('div', { class: 'actions fav-row' }, starChip('lib-fav', 'Nur Favoriten (' + favs.filter(id => allDrills().some(x => x.id === id)).length + ')', () => { ui.dFav = !ui.dFav; ui.dMore = 8; schedule(); }, onlyFav, true)) : null,
       h('div', { class: 'count-row lib-count' }, h('span', { text: 'Spieler' + (G ? ', davon ' + G + ' im Tor' : '') }), stepBtns('ln', N, 'Spieler', k => { setPref('trN', String(Math.min(40, Math.max(2, N + k)))); schedule(); })),
       list.length ? list.slice(0, more).map((x, i) => { const r = drillRow(x, N, G, 'dr-' + x.id, () => openDrill(x, a), false, favs.includes(x.id)); if (!i) r.classList.add('first'); return r; }) : h('p', { class: 'form-note', text: 'Dazu gibt es noch keine Übung.' }),
       list.length > more ? h('button', { type: 'button', class: 'link', id: 'lib-more', text: 'Mehr zeigen (' + (list.length - more) + ' weitere)', onclick: () => { ui.dMore = more + 12; schedule(); } }) : null,
@@ -3396,6 +3442,8 @@ function openForm(type, item, defaults, occ) {
   const fields = def.fields(v, item), form = $('#sheet-form'), err = h('p', { class: 'form-err', id: 'form-err', role: 'alert', hidden: true });
   const series = type === 'event' && !!item && repOf(item) !== 'none';
   const prev = current && !current.item && !item && !current.saved ? current : null;          // Wechsel der Art im selben neuen Eintrag: Pin und Dateien bleiben
+  if (!prev) dirty = false;
+  leaveAt = 0;
   current = { type, item, fields, err, v, pin: prev ? prev.pin : (item && item.pin) || 0, files: prev ? prev.files : (v.files || []).slice(), added: prev ? prev.added : [], removed: prev ? prev.removed : [] };
   form.dataset.type = type;
   const togglePin = btn => {
@@ -3427,7 +3475,9 @@ function openForm(type, item, defaults, occ) {
   if (!item && matchMedia('(hover: hover) and (pointer: fine)').matches) { const first = form.querySelector('input[type="text"],textarea'); if (first) first.focus(); }
   else if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && form.contains(document.activeElement)) document.activeElement.blur();
 }
+let dirty = false, leaveAt = 0;      // dirty: im offenen Dialog wurde etwas eingegeben oder umgestellt
 function endForm() {                 // beim Abbrechen verschwinden Dateien wieder, die nur für diesen Entwurf gespeichert wurden
+  dirty = false; leaveAt = 0;
   if (current && !current.saved && HAS_FILES) current.added.forEach(id => FDB.del(id));
   current = null;
 }
@@ -3447,8 +3497,16 @@ $('#sheet-form').addEventListener('submit', e => {
   current.saved = true;
   closeForm();
 });
-$('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeForm(); });
-$('#sheet').addEventListener('close', endForm);
+/* Schutz vor Verlust: Wer etwas eingegeben hat und daneben tippt, Esc drückt oder die Zurück-Geste nutzt, wird einmal gewarnt. Das Kreuz schließt weiter sofort. */
+$('#sheet-form').addEventListener('input', () => { dirty = true; });
+$('#sheet-form').addEventListener('change', () => { dirty = true; });
+function mayLeave(how) {
+  if (!dirty || Date.now() - leaveAt < 5000) return true;
+  leaveAt = Date.now(); toast('Noch nicht gespeichert. ' + how + ', um die Eingaben zu verwerfen.'); return false;
+}
+$('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget && mayLeave('Tippe noch einmal daneben')) closeForm(); });
+$('#sheet').addEventListener('cancel', e => { if (!mayLeave('Drück noch einmal Esc oder Zurück')) e.preventDefault(); });
+$('#sheet').addEventListener('close', () => { endForm(); const t = $('#toast'); if (t.parentElement !== document.body) document.body.append(t); });
 $('#fab').addEventListener('click', () => {
   const type = route() === 'kalender' && ui.calMode === 'bday' ? 'birthday' : { kalender: 'event', routinen: 'routine', ziele: 'goal' }[route()] || 'task';
   openForm(type, null, startDefaults(type));
@@ -3456,7 +3514,8 @@ $('#fab').addEventListener('click', () => {
 
 /* ---------- Meldungen, Rendern ---------- */
 let toastTimer = 0;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
+function toast(msg) { const t = $('#toast'), host = document.querySelector('dialog[open]') || document.body; if (t.parentElement !== host) host.append(t);      // über einem offenen Dialog wäre die Meldung sonst verdeckt
+  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
 
 const VIEWS = { heute: viewHeute, aufgaben: viewAufgaben, kalender: viewKalender, routinen: viewRoutinen, ziele: viewZiele, bereiche: viewBereiche, woche: viewWoche };
 const route = () => { const r = location.hash.slice(1).split('/')[0]; return r === 'projekte' ? 'bereiche' : VIEWS[r] ? r : 'heute'; };   // „projekte“ hieß der Bereich früher
@@ -3495,7 +3554,8 @@ function ripple(el, e) {
   const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, i = document.createElement('i');
   i.className = 'ripple'; i.style.width = i.style.height = d + 'px';
   i.style.left = (e.clientX - r.left - d / 2) + 'px'; i.style.top = (e.clientY - r.top - d / 2) + 'px';
-  el.append(i); i.addEventListener('animationend', () => i.remove());
+  const box = document.createElement('i'); box.className = 'ripple-box'; box.append(i);      // die Hülle schneidet die Welle zu, der Knopf selbst darf über seinen Rand hinaus treffbar sein
+  el.append(box); i.addEventListener('animationend', () => box.remove());
 }
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest && e.target.closest(PRESSABLE); if (!el) return;
