@@ -111,6 +111,32 @@
 .three .field > label{font-size:13.5px}
 a.link{display:inline-block;text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{opacity:.6;cursor:default}
+/* Mannschaft: Anwesenheit, Spieltag, Einsatzzeiten, Gegner */
+.seg.page.wide{overflow-x:auto;scrollbar-width:none}
+.seg.page.wide::-webkit-scrollbar{display:none}
+.seg.page.wide button{flex:1 0 auto;padding:10px 12px}
+.row.att{align-items:center}
+.row.att .chip{flex:none;padding:4px 11px;font-size:13.5px}
+.row.att .chip.on{background:var(--c);border-color:var(--c);color:var(--c-ink)}
+.att-mark{flex:none;display:grid;place-content:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--c) 34%,var(--surface));color:var(--ink)}
+.att-mark svg,.row-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row-go{flex:none;align-self:center;display:grid;color:var(--muted)}
+.hub{margin-bottom:4px}
+.steps.hub-steps{padding:4px 0 8px 2px}
+.chip.static{cursor:default;box-shadow:none;border-color:transparent;background:color-mix(in srgb,var(--c) 24%,var(--surface))}
+.opp-tags{margin-bottom:4px}
+.opp-text{margin:0 0 4px;white-space:pre-line;overflow-wrap:anywhere}
+.opp-tips{display:grid;gap:8px;margin:6px 0 8px;padding:12px 14px 12px 32px;border-radius:14px;background:color-mix(in srgb,var(--c) 20%,var(--surface));font-size:15.5px}
+.opp-tips li{overflow-wrap:anywhere}
+.row.ms{align-items:center;flex-wrap:wrap;gap:8px 10px}
+.ms-name{flex:1 1 110px;min-width:0;display:grid;gap:1px}
+.ms-min,.ms-goals{flex:none;display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--muted)}
+.ms-min input{width:64px;padding:8px 6px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 16px/1.2 var(--body);text-align:center;font-variant-numeric:tabular-nums}
+.ms-min input:focus{outline:0;border-color:var(--c)}
+.ms-goals .stepper b{min-width:18px;align-self:center;text-align:center;font:600 17px/1 var(--body);font-variant-numeric:tabular-nums}
+.ms-goals > span{min-width:30px}
+.field.sq-sort{margin:0 0 6px}
+.btn:disabled{opacity:.5;cursor:default}
 </style>
 <style>
 /* Plan: Leitstand aus dem Raumfahrtzeitalter in den Farben der 60er. Jeder Bereich trägt eine Farbe (Heute Senf, Aufgaben Petrol, Kalender Himmelblau, Routinen Oliv, Projekte Apricot),
@@ -612,7 +638,7 @@ function dueLabel(s) {
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 /* ---------- Speicher: alles bleibt auf diesem Gerät (localStorage), nichts geht ins Netz ---------- */
-const APP_VERSION = 13;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
+const APP_VERSION = 14;   // bei jeder neuen Fassung zusammen mit VERSION in sw.js erhöhen
 const PREF = 'tagwerk.pref.';
 function pref(k, fallback) { try { return localStorage.getItem(PREF + k) || fallback; } catch (e) { return fallback; } }
 function setPref(k, v) { try { localStorage.setItem(PREF + k, v); } catch (e) { /* nur eine Bequemlichkeit */ } }
@@ -846,7 +872,7 @@ function extraEvents(d) {
   const out = [];
   S.shifts.forEach(x => { if (x.date === d) { const a = areaOf(x), work = shiftKind(x) === 'work';
     out.push({ id: 's-' + x.id, title: work ? (a ? a.title : 'Arbeit') : kindName(x), start: work ? x.start : '', end: work ? x.end : '', areaId: x.areaId, _open: () => openForm('shift', x) }); } });
-  S.matches.forEach(m => { if (m.date === d) out.push({ id: 'm-' + m.id, title: matchTitle(m) + (played(m) ? ' ' + m.gf + ':' + m.ga : ''), start: m.time || '', end: '', areaId: m.areaId, _open: () => openForm('match', m) }); });
+  S.matches.forEach(m => { if (m.date === d) out.push({ id: 'm-' + m.id, title: matchTitle(m) + (played(m) ? ' ' + m.gf + ':' + m.ga : ''), start: m.time || '', end: '', areaId: m.areaId, _open: () => openMatchAny(m) }); });
   bdayEvents(d).forEach(x => out.push(x));
   // Trainingseinheiten stehen nur dann als eigener Eintrag im Kalender, wenn an dem Tag kein Trainingstermin des Bereichs liegt
   S.sessions.forEach(x => { if (x.date === d && !trainEvent(x.areaId, d)) out.push({ id: 'tr-' + x.id, title: 'Training: ' + sessFocus(x), start: '', end: '', _time: sessMin(x) + ' min', areaId: x.areaId,
@@ -1009,7 +1035,7 @@ let pendingArea = '';
 function syncArea() {
   const p = location.hash.slice(1).split('/'), on = p[0] === 'bereiche' || p[0] === 'projekte';
   let id = ''; try { id = decodeURIComponent(p[1] || ''); } catch (e) { id = ''; }
-  ui.area = on ? id : ''; ui.atab = on && (p[2] === 'training' || p[2] === 'lineup') ? p[2] : '';
+  ui.area = on ? id : ''; ui.atab = on && (p[2] === 'training' || p[2] === 'lineup' || p[2] === 'squad' || p[2] === 'opps') ? p[2] : '';
 }
 function goArea(id, tab, quiet) {
   const hash = '#bereiche' + (id ? '/' + encodeURIComponent(id) + (tab ? '/' + tab : '') : '');
@@ -1282,8 +1308,10 @@ function areaDetail(id) {
   const parts = [a ? modSummary(a) : '', next.length ? 'Als Nächstes: ' + dueLabel(next[0].d) + (next[0].e.start ? ' ' + next[0].e.start : '') : '', tasks.length ? pl(tasks.length, 'Aufgabe offen', 'Aufgaben offen') : ''].filter(Boolean);
   const sport = !!a && modOf(a) === 'matches';
   const tab = sport ? ui.atab || '' : '';
-  const seg = sport ? h('div', { class: 'seg page c-' + color, role: 'group', 'aria-label': 'Ansicht des Bereichs' }, [['', 'Überblick'], ['training', 'Training'], ['lineup', 'Aufstellung']].map(t =>
+  const seg = sport ? h('div', { class: 'seg page wide c-' + color, role: 'group', 'aria-label': 'Ansicht des Bereichs' }, [['', 'Überblick'], ['training', 'Training'], ['lineup', 'Aufstellung'], ['squad', 'Kader'], ['opps', 'Gegner']].map(t =>
     h('button', { type: 'button', id: 'atab-' + (t[0] || 'main'), 'aria-pressed': String(tab === t[0]), text: t[1], onclick: () => goArea(id, t[0], true) }))) : null;
+  // auf schmalen Bildschirmen lässt sich die Leiste wischen, der gewählte Reiter bleibt sichtbar
+  if (seg) requestAnimationFrame(() => { const on = seg.querySelector('[aria-pressed="true"]'); if (on && seg.scrollWidth > seg.clientWidth) seg.scrollLeft = on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2; });
   const out = [
     h('button', { type: 'button', class: 'link back', id: 'area-back', onclick: () => goArea('') }, svg('M14.5 6 8.5 12l6 6'), 'Alle Bereiche'),
     banner(color, a ? a.title : 'Allgemein', parts.join(' · ') || (a ? 'Noch leer' : 'Alles ohne Bereich'),
@@ -1299,7 +1327,7 @@ function areaDetail(id) {
     closed.length ? h('details', { class: 'panel', open: ui.closedOpen, ontoggle: e => { ui.closedOpen = e.target.open; } },
       h('summary', { text: 'Abgeschlossene Projekte (' + closed.length + ')' }), closed.map(projectCard)) : null
   ];
-  if (tab) return out.slice(0, 3).concat(tab === 'training' ? trainingView(a, color) : lineupView(a, color));
+  if (tab) return out.slice(0, 3).concat(tab === 'training' ? trainingView(a, color) : tab === 'squad' ? squadView(a, color) : tab === 'opps' ? oppsView(a, color) : lineupView(a, color));
   if (out.filter(Boolean).length === 2) out.push(empty('In diesem Bereich ist noch nichts. Mit dem Plus legst du Termine, Aufgaben, Projekte und Notizen direkt hier an.'));
   return out;
 }
@@ -1409,13 +1437,13 @@ function gradesPanel(a, color) {
 }
 function matchesPanel(a, color) {
   const st = matchStats(a.id);
-  const row = m => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'ma-' + m.id, onclick: () => openForm('match', m) },
+  const row = m => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'ma-' + m.id, onclick: () => openMatchAny(m) },
     h('span', { class: 'row-title', text: (m.home === 'away' ? 'bei ' : 'gegen ') + m.title }),
     h('span', { class: 'meta' }, h('span', { text: fmt(m.date, { weekday: 'short', day: 'numeric', month: 'short' }) + (m.time && !played(m) ? ' ' + m.time : '') }),
       num(m.myGoals) ? h('span', { text: pl(num(m.myGoals), 'eigenes Tor', 'eigene Tore') }) : null, num(m.myAssists) ? h('span', { text: pl(num(m.myAssists), 'Vorlage', 'Vorlagen') }) : null)),
     played(m) ? h('span', { class: 'row-end' }, m.gf + ':' + m.ga, h('small', { text: num(m.gf) > num(m.ga) ? 'Sieg' : num(m.gf) < num(m.ga) ? 'Niederlage' : 'Remis' })) : m.date < today() ? h('span', { class: 'row-end' }, h('small', { text: 'Ergebnis fehlt' })) : null);
   return panel(color, 'Spiele und Ergebnisse', '',
-    h('div', { class: 'tiles' }, tile(st.w + '-' + st.dr + '-' + st.l, 'Siege, Remis, Niederlagen'), tile(st.gf + ':' + st.ga, 'Tore'), tile(st.goals, st.goals === 1 ? 'eigenes Tor' : 'eigene Tore'), tile(st.assists, st.assists === 1 ? 'Vorlage' : 'Vorlagen')),
+    h('div', { class: 'tiles' }, tile(st.w + '-' + st.dr + '-' + st.l, 'Siege, Remis, Niederlagen'), tile(st.gf + ':' + st.ga, 'Tore'), coachTiles(a) || [tile(st.goals, st.goals === 1 ? 'eigenes Tor' : 'eigene Tore'), tile(st.assists, st.assists === 1 ? 'Vorlage' : 'Vorlagen')]),
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'chip', id: 'm-add', text: 'Spiel eintragen', onclick: () => openForm('match', null, { areaId: a.id }) })),
     st.next.length || st.missing.length ? [h('p', { class: 'sub-title', text: 'Anstehend' }), st.missing.concat(st.next).slice(0, 6).map(row)] : null,
     st.done.length ? [h('p', { class: 'sub-title', text: 'Ergebnisse' }), st.done.slice().sort((x, y) => y.date.localeCompare(x.date)).slice(0, 12).map(row)] : null);
@@ -1443,7 +1471,8 @@ function searchResults(q) {
   S.routines.forEach(r => { if (hit(r.title, (r.steps || []).map(x => x.text).join(' '))) push('Routine', r.title, (r.days || []).length === 7 ? 'täglich' : (r.days || []).slice().sort().map(i => WD[i]).join(' '), areaColor(r, 'olive'), 'r-' + r.id, () => openForm('routine', r)); });
   S.areas.forEach(a => { if (hit(a.title)) push('Bereich', a.title, '', areaColor({ areaId: a.id }, 'teal'), 'a-' + a.id, () => { closeForm(); goArea(a.id); }); });
   S.grades.forEach(g => { if (hit(g.title, g.semester)) push('Note', g.title, g.semester || '', areaColor(g, 'sky'), 'gr-' + g.id, () => openForm('grade', g)); });
-  S.matches.forEach(m => { if (hit(m.title, m.note)) push('Spiel', matchTitle(m), fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (played(m) ? ' · ' + m.gf + ':' + m.ga : ''), areaColor(m, 'olive'), 'm-' + m.id, () => openForm('match', m)); });
+  S.matches.forEach(m => { if (hit(m.title, m.note)) push('Spiel', matchTitle(m), fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + (played(m) ? ' · ' + m.gf + ':' + m.ga : ''), areaColor(m, 'olive'), 'm-' + m.id, () => openMatchAny(m)); });
+  S.areas.forEach(a => oppsOf(a).forEach(o => { if (hit(o.name, o.form, o.strong, o.weak, o.key, o.set, o.note)) push('Gegner', o.name, oppBrief(o).join(', ') || a.title, areaColor({ areaId: a.id }, 'olive'), 'o-' + o.id, () => { goArea(a.id, 'opps'); openOpp(a, o); }); }));
   S.shifts.forEach(x => { if (hit(x.note)) push('Arbeitszeit', fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short' }), x.note, areaColor(x, 'plum'), 's-' + x.id, () => openForm('shift', x)); });
   S.birthdays.forEach(b => { if (hit(b.title, b.note)) push('Geburtstag', b.title, b.date ? fmt(b.date, b.noYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }) : '', 'rose', 'bd-' + b.id, () => openForm('birthday', b)); });
   useAge(S.areas.find(a => a.id === ui.area));
@@ -1573,11 +1602,11 @@ const FORMS = {
     out: v => { const g = num(v.grade); return v.grade !== '' && (g < 1 || g > 5) ? 'Die Note muss zwischen 1,0 und 5,0 liegen.'
       : { areaId: v.areaId || '', title: v.title, grade: v.grade === '' ? '' : g, ects: num(v.ects), semester: v.semester, passed: !!v.passed }; } },
   match: { col: 'matches', name: 'Spiel', fresh_label: 'Spiel eintragen', nopin: true, blank: () => ({ areaId: '', title: '', date: today(), time: '', home: 'home', gf: '', ga: '', myGoals: '', myAssists: '', note: '' }),
-    fields: v => [{ k: 'title', label: 'Gegner', type: 'text' }, { row: [{ k: 'date', label: 'Datum', type: 'date' }, { k: 'time', label: 'Anstoß', type: 'time' }] },
+    fields: v => [{ k: 'title', label: 'Gegner', type: 'text', list: oppNames(v.areaId) }, { row: [{ k: 'date', label: 'Datum', type: 'date' }, { k: 'time', label: 'Anstoß', type: 'time' }] },
       { k: 'home', label: 'Ort', type: 'select', opts: [['home', 'Heimspiel'], ['away', 'Auswärtsspiel']] },
       { row: [{ k: 'gf', label: 'Tore wir', type: 'number', step: '1' }, { k: 'ga', label: 'Tore Gegner', type: 'number', step: '1' }] },
-      { row: [{ k: 'myGoals', label: 'Meine Tore', type: 'number', step: '1' }, { k: 'myAssists', label: 'Meine Vorlagen', type: 'number', step: '1' }] },
-      { more: [{ k: 'note', label: 'Notiz', type: 'textarea' }], open: !!v.note }],
+      isCoach(v) ? null : { row: [{ k: 'myGoals', label: 'Meine Tore', type: 'number', step: '1' }, { k: 'myAssists', label: 'Meine Vorlagen', type: 'number', step: '1' }] },
+      { more: [{ k: 'note', label: 'Notiz zum Spiel (steht später auch beim Gegner)', type: 'textarea' }], open: !!v.note }].filter(Boolean),
     out: v => { const n = x => x === '' ? '' : Math.max(0, Math.round(num(x)));
       return !v.date ? 'Wähle ein Datum für das Spiel.' : (v.gf === '') !== (v.ga === '') ? 'Trag beide Torzahlen ein oder lass beide leer.'
         : { areaId: v.areaId || '', title: v.title, date: v.date, time: v.time, home: v.home, gf: n(v.gf), ga: n(v.ga), myGoals: n(v.myGoals), myAssists: n(v.myAssists), note: v.note }; } }
@@ -2456,7 +2485,7 @@ function openPlanner(a) {
   const tr = upcoming(e => e.areaId === a.id && /train/i.test(e.title || ''), 21, 1)[0], date = tr ? tr.d : today(), hint = loadHint(a, date);
   const last = sessionsOf(a.id).pop(); useAge(a);
   sess = { a, id: '', mode: 'setup', open: -1, more: false, tried: new Set(), favs: new Set(favsOf(a)),
-    data: { date, dur: last && BUDGET[last.dur] ? last.dur : AGES[AGE][4], n: trainN(a), gk: trainG(), focus: [hint.focus && fociNow().has(hint.focus) ? hint.focus : nextFocus(a)], load: hint.load, items: [], note: '', cnt: null } };
+    data: { date, dur: last && BUDGET[last.dur] ? last.dur : AGES[AGE][4], n: attRec(a, date) ? Math.max(2, attRec(a, date).on.length) : trainN(a), gk: trainG(), focus: [hint.focus && fociNow().has(hint.focus) ? hint.focus : nextFocus(a)], load: hint.load, items: [], note: '', cnt: null } };
   sess.data.cnt = last && Array.isArray(last.cnt) && last.cnt.length === 3 ? last.cnt.map(x => Math.max(1, Math.round(num(x)) || 1)) : defCount(sess.data.dur);
   drawSess();
 }
@@ -2492,10 +2521,13 @@ function drawSess(keep) {
     const n = h('input', { type: 'number', id: 'tr-n', inputmode: 'numeric', min: 2, max: 40, step: 1, value: String(data.n) }), gk = h('input', { type: 'number', id: 'tr-gk', inputmode: 'numeric', min: 0, max: 4, step: 1, value: String(data.gk) });
     const f1 = focusSelect('tr-f1', data.focus[0], ''), f2 = focusSelect('tr-f2', data.focus[1], 'Keiner'), load = plainSelect('tr-load', LOADS, data.load), err = h('p', { class: 'form-err', id: 'tr-err', role: 'alert', hidden: true });
     const cw = plainSelect('tr-cw', [1, 2, 3, 4].map(x => [x, String(x)]), data.cnt[0]), cm = plainSelect('tr-cm', [1, 2, 3, 4, 5].map(x => [x, String(x)]), data.cnt[1]), ce = plainSelect('tr-ce', [1, 2, 3].map(x => [x, String(x)]), data.cnt[2]);
-    let touched = false, counted = false;
+    let touched = false, counted = false, nTouched = false;
+    n.addEventListener('input', () => { nTouched = true; });
     [cw, cm, ce].forEach(el => el.addEventListener('change', () => { counted = true; }));
     dur.addEventListener('change', () => { if (!counted) { const c = defCount(+dur.value); cw.value = String(c[0]); cm.value = String(c[1]); ce.value = String(c[2]); } });
-    const showHint = () => { const x = loadHint(a, date.value || today()); hint.textContent = x.text; hint.hidden = !x.text; if (!touched) { load.value = x.load; if (x.focus && fociNow().has(x.focus)) f1.value = x.focus; } };
+    const showHint = () => { const x = loadHint(a, date.value || today()), r = attRec(a, date.value || today()), came = r ? ' Laut Anwesenheit ' + (r.d > today() ? 'kommen ' : 'waren ') + pl(r.on.length, 'Spieler', 'Spieler') + (r.d > today() ? '.' : ' da.') : '';
+      if (!nTouched) n.value = String(r ? Math.max(2, r.on.length) : trainN(a));
+      hint.textContent = (x.text + came).trim(); hint.hidden = !hint.textContent; if (!touched) { load.value = x.load; if (x.focus && fociNow().has(x.focus)) f1.value = x.focus; } };
     [f1, load].forEach(el => el.addEventListener('change', () => { touched = true; }));
     date.addEventListener('change', showHint);
     sportSheet('Einheit planen', [
@@ -2589,6 +2621,7 @@ function trainingView(a, color) {
       h('div', { class: 'actions' }, chipBtn('tr-plan', 'Einheit planen', () => openPlanner(a), true)),
       next.length ? next.map(row) : h('p', { class: 'form-note', id: 'tr-empty', text: 'Noch nichts geplant. Du wählst Schwerpunkt, Dauer und Spielerzahl und bekommst einen Vorschlag, den du anpassen kannst.' }),
       past.length ? [h('p', { class: 'sub-title', text: 'Vergangene' }), past.slice(0, 5).map(row)] : null),
+    attPanel(a, color),
     panel(color, 'Übungen', list.length,
       ageKnown && !ui.agePick ? h('p', { class: 'form-note age-line', id: 'age-line' }, 'Abgestimmt auf ' + AGES[AGE][1] + '. ', h('button', { type: 'button', class: 'link', id: 'age-change', text: 'Ändern', onclick: () => { ui.agePick = true; $('#main').scrollTop = 0; schedule(); } })) : null,
       h('div', { class: 'two lib-filter' }, h('div', { class: 'field' }, phase), h('div', { class: 'field' }, focus)),
@@ -2683,12 +2716,8 @@ function lineupView(a, color) {
       rest.length ? h('p', { class: 'form-note', id: 'lu-rest', text: 'Nicht im Aufgebot: ' + rest.map(shortName).join(', ') }) : null,
       out.length ? h('p', { class: 'form-note', id: 'lu-out', text: 'Fehlt: ' + out.map(shortName).join(', ') }) : null,
       filled ? h('div', { class: 'actions' }, share) : null),
-    panel(color, 'Kader', sq.length || '',
-      h('div', { class: 'actions' }, chipBtn('squad-add', 'Spieler hinzufügen', () => openForm('player', null, { areaId: a.id }), !sq.length)),
-      sq.length ? sq.slice().sort(playerSort).map((p, i) => h('div', { class: 'row' + (i ? '' : ' first') + (p.out ? ' off' : '') }, h('span', { class: 'goal-num', text: p.no || '–' }),
-        h('button', { type: 'button', class: 'row-main', id: 'pl-' + p.id, onclick: () => openForm('player', Object.assign({ areaId: a.id }, p)) }, h('span', { class: 'row-title', text: p.title }),
-          h('span', { class: 'meta' }, h('span', { text: posName(p) }), p.out ? h('span', { class: 'sig', text: 'fehlt gerade' }) : null))))
-        : h('p', { class: 'form-note', id: 'squad-empty', text: 'Trag deine Spieler ein, einzeln oder alle auf einmal mit einem Namen pro Zeile.' }))
+    !sq.length ? panel(color, 'Kader', '', h('p', { class: 'form-note', id: 'lu-nosquad', text: 'Für die Aufstellung brauchst du deinen Kader.' }),
+      h('div', { class: 'actions' }, chipBtn('lu-squad', 'Kader anlegen', () => goArea(a.id, 'squad'), true))) : null
   ];
 }
 
@@ -3046,6 +3075,272 @@ FORMS.birthday = { col: 'birthdays', name: 'Geburtstag', fresh_label: 'Geburtsta
     { k: 'noYear', label: 'Geburtsjahr unbekannt: Dann zählen nur Tag und Monat', type: 'check' }, { k: 'note', label: 'Notiz, zum Beispiel eine Geschenkidee (optional)', type: 'text' }],
   out: v => !v.date ? 'Wähle das Geburtsdatum.' : !v.noYear && v.date > today() ? 'Das Geburtsdatum liegt in der Zukunft. Prüfe das Jahr oder setze den Haken bei „Geburtsjahr unbekannt“.'
     : { title: v.title, date: v.date, noYear: !!v.noYear, note: v.note } };
+
+/* ---------- Fußball: Anwesenheit, Spieltag, Einsatzzeiten, Gegner ---------- */
+/* Alles hängt am Bereich oder am Spiel (Listen werden als Ganzes ersetzt): area.att, area.opps, area.mlist, match.stats. */
+const seasonStart = () => { const d = new Date(), y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return y + '-07-01'; };
+const seasonName = () => { const y = +seasonStart().slice(0, 4); return 'Saison ' + y + '/' + String(y + 1).slice(2); };
+const dayName = d => fmt(d, { weekday: 'short', day: 'numeric', month: 'short' });
+const attOf = a => (a && Array.isArray(a.att) ? a.att : []).filter(r => r && r.d).map(r => ({ d: r.d, on: r.on || [], ex: r.ex || [], off: r.off || [] }));
+const attRec = (a, d) => attOf(a).find(r => r.d === d) || null;
+const attLine = r => { const n = r.on.length + r.ex.length + r.off.length; return r.on.length + ' von ' + n + ' da' + (r.ex.length ? ' · ' + r.ex.length + ' entschuldigt' : '') + (r.off.length ? ' · ' + r.off.length + ' gefehlt' : ''); };
+const MATCH_LEN = [40, 40, 50, 60, 70, 80, 90, 90];          // übliche Spielzeit in Minuten je Altersklasse (Bambini bis Erwachsene)
+const matchLen = a => MATCH_LEN[ageIdx(a)] || 90;
+const statsOf = m => (m && Array.isArray(m.stats) ? m.stats : []).filter(x => x && x.id);
+function teamStats(a) {
+  const from = seasonStart(), d = today(), by = {};
+  squadOf(a).forEach(p => { by[p.id] = { tr: 0, on: 0, games: 0, min: 0, g: 0 }; });
+  const recs = attOf(a).filter(r => r.d >= from && r.d <= d);
+  let seen = 0, there = 0;
+  recs.forEach(r => { [r.on, r.ex, r.off].forEach((ids, i) => ids.forEach(id => { seen++; if (!i) there++; if (by[id]) { by[id].tr++; if (!i) by[id].on++; } })); });
+  const ms = S.matches.filter(m => m.areaId === a.id && m.date >= from && statsOf(m).length);
+  let goals = 0;
+  ms.forEach(m => statsOf(m).forEach(x => { const s = by[x.id]; goals += num(x.g); if (!s) return; if (num(x.min) > 0) { s.games++; s.min += num(x.min); } s.g += num(x.g); }));
+  return { by, recs, ms, goals, rate: seen ? Math.round(there / seen * 100) : null };
+}
+const sportOf = m => { const a = S.areas.find(x => x.id === m.areaId); return a && modOf(a) === 'matches' ? a : null; };
+const openMatchAny = m => { const a = sportOf(m); if (a) openMatch(a, m); else openForm('match', m); };
+const noSquad = (a, text) => [h('p', { class: 'form-note', text }),
+  h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'to-squad', text: 'Kader anlegen', onclick: () => { closeForm(); goArea(a.id, 'squad'); } }))];
+
+/* Anwesenheit: ein Eintrag je Trainingstag. Für kommende Tage sind es die Absagen, der Planer rechnet dann mit der passenden Spielerzahl. */
+function lastTraining(a) {
+  const d = today(), ss = sessionsOf(a.id);
+  for (let i = 0; i < 7; i++) { const x = addDays(d, -i); if (trainEvent(a.id, x) || ss.some(s => s.date === x)) return x; }
+  return d;
+}
+function openAtt(a, date) {
+  const sq = squadOf(a).slice().sort(playerSort);
+  if (!sq.length) { sportSheet('Anwesenheit', noSquad(a, 'Lege zuerst deinen Kader an. Danach hakst du hier ab, wer beim Training war.')); return; }
+  const st = { d: date || lastTraining(a), s: {} };
+  const load = () => { const r = attRec(a, st.d); st.had = !!r; st.s = {}; sq.forEach(p => { st.s[p.id] = r ? (r.on.includes(p.id) ? 'on' : r.ex.includes(p.id) ? 'ex' : r.off.includes(p.id) ? 'off' : p.out ? 'ex' : 'on') : p.out ? 'ex' : 'on'; }); };
+  const draw = keep => {
+    const ahead = st.d > today(), there = sq.filter(p => st.s[p.id] === 'on').length;
+    const dateIn = h('input', { type: 'date', id: 'at-date', value: st.d });
+    dateIn.addEventListener('change', () => { if (dateIn.value) { st.d = dateIn.value; load(); draw(); } });
+    const save = () => {
+      const rec = { d: st.d, on: [], ex: [], off: [] }; sq.forEach(p => rec[st.s[p.id]].push(p.id));
+      patch('areas', a.id, { att: attOf(a).filter(r => r.d !== st.d).concat(rec).sort((x, y) => x.d.localeCompare(y.d)).slice(-400) });
+      closeForm(); toast((ahead ? 'Gespeichert. Für ' : 'Anwesenheit für ') + dayName(st.d) + (ahead ? ' rechnet der Planer mit ' + pl(there, 'Spieler', 'Spielern') + '.' : ' gespeichert: ' + attLine(rec) + '.'));
+    };
+    sportSheet(ahead ? 'Wer kommt?' : 'Anwesenheit', [
+      fieldBox('Trainingstag', dateIn),
+      h('p', { class: 'form-note', id: 'at-count', text: (ahead ? 'Trag die Absagen ein. Zugesagt: ' : 'Tippe an, wer gefehlt hat. Da: ') + there + ' von ' + sq.length + '.' }),
+      h('div', { class: 'day-list', id: 'at-list' }, sq.map(p => { const s = st.s[p.id]; return h('div', { class: 'row att' + (s === 'on' ? '' : ' off') },
+        h('span', { class: 'goal-num', text: p.no || '–' }),
+        h('button', { type: 'button', class: 'row-main', id: 'at-' + p.id, 'aria-pressed': String(s === 'on'), onclick: () => { st.s[p.id] = s === 'on' ? 'off' : 'on'; draw(true); } },
+          h('span', { class: 'row-title', text: p.title }), h('span', { class: 'meta' }, h('span', { class: s === 'off' ? 'sig' : '', text: s === 'on' ? (ahead ? 'kommt' : 'da') : s === 'ex' ? 'entschuldigt' : ahead ? 'kommt nicht' : 'gefehlt' }))),
+        s === 'on' ? h('span', { class: 'att-mark', 'aria-hidden': 'true' }, svg('M6 12.5l4 4 8-9')) : chipBtn('at-ex-' + p.id, 'entschuldigt', () => { st.s[p.id] = s === 'ex' ? 'off' : 'ex'; draw(true); }, s === 'ex')); })),
+      h('div', { class: 'form-foot' },
+        st.had ? twoStep('Eintrag löschen', 'Wirklich löschen?', 'link sig', () => { patch('areas', a.id, { att: attOf(a).filter(r => r.d !== st.d) }); closeForm(); }) : null,
+        h('button', { type: 'button', class: 'btn', id: 'at-save', text: 'Speichern', onclick: save }))], null, keep);
+  };
+  load(); draw();
+}
+function attPanel(a, color) {
+  const all = attOf(a), d = today(), st = teamStats(a), shown = all.filter(r => r.d > d).concat(all.filter(r => r.d <= d).reverse().slice(0, 4));
+  return panel(color, 'Anwesenheit', st.recs.length || '',
+    h('div', { class: 'actions' }, chipBtn('at-open', 'Anwesenheit eintragen', () => openAtt(a), !all.length)),
+    st.rate != null ? h('p', { class: 'form-note', id: 'at-rate', text: 'Diese Saison waren im Schnitt ' + st.rate + ' % da (' + pl(st.recs.length, 'Training', 'Trainings') + ').' }) : null,
+    shown.length ? shown.map((r, i) => h('div', { class: 'row' + (i ? '' : ' first') }, h('button', { type: 'button', class: 'row-main', id: 'ar-' + r.d, onclick: () => openAtt(a, r.d) },
+      h('span', { class: 'row-title', text: dayName(r.d) + (r.d > d ? ' · steht an' : '') }), h('span', { class: 'meta' }, h('span', { text: r.d > d ? r.on.length + ' kommen, ' + (r.ex.length + r.off.length) + ' abgesagt' : attLine(r) })))))
+      : h('p', { class: 'form-note', id: 'at-empty', text: 'Hake nach dem Training ab, wer da war. Daraus entsteht die Trainingsquote im Kader. Für kommende Trainings kannst du Absagen eintragen.' }));
+}
+
+/* Kader mit Saisonwerten */
+const SQ_SORT = [['pos', 'Nach Position'], ['tr', 'Nach Trainingsquote'], ['min', 'Nach Einsatzminuten'], ['g', 'Nach Toren']];
+function squadView(a, color) {
+  const sq = squadOf(a), st = teamStats(a), has = st.recs.length || st.ms.length, by = st.by, key = SQ_SORT.some(x => x[0] === ui.sqSort) ? ui.sqSort : 'pos';
+  const quote = p => by[p.id].tr ? by[p.id].on / by[p.id].tr : -1;
+  const list = sq.slice().sort(key === 'tr' ? (x, y) => quote(y) - quote(x) || playerSort(x, y) : key === 'min' ? (x, y) => by[y.id].min - by[x.id].min || playerSort(x, y) : key === 'g' ? (x, y) => by[y.id].g - by[x.id].g || playerSort(x, y) : playerSort);
+  const sort = plainSelect('sq-sort', SQ_SORT, key); sort.setAttribute('aria-label', 'Reihenfolge'); sort.addEventListener('change', () => { ui.sqSort = sort.value; schedule(); });
+  const best = sq.slice().sort((x, y) => by[y.id].g - by[x.id].g)[0];
+  return [
+    has ? panel(color, seasonName(), '',
+      h('div', { class: 'tiles', id: 'sq-tiles' }, tile(st.recs.length, st.recs.length === 1 ? 'Training erfasst' : 'Trainings erfasst'), tile(st.rate == null ? '–' : st.rate + ' %', 'im Schnitt beim Training'),
+        tile(st.ms.length, st.ms.length === 1 ? 'Spiel mit Einsatzzeiten' : 'Spiele mit Einsatzzeiten'), tile(best && by[best.id].g ? shortName(best) + ' (' + by[best.id].g + ')' : '–', 'meiste Tore'))) : null,
+    panel(color, 'Kader', sq.length || '',
+      h('div', { class: 'actions' }, chipBtn('squad-add', 'Spieler hinzufügen', () => openForm('player', null, { areaId: a.id }), !sq.length)),
+      has && sq.length > 1 ? h('div', { class: 'field sq-sort' }, sort) : null,
+      sq.length ? list.map((p, i) => { const s = by[p.id]; return h('div', { class: 'row' + (i ? '' : ' first') + (p.out ? ' off' : '') }, h('span', { class: 'goal-num', text: p.no || '–' }),
+        h('button', { type: 'button', class: 'row-main', id: 'pl-' + p.id, onclick: () => openForm('player', Object.assign({ areaId: a.id }, p)) }, h('span', { class: 'row-title', text: p.title }),
+          h('span', { class: 'meta' }, h('span', { text: posName(p) }), p.out ? h('span', { class: 'sig', text: 'fehlt gerade' }) : null,
+            s.tr ? h('span', { class: 't', text: 'Training ' + s.on + '/' + s.tr }) : null,
+            s.games ? h('span', { class: 't', text: pl(s.games, 'Spiel', 'Spiele') + ', ' + s.min + ' min' }) : null, s.g ? h('span', { class: 't', text: pl(s.g, 'Tor', 'Tore') }) : null))); })
+        : h('p', { class: 'form-note', id: 'squad-empty', text: 'Trag deine Spieler ein, einzeln oder alle auf einmal mit einem Namen pro Zeile.' }),
+      sq.length && !has ? h('p', { class: 'form-note', id: 'sq-hint', text: 'Sobald du Anwesenheit beim Training und Einsatzzeiten bei Spielen einträgst, stehen hier Trainingsquote, Minuten und Tore je Spieler.' }) : null)
+  ];
+}
+
+/* Gegner: Notizen je Gegner, verknüpft mit den Spielen über den Namen */
+const OPP_FORMS = ['4-4-2', '4-4-2 Raute', '4-3-3', '4-2-3-1', '4-1-4-1', '3-5-2', '3-4-3', '5-3-2', '5-4-1', '3-2-3 (9er)', '3-3-2 (9er)', '2-3-1 (7er)', '3-2-1 (7er)'];
+const OPP_FORM_TIPS = {
+  '4-4-2': 'Zwei Viererketten und zwei Spitzen. Im Zentrum stehen nur zwei Mittelfeldspieler: Mit drei zentralen Spielern bekommst du dort Überzahl. Raum gibt es zwischen den Ketten.',
+  '4-4-2 Raute': 'Vier Mittelfeldspieler im Zentrum, dafür kaum Breite. Über die Flügel spielen und schnell verlagern, die Außenverteidiger stehen dort oft allein.',
+  '4-3-3': 'Drei Angreifer laufen früh an und binden deine Außenverteidiger. Raum gibt es hinter ihren aufgerückten Außenverteidigern und neben dem einzelnen Sechser.',
+  '4-2-3-1': 'Die Doppelsechs schützt die Mitte, der Zehner ist die Schaltstelle. Den Zehner eng nehmen und über außen zwei gegen eins herstellen.',
+  '4-1-4-1': 'Ein Sechser vor der Abwehr, vorne nur eine Spitze. Deine Innenverteidiger können ruhig aufbauen. Raum gibt es links und rechts neben dem Sechser.',
+  '3-5-2': 'Überzahl im Zentrum, die Außenbahnspieler stehen hoch. Hinter ihnen und neben der Dreierkette ist Platz für schnelle Flügelspieler.',
+  '3-4-3': 'Viel Druck über drei Angreifer, im Zentrum nur zwei. Die erste Linie überspielen, dann ist die Mitte offen. Hinter den Außenbahnspielern ist Raum.',
+  '5-3-2': 'Sehr dicht vor dem eigenen Tor. Geduld, den Ball schnell von Seite zu Seite spielen und aus der zweiten Reihe abschließen. Bei eigenem Angriff gegen die zwei Spitzen absichern.',
+  '5-4-1': 'Zwei tiefe Ketten, kaum Räume. Tempo über Verlagerungen, Flanken und Standards nutzen. Vorne steht nur ein Spieler, drei Absicherer reichen.'
+};
+const OPP_STYLES = [
+  ['press', 'Hohes Pressing', 'Nicht hinten herausspielen, wenn es eng wird: früh die erste Linie überspielen, auch über den Torwart. Hinter ihrer hohen Abwehr ist Platz für tiefe Läufe.'],
+  ['tief', 'Steht tief', 'Geduld und Tempo im Passspiel, über außen hinter die Kette kommen und Abschlüsse aus der zweiten Reihe suchen. Bei Ballverlust sofort nachsetzen, sie warten auf Konter.'],
+  ['konter', 'Konter', 'Bei eigenem Ballbesitz immer absichern: zwei Verteidiger und ein Sechser bleiben hinter dem Ball. Nach Ballverlust sofort Druck auf den Ballführenden.'],
+  ['besitz', 'Viel Ballbesitz', 'Kompakt in der Mitte stehen und Pässe ins Zentrum zustellen. Gemeinsam anlaufen, wenn ein Rückpass oder ein schlechter erster Kontakt kommt.'],
+  ['lang', 'Lange Bälle', 'Die Abwehr nicht zu hoch stellen und klar einteilen, wer zum Kopfball geht und wer absichert. Entscheidend sind die zweiten Bälle davor.'],
+  ['fluegel', 'Über die Flügel', 'Außen zu zweit verteidigen und Flanken früh blocken. Im Strafraum eng am Gegenspieler stehen, auch am zweiten Pfosten.'],
+  ['mitte', 'Durch die Mitte', 'Das Zentrum eng machen, die Sechser dicht zusammen. Den Gegner nach außen lenken, dort ist er weniger gefährlich.'],
+  ['hart', 'Körperbetont', 'Schnell und mit wenigen Kontakten spielen, damit es gar nicht zum Zweikampf kommt. Ruhig bleiben und Freistöße mitnehmen.'],
+  ['standard', 'Starke Standards', 'Fouls und Ecken in Tornähe vermeiden. Vor dem Spiel festlegen, wer wen deckt und wer am ersten Pfosten steht.']
+];
+const OPP_TEXTS = [['strong', 'Stärken'], ['weak', 'Schwächen'], ['key', 'Auffällige Spieler'], ['set', 'Standards (Ecken, Freistöße, Einwürfe)'], ['note', 'Sonstiges']];
+const oppKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const oppsOf = a => (a && Array.isArray(a.opps) ? a.opps : []).filter(o => o && o.id && o.name);
+const oppFor = (a, name) => oppsOf(a).find(o => oppKey(o.name) === oppKey(name)) || null;
+const oppMatches = (a, name) => S.matches.filter(m => m.areaId === a.id && oppKey(m.title) === oppKey(name)).sort((x, y) => y.date.localeCompare(x.date));
+const oppNames = id => { const a = S.areas.find(x => x.id === id), seen = new Set(), out = []; if (!a) return out;
+  oppsOf(a).map(o => o.name).concat(S.matches.filter(m => m.areaId === id).map(m => m.title)).forEach(n => { const k = oppKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(String(n).trim()); } });
+  return out.sort((x, y) => x.localeCompare(y, 'de')); };
+const oppStyles = o => OPP_STYLES.filter(s => (o.styles || []).includes(s[0]));
+const oppBrief = o => [o.form].concat(oppStyles(o).map(s => s[1])).filter(Boolean);
+function oppRecord(ms) { const done = ms.filter(played); return { done, w: done.filter(m => num(m.gf) > num(m.ga)).length, d: done.filter(m => num(m.gf) === num(m.ga)).length, l: done.filter(m => num(m.gf) < num(m.ga)).length,
+  gf: done.reduce((n, m) => n + num(m.gf), 0), ga: done.reduce((n, m) => n + num(m.ga), 0), next: ms.filter(m => !played(m) && m.date >= today()).sort((x, y) => x.date.localeCompare(y.date))[0] || null }; }
+function openOpp(a, o, back) {
+  const ms = oppMatches(a, o.name), rec = oppRecord(ms), styles = oppStyles(o), has = !!o.id;
+  const tips = (OPP_FORM_TIPS[o.form] ? [['Gegen das ' + o.form, OPP_FORM_TIPS[o.form]]] : []).concat(styles.map(s => [s[1], s[2]]));
+  const again = () => openOpp(a, o, back);
+  sportSheet(o.name, [
+    has ? null : h('p', { class: 'form-note', id: 'opp-none', text: 'Zu diesem Gegner hast du noch nichts notiert.' }),
+    has && (o.form || styles.length) ? h('div', { class: 'actions opp-tags', id: 'opp-tags' }, oppBrief(o).map(t => h('span', { class: 'chip static', text: t }))) : null,
+    has ? h('div', { class: 'opp-info', id: 'opp-info' }, OPP_TEXTS.filter(t => o[t[0]]).map(t => [h('p', { class: 'sub-title', text: t[1] }), h('p', { class: 'opp-text', text: o[t[0]] })])) : null,
+    tips.length ? [h('p', { class: 'sub-title', text: 'Was dagegen hilft' }), h('ul', { class: 'opp-tips', id: 'opp-tips' }, tips.map(t => h('li', null, h('b', { text: t[0] + ': ' }), t[1]))),
+      h('p', { class: 'form-note', text: 'Allgemeine Hinweise zu Formation und Spielstil. Was du selbst beobachtet hast, zählt mehr.' })] : null,
+    ms.length ? [h('p', { class: 'sub-title', text: 'Spiele' }),
+      rec.done.length ? h('p', { class: 'form-note', id: 'opp-rec', text: pl(rec.done.length, 'Spiel', 'Spiele') + ': ' + pl(rec.w, 'Sieg', 'Siege') + ', ' + rec.d + ' Remis, ' + pl(rec.l, 'Niederlage', 'Niederlagen') + ' · ' + rec.gf + ':' + rec.ga + ' Tore' }) : null,
+      h('div', { class: 'day-list', id: 'opp-games' }, ms.map(m => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id: 'og-' + m.id, onclick: () => openMatch(a, m, again) },
+        h('span', { class: 'row-title', text: fmt(m.date, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + (m.home === 'away' ? 'auswärts' : 'zu Hause') }),
+        m.note ? h('span', { class: 'meta one-line', style: 'display:block', text: m.note }) : null),
+        h('span', { class: 'row-end' }, played(m) ? m.gf + ':' + m.ga : '', h('small', { text: played(m) ? (num(m.gf) > num(m.ga) ? 'Sieg' : num(m.gf) < num(m.ga) ? 'Niederlage' : 'Remis') : m.date >= today() ? 'steht an' : 'Ergebnis fehlt' })))))] : null,
+    h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'btn', id: 'opp-edit', text: has ? 'Notizen bearbeiten' : 'Notizen anlegen', onclick: () => openOppEdit(a, o, back) }))], back || null);
+}
+function openOppEdit(a, o, back) {
+  const old = o && o.id ? o : null, on = new Set((o && o.styles) || []);
+  const name = h('input', { type: 'text', id: 'op-name', maxlength: 80, value: (o && o.name) || '' }), form = plainSelect('op-form', [['', 'Unbekannt']].concat(OPP_FORMS.map(f => [f, f])), (o && o.form) || '');
+  const areas = OPP_TEXTS.map(t => h('textarea', { id: 'op-' + t[0], rows: 2, maxlength: 4000, value: (o && o[t[0]]) || '' })), err = h('p', { class: 'form-err', id: 'op-err', role: 'alert', hidden: true });
+  const chips = h('div', { class: 'actions', id: 'op-styles' }, OPP_STYLES.map(s => { const b = chipBtn('op-st-' + s[0], s[1], () => { if (on.has(s[0])) on.delete(s[0]); else on.add(s[0]); b.classList.toggle('on', on.has(s[0])); b.setAttribute('aria-pressed', String(on.has(s[0]))); }, on.has(s[0])); b.setAttribute('aria-pressed', String(on.has(s[0]))); return b; }));
+  const fail = t => { err.textContent = t; err.hidden = false; };
+  const save = () => {
+    const n = name.value.trim().replace(/\s+/g, ' ');
+    if (!n) return fail('Gib den Namen des Gegners ein.');
+    if (oppsOf(a).some(x => oppKey(x.name) === oppKey(n) && (!old || x.id !== old.id))) return fail('Diesen Gegner gibt es schon in deiner Liste.');
+    const rec = { id: old ? old.id : uid(), name: n, form: form.value, styles: OPP_STYLES.map(s => s[0]).filter(k => on.has(k)) };
+    OPP_TEXTS.forEach((t, i) => { rec[t[0]] = areas[i].value.trim(); });
+    patch('areas', a.id, { opps: oppsOf(a).filter(x => x.id !== rec.id).concat(rec) });
+    if (old && oppKey(old.name) !== oppKey(n)) oppMatches(a, old.name).forEach(m => patch('matches', m.id, { title: n }));      // beim Umbenennen wandern die Spiele mit
+    openOpp(a, rec, back);
+  };
+  sportSheet(old ? 'Gegner bearbeiten' : 'Gegner anlegen', [
+    fieldBox('Name', name), fieldBox('Formation', form),
+    h('div', { class: 'field', role: 'group', 'aria-label': 'Spielstil' }, h('span', { text: 'Spielstil (alles, was passt)' }), chips),
+    OPP_TEXTS.map((t, i) => fieldBox(t[1], areas[i])), err,
+    h('div', { class: 'form-foot' },
+      old ? twoStep('Löschen', 'Wirklich löschen?', 'link sig', () => { patch('areas', a.id, { opps: oppsOf(a).filter(x => x.id !== old.id) }); closeForm(); }) : null,
+      h('button', { type: 'button', class: 'btn', id: 'op-save', text: 'Speichern', onclick: save }))], old || (o && o.name) ? () => openOpp(a, o, back) : null);
+}
+function oppsView(a, color) {
+  const d = today(), list = oppNames(a.id).map(n => { const o = oppFor(a, n) || { name: n }, rec = oppRecord(oppMatches(a, n)); return { o, rec }; })
+    .sort((x, y) => (x.rec.next ? x.rec.next.date : '9') .localeCompare(y.rec.next ? y.rec.next.date : '9') || x.o.name.localeCompare(y.o.name, 'de'));
+  return [panel(color, 'Gegner', list.length || '',
+    h('div', { class: 'actions' }, chipBtn('opp-add', 'Gegner hinzufügen', () => openOppEdit(a, null), !list.length)),
+    list.length ? list.map((x, i) => { const brief = x.o.id ? oppBrief(x.o) : [], r = x.rec; return h('div', { class: 'row' + (i ? '' : ' first') },
+      h('button', { type: 'button', class: 'row-main', id: 'op-' + (x.o.id || 'n' + i), onclick: () => openOpp(a, x.o) }, h('span', { class: 'row-title', text: x.o.name }),
+        h('span', { class: 'meta' }, r.next ? h('span', { class: 't', text: 'Spiel ' + (r.next.date === d ? 'heute' : 'am ' + dayName(r.next.date)) }) : null,
+          brief.length ? h('span', { text: brief.slice(0, 3).join(', ') }) : h('span', { text: x.o.id ? 'Notizen vorhanden' : 'noch ohne Notizen' }))),
+      r.done.length ? h('span', { class: 'row-end' }, r.w + '-' + r.d + '-' + r.l, h('small', { text: 'S-U-N' })) : null); })
+      : h('p', { class: 'form-note', id: 'opp-empty', text: 'Hier sammelst du, was du über Gegner weißt: Formation, Spielstil, Stärken, Schwächen. Gegner aus deinen Spielen erscheinen von selbst, die Notizen helfen dir beim Rückspiel.' }))];
+}
+
+/* Das Spiel als Drehscheibe: Daten, Aufstellung, Checkliste, Einsatzzeiten, Gegner */
+const MLIST = ['Trikots, Hosen und Stutzen', 'Bälle und Pumpe', 'Hütchen und Leibchen', 'Spielerpässe', 'Erste-Hilfe-Tasche und Getränke', 'Aufstellung festlegen', 'Treffpunkt und Uhrzeit an die Mannschaft schicken', 'Auswärts: Fahrer und Abfahrt klären'];
+const mlistOf = a => { const l = a && Array.isArray(a.mlist) ? a.mlist.filter(x => typeof x === 'string' && x.trim()) : []; return l.length ? l : MLIST; };
+const mlistFor = (a, m) => mlistOf(a).map(x => { const k = /^ausw(ä|ae)rts\s*:\s*/i.exec(x); return k ? (m.home === 'away' ? x.slice(k[0].length) : '') : x; }).map(x => x.trim()).filter(Boolean);
+const matchTask = m => S.tasks.find(t => t.matchId === m.id) || null;
+function openMatchList(a, m, back) {
+  const box = h('textarea', { id: 'ml-text', rows: 9, maxlength: 2000, value: mlistOf(a).join('\n') });
+  sportSheet('Vorlage für den Spieltag', [
+    h('p', { class: 'form-note', text: 'Ein Punkt pro Zeile. Zeilen, die mit „Auswärts:“ beginnen, kommen nur bei Auswärtsspielen auf die Liste. Die Vorlage gilt für neue Checklisten.' }),
+    h('div', { class: 'field' }, box),
+    h('div', { class: 'form-foot' }, h('button', { type: 'button', class: 'link', id: 'ml-reset', text: 'Zurück zum Vorschlag', onclick: () => { box.value = MLIST.join('\n'); } }),
+      h('button', { type: 'button', class: 'btn', id: 'ml-save', text: 'Speichern', onclick: () => { const l = box.value.split('\n').map(x => x.trim().slice(0, 120)).filter(Boolean).slice(0, 30); a = Object.assign({}, a, { mlist: l }); patch('areas', a.id, { mlist: l }); back(a); } }))], () => back(a));
+}
+function openMatch(a, m, back, state) {
+  const st = state || {}, sq = squadOf(a), ahead = !played(m) && m.date >= today(), o = oppFor(a, m.title) || { name: m.title }, stats = statsOf(m), task = matchTask(m);
+  if (task && !st.subs) st.subs = (task.subs || []).map(x => Object.assign({}, x));
+  const again = area => openMatch(area || a, m, back, st), own = !!(m.lineup && Array.isArray(m.lineup.slots));
+  const row = (id, title, meta, fn) => h('div', { class: 'row' }, h('button', { type: 'button', class: 'row-main', id, onclick: fn }, h('span', { class: 'row-title', text: title }), h('span', { class: 'meta' }, h('span', { text: meta }))), h('span', { class: 'row-go', 'aria-hidden': 'true' }, svg('M9.5 6l6 6-6 6')));
+  const result = played(m) ? m.gf + ':' + m.ga + (num(m.gf) > num(m.ga) ? ' gewonnen' : num(m.gf) < num(m.ga) ? ' verloren' : ' unentschieden') : m.date < today() ? 'Ergebnis fehlt noch' : 'Ergebnis nach dem Spiel eintragen';
+  const makeList = () => {
+    const subs = mlistFor(a, m).map(text => ({ id: uid(), text, done: false })), day = addDays(m.date, -1), due = day < today() ? today() : day;
+    if (!add('tasks', { title: 'Spieltag ' + (m.home === 'away' ? 'bei ' : 'gegen ') + m.title, due, time: '', prio: 0, projectId: '', areaId: a.id, note: '', subs, matchId: m.id })) return;
+    st.subs = subs; st.due = due; toast('Checkliste angelegt, fällig ' + (due === today() ? 'heute.' : 'am ' + fmt(due, { weekday: 'long', day: 'numeric', month: 'long' }) + '.') + ' Sie steht auch bei deinen Aufgaben.'); again();
+  };
+  const tick = (q, done) => { q.done = done; const t = matchTask(m); if (t) patch('tasks', t.id, { subs: st.subs.map(x => Object.assign({}, x)) }); else toast('Einen Moment, die Liste wird noch gespeichert. Tippe gleich noch einmal.'); const c = $('#mh-count'); if (c) c.textContent = st.subs.filter(x => x.done).length + ' von ' + st.subs.length + ' erledigt'; };
+  sportSheet((m.home === 'away' ? 'Bei ' : 'Gegen ') + (m.title || 'Gegner'), [
+    h('p', { class: 'form-note', id: 'mh-when', text: fmt(m.date, { weekday: 'long', day: 'numeric', month: 'long' }) + (m.time ? ', ' + m.time + ' Uhr' : '') + ' · ' + (m.home === 'away' ? 'Auswärtsspiel' : 'Heimspiel') }),
+    h('div', { class: 'day-list hub', id: 'mh-list' },
+      row('mh-data', 'Spieldaten und Ergebnis', result, () => openForm('match', S.matches.find(x => x.id === m.id) || m)),
+      ahead ? row('mh-lineup', 'Aufstellung', own ? m.lineup.slots.filter(Boolean).length + ' von ' + m.lineup.slots.length + ' Positionen besetzt' : 'noch die Stammelf', () => { closeForm(); ui.lmatchFor = a.id; ui.lmatch = m.id; goArea(a.id, 'lineup'); }) : null,
+      m.date <= today() || stats.length ? row('mh-stats', 'Einsatzzeiten und Tore', stats.length ? pl(stats.filter(x => num(x.min) > 0).length, 'Spieler', 'Spieler') + ' eingesetzt, ' + pl(stats.reduce((n, x) => n + num(x.g), 0), 'Tor', 'Tore') : 'noch nicht eingetragen', () => openMatchStats(a, m, mm => openMatch(a, mm || m, back, st))) : null,
+      row('mh-opp', 'Notizen zum Gegner', o.id ? (oppBrief(o).slice(0, 3).join(', ') || 'Notizen vorhanden') : 'noch keine Notizen', () => openOpp(a, o, () => again()))),
+    h('p', { class: 'sub-title', text: 'Checkliste' }),
+    st.subs ? [st.subs.length ? h('p', { class: 'form-note', id: 'mh-count', text: st.subs.filter(x => x.done).length + ' von ' + st.subs.length + ' erledigt' }) : null,
+      h('div', { class: 'steps hub-steps', id: 'mh-steps' }, st.subs.map(q => h('label', { class: 'step' }, h('input', { type: 'checkbox', class: 'check sq', id: 'mh-u-' + q.id, checked: !!q.done, onchange: e => tick(q, e.target.checked) }), h('span', { text: q.text }))))]
+      : ahead || m.date === today() ? [h('p', { class: 'form-note', id: 'mh-nolist', text: 'Ein Tipp legt die Liste für dieses Spiel an. Sie wird am Vortag fällig, damit du rechtzeitig erinnert wirst.' }),
+        h('div', { class: 'actions' }, chipBtn('mh-make', 'Checkliste anlegen', makeList, true), chipBtn('mh-tpl', 'Vorlage anpassen', () => openMatchList(a, m, again)))]
+      : h('p', { class: 'form-note', id: 'mh-nolist', text: 'Für dieses Spiel gab es keine Checkliste.' })], back || null);
+}
+
+/* Einsatzzeiten und Tore: Vorschlag aus der Aufstellung, Startelf mit voller Spielzeit */
+function openMatchStats(a, m, back) {
+  const sq = squadOf(a), by = {}; sq.forEach(p => { by[p.id] = p; });
+  if (!sq.length) { sportSheet('Einsatzzeiten und Tore', noSquad(a, 'Lege zuerst deinen Kader an. Danach trägst du hier ein, wer wie lange gespielt und wer getroffen hat.'), () => back()); return; }
+  const len = matchLen(a), draft = [], src = (m.lineup && Array.isArray(m.lineup.slots) ? m.lineup : a.lineup) || {}, had = statsOf(m).length > 0;
+  if (had) statsOf(m).forEach(x => { if (by[x.id]) draft.push({ id: x.id, min: Math.max(0, Math.round(num(x.min))), g: Math.max(0, Math.round(num(x.g))) }); });
+  else { (src.slots || []).forEach(id => { if (by[id] && !draft.some(x => x.id === id)) draft.push({ id, min: len, g: 0 }); }); (src.bench || []).forEach(id => { if (by[id] && !draft.some(x => x.id === id)) draft.push({ id, min: 0, g: 0 }); }); }
+  const draw = keep => {
+    const rest = sq.filter(p => !draft.some(x => x.id === p.id)).sort(playerSort), goals = draft.reduce((n, x) => n + x.g, 0);
+    const sum = played(m) ? 'Tore der Spieler: ' + goals + ' von ' + m.gf + '.' + (goals > num(m.gf) ? ' Das sind mehr, als im Ergebnis stehen.' : goals < num(m.gf) ? ' Der Rest fehlt noch oder war ein Eigentor des Gegners.' : '') : goals ? 'Tore der Spieler: ' + goals + '. Das Ergebnis ist noch nicht eingetragen.' : '';
+    const save = () => {
+      const stats = draft.map(x => ({ id: x.id, min: Math.min(200, Math.max(0, Math.round(num(x.min)))), g: x.g }));
+      patch('matches', m.id, { stats }); toast('Einsatzzeiten gespeichert. Die Summen stehen im Kader.'); back(Object.assign({}, m, { stats }));
+    };
+    sportSheet('Einsatzzeiten und Tore', [
+      h('p', { class: 'form-note', id: 'ms-note', text: had ? 'Minuten und Tore je Spieler. Wer 0 Minuten hat, war dabei, kam aber nicht zum Einsatz.' : draft.length ? 'Vorschlag aus ' + (src === m.lineup ? 'der Aufstellung dieses Spiels' : 'deiner Stammelf') + ': Die Startelf hat die volle Spielzeit von ' + len + ' Minuten, die Bank 0. Passe an, was anders war.' : 'Tippe unten an, wer dabei war, und trag Minuten und Tore ein. Die volle Spielzeit sind ' + len + ' Minuten.' }),
+      h('div', { class: 'day-list', id: 'ms-list' }, draft.map(x => { const p = by[x.id];
+        const min = h('input', { type: 'number', id: 'ms-min-' + x.id, inputmode: 'numeric', min: 0, max: 200, step: 1, value: String(x.min), 'aria-label': 'Minuten ' + p.title });
+        min.addEventListener('input', () => { x.min = Math.max(0, Math.round(num(min.value)) || 0); });
+        return h('div', { class: 'row ms' }, h('span', { class: 'goal-num', text: p.no || '–' }),
+          h('div', { class: 'ms-name' }, h('span', { class: 'row-title', text: p.title }), h('span', { class: 'meta' }, h('span', { text: posName(p) }))),
+          h('label', { class: 'ms-min' }, min, h('span', { text: 'min' })),
+          h('div', { class: 'ms-goals' }, stepBtns('ms-g-' + x.id, x.g, 'Tore ' + p.title, k => { x.g = Math.min(20, Math.max(0, x.g + k)); draw(true); }), h('span', { text: x.g === 1 ? 'Tor' : 'Tore' }))); })),
+      sum ? h('p', { class: 'form-note', id: 'ms-sum', text: sum }) : null,
+      rest.length ? [h('p', { class: 'sub-title', text: draft.length ? 'Auch dabei?' : 'Wer war dabei?' }), h('div', { class: 'actions', id: 'ms-rest' }, rest.map(p => chipBtn('ms-add-' + p.id, '+ ' + (p.no ? p.no + ' ' : '') + shortName(p), () => { draft.push({ id: p.id, min: 0, g: 0 }); draw(true); })))] : null,
+      h('div', { class: 'form-foot' },
+        had ? twoStep('Eintrag löschen', 'Wirklich löschen?', 'link sig', () => { patch('matches', m.id, { stats: [] }); back(Object.assign({}, m, { stats: [] })); }) : null,
+        h('button', { type: 'button', class: 'btn', id: 'ms-save', text: 'Speichern', onclick: save, disabled: !draft.length }))], () => back(), keep);
+  };
+  draw();
+}
+/* Hilfen für den Hauptteil */
+const isCoach = v => { const a = S.areas.find(x => x.id === v.areaId); return !!a && squadOf(a).length > 0 && !num(v.myGoals) && !num(v.myAssists); };
+function coachTiles(a) {
+  const st = matchStats(a.id); if (!squadOf(a).length || st.goals || st.assists) return null;
+  const t = teamStats(a), best = squadOf(a).slice().sort((x, y) => t.by[y.id].g - t.by[x.id].g)[0];
+  return [t.rate != null ? tile(t.rate + ' %', 'im Schnitt beim Training') : null, best && t.by[best.id].g ? tile(shortName(best) + ' (' + t.by[best.id].g + ')', 'meiste Tore') : null];
+}
 function buildField(f, v) {
   if (f.row) return h('div', { class: 'two', id: f.wrap, hidden: f.hidden }, f.row.map(x => buildField(x, v)));
   if (f.chips) return h('div', { class: 'chips', role: 'group', 'aria-label': 'Datum schnell wählen' }, f.opts.map((o, i) =>
@@ -3069,8 +3364,8 @@ function buildField(f, v) {
     });
   } else if (f.type === 'textarea') input = h('textarea', { id, rows: f.rows || 3, maxlength: 20000, value: val || '' });
   else if (f.type === 'number') input = h('input', { id, type: 'number', inputmode: 'decimal', step: f.step || 'any', min: f.min != null ? f.min : 0, value: val === 0 || val ? String(val) : '', placeholder: f.placeholder });
-  else input = h('input', { id, type: f.type, value: val || '', maxlength: f.type === 'text' ? 200 : null, placeholder: f.placeholder });
-  return h('div', { class: 'field', id: f.wrap, hidden: f.hidden }, h('label', { for: id, text: f.label }), input);
+  else input = h('input', { id, type: f.type, value: val || '', maxlength: f.type === 'text' ? 200 : null, placeholder: f.placeholder, list: f.list && f.list.length ? id + '-list' : null, autocomplete: f.list ? 'off' : null });
+  return h('div', { class: 'field', id: f.wrap, hidden: f.hidden }, h('label', { for: id, text: f.label }), input, f.list && f.list.length ? h('datalist', { id: id + '-list' }, f.list.map(x => h('option', { value: x }))) : null);
 }
 function readField(f, out) {
   if (f.row) return f.row.forEach(x => readField(x, out));

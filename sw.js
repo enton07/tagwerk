@@ -1,6 +1,6 @@
 /* Tagwerk: hält die App auf dem Gerät vor, damit sie ohne Internet startet.
    Bei jeder neuen Fassung VERSION erhöhen, dann holen sich die Geräte die neuen Dateien. */
-const VERSION = 'tagwerk-13';
+const VERSION = 'tagwerk-14';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/michroma-400.woff2', 'fonts/jost-400.woff2', 'fonts/jost-500.woff2', 'fonts/jost-600.woff2',
